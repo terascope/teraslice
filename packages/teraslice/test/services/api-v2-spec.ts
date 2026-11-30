@@ -235,11 +235,12 @@ describe('HTTP API v2', () => {
     });
 
     describe('GET /v2', () => {
-        it('should return the cluster info', async () => {
+        it('should return a JSON:API document linking to the routes', async () => {
             const response = await request('GET', '/v2');
 
             expect(response.statusCode).toEqual(200);
-            expect(response.body).toEqual({
+            expect(response.body.jsonapi).toEqual({ version: '1.1' });
+            expect(response.body.meta.cluster).toEqual({
                 arch: context.arch,
                 clustering_type: context.sysconfig.teraslice.cluster_manager_type,
                 name: context.sysconfig.teraslice.name,
@@ -247,6 +248,16 @@ describe('HTTP API v2', () => {
                 platform: context.platform,
                 teraslice_version: `v${version}`
             });
+            expect(response.body.links).toMatchObject({
+                self: '/v2',
+                describedby: { href: '/v2/openapi.json' },
+                docs: { href: '/v2/api-docs' },
+                jobs: { href: '/v2/jobs' },
+                ex: { href: '/v2/ex' },
+                'cluster/state': { href: '/v2/cluster/state' },
+            });
+            // routes that need a path param aren't listed
+            expect(Object.keys(response.body.links).filter((k) => k.includes(':'))).toEqual([]);
         });
 
         it('should respond with a 400 for any query param', async () => {

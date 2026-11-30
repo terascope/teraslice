@@ -11,7 +11,7 @@ describe('v2 API doc tables', () => {
         const routes = tables['V2 ROUTES'];
 
         expect(routes.match(/^### .+$/gm)).toEqual(['### Cluster', '### Jobs', '### Executions', '### Assets', '### Text']);
-        expect(routes).toContain('| GET | `/v2` | | Get cluster and version information |');
+        expect(routes).toContain('| GET | `/v2` | | Get an index of the v2 routes, plus cluster and version information |');
         expect(routes).toContain('| POST | `/v2/jobs` | `start`, job config body | Submit a job, and start it unless `start` is `false` |');
         expect(routes).toContain('| POST | `/v2/jobs/{jobId}/_stop` | `timeout`, `blocking`, `force` | Stop a job |');
     });

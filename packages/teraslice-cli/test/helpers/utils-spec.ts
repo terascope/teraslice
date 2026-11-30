@@ -19,7 +19,7 @@ describe('detectApiVersion', () => {
 
     it('should return v2 when /v2 responds with cluster info', async () => {
         nock(host).get('/v2/')
-            .reply(200, clusterInfo);
+            .reply(200, { jsonapi: { version: '1.1' }, meta: { cluster: clusterInfo }, links: {} });
         await expect(detectApiVersion(host)).resolves.toEqual({ apiVersion: 'v2' });
     });
 
