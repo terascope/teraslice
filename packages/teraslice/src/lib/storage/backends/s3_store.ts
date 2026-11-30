@@ -19,7 +19,7 @@ import {
 } from '@terascope/file-asset-apis';
 import {} from '@terascope/types';
 import { makeLogger } from '../../workers/helpers/terafoundation.js';
-import { PutObjectRequest } from '@terascope/file-asset-apis/dist/src/s3/client-helpers/client-params.js';
+import { S3ClientParams } from '@terascope/file-asset-apis';
 
 export interface TerasliceS3StorageConfig {
     context: Context;
@@ -191,10 +191,10 @@ export class S3Store {
         try {
             this.logger.debug(`saving recordId ${recordId} to s3 ${this.connection} connection, ${this.bucket} bucket.`);
 
-            const command: PutObjectRequest = {
+            const command: S3ClientParams.PutObjectRequest = {
                 Bucket: this.bucket,
                 Key: `${recordId}.zip`,
-                Body: data as unknown as PutObjectRequest['Body']
+                Body: data as unknown as S3ClientParams.PutObjectRequest['Body'] // TODO: remove cast
             };
 
             const timeoutID = setTimeout(() => {
