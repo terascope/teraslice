@@ -123,8 +123,8 @@ catalogs:
       specifier: ~30.5.2
       version: 30.5.2
     '@kubernetes/client-node':
-      specifier: ~2.0.1
-      version: 2.0.1
+      specifier: ~2.0.2
+      version: 2.0.2
     '@opensearch-project/opensearch':
       specifier: ~1.2.0
       version: 1.2.0
@@ -132,17 +132,17 @@ catalogs:
       specifier: ~5.10.0
       version: 5.10.0
     '@swc/core':
-      specifier: 1.16.20
-      version: 1.16.20
+      specifier: 1.16.22
+      version: 1.16.22
     '@swc/jest':
       specifier: ~0.2.39
       version: 0.2.39
     '@terascope/fetch-github-release':
-      specifier: ~2.3.2
-      version: 2.3.2
+      specifier: ~2.3.3
+      version: 2.3.3
     '@terascope/file-asset-apis':
-      specifier: ~2.3.1
-      version: 2.3.1
+      specifier: ~2.5.0
+      version: 2.5.0
     '@turf/bbox':
       specifier: ~7.4.0
       version: 7.4.0
@@ -189,8 +189,8 @@ catalogs:
       specifier: ~3.2.5
       version: 3.2.5
     '@types/body-parser':
-      specifier: ~1.19.6
-      version: 1.19.6
+      specifier: ~2.2.0
+      version: 2.2.0
     '@types/bunyan':
       specifier: ~1.8.11
       version: 1.8.11
@@ -240,8 +240,8 @@ catalogs:
       specifier: ~0.7.34
       version: 0.7.34
     '@types/node':
-      specifier: ~26.6.5
-      version: 26.6.5
+      specifier: ~26.6.11
+      version: 26.6.11
     '@types/prompts':
       specifier: ~2.4.9
       version: 2.4.9
@@ -261,8 +261,8 @@ catalogs:
       specifier: ~1.0.7
       version: 1.0.7
     '@types/validator':
-      specifier: ~13.15.10
-      version: 13.15.10
+      specifier: ~13.15.11
+      version: 13.15.11
     '@types/yargs':
       specifier: ~17.0.35
       version: 17.0.35
@@ -276,8 +276,8 @@ catalogs:
       specifier: ~8.71.0
       version: 8.71.1
     '@valkey/valkey-glide':
-      specifier: ~2.5.3
-      version: 2.5.3
+      specifier: ~2.6.0
+      version: 2.6.0
     ajv:
       specifier: ~8.20.0
       version: 8.20.0
@@ -306,8 +306,8 @@ catalogs:
       specifier: ~3.2.0
       version: 3.2.0
     body-parser:
-      specifier: ~2.3.0
-      version: 2.3.0
+      specifier: ~2.4.0
+      version: 2.4.0
     bufferstreams:
       specifier: ~6.0.1
       version: 6.0.1
@@ -372,26 +372,26 @@ catalogs:
       specifier: ~10.2.1
       version: 10.2.1
     express:
-      specifier: ~5.2.1
-      version: 5.2.1
+      specifier: ~5.3.0
+      version: 5.3.0
     fs-extra:
       specifier: ~11.4.1
       version: 11.4.1
     geo-tz:
-      specifier: ~8.1.9
-      version: 8.1.9
+      specifier: ~8.1.11
+      version: 8.1.11
     get-port:
       specifier: ~7.2.0
       version: 7.2.0
     globals:
-      specifier: ~17.13.0
-      version: 17.13.0
+      specifier: ~17.14.0
+      version: 17.14.0
     globby:
       specifier: ~16.2.4
       version: 16.2.4
     got:
-      specifier: ~16.1.0
-      version: 16.1.0
+      specifier: ~16.2.0
+      version: 16.2.0
     graphlib:
       specifier: ~2.1.8
       version: 2.1.8
@@ -429,8 +429,8 @@ catalogs:
       specifier: ~1.0.1
       version: 1.0.1
     js-yaml:
-      specifier: ~5.4.2
-      version: 5.4.3
+      specifier: ~5.5.0
+      version: 5.5.0
     kafkajs:
       specifier: ~2.2.4
       version: 2.2.4
@@ -447,8 +447,8 @@ catalogs:
       specifier: ~4.0.8
       version: 4.0.8
     mnemonist:
-      specifier: ~0.40.6
-      version: 0.40.6
+      specifier: ~0.40.8
+      version: 0.40.8
     moment:
       specifier: ~2.31.0
       version: 2.31.0
@@ -456,11 +456,11 @@ catalogs:
       specifier: ~6.0.1
       version: 6.0.2
     nock:
-      specifier: ~15.0.5
-      version: 15.0.5
+      specifier: ~15.0.7
+      version: 15.0.7
     node-notifier:
-      specifier: ~11.0.0
-      version: 11.0.0
+      specifier: ~12.1.0
+      version: 12.1.0
     opensearch1:
       specifier: npm:@opensearch-project/opensearch@~1.2.0
       version: 1.2.0
@@ -471,8 +471,8 @@ catalogs:
       specifier: npm:@opensearch-project/opensearch@~3.5.1
       version: 3.5.1
     p-event:
-      specifier: ~7.1.1
-      version: 7.1.1
+      specifier: ~8.0.2
+      version: 8.0.2
     p-map:
       specifier: ~7.1.1
       version: 7.1.1
@@ -483,8 +483,8 @@ catalogs:
       specifier: ~5.0.0
       version: 5.0.0
     peggy:
-      specifier: ~5.1.0
-      version: 5.1.0
+      specifier: ~5.1.1
+      version: 5.1.1
     pretty-bytes:
       specifier: ~7.2.0
       version: 7.2.0
@@ -495,11 +495,11 @@ catalogs:
       specifier: ~2.4.2
       version: 2.4.2
     randexp:
-      specifier: ~0.5.3
-      version: 0.5.3
+      specifier: ~0.7.0
+      version: 0.7.0
     semver:
-      specifier: ~7.8.5
-      version: 7.8.5
+      specifier: ~7.8.6
+      version: 7.8.6
     setimmediate:
       specifier: ~1.0.5
       version: 1.0.5
@@ -516,11 +516,11 @@ catalogs:
       specifier: ~4.8.4
       version: 4.8.4
     sort-package-json:
-      specifier: ~4.0.0
-      version: 4.0.0
+      specifier: ~4.1.0
+      version: 4.1.0
     terafoundation_kafka_connector:
-      specifier: ~2.6.1
-      version: 2.6.1
+      specifier: ~2.7.0
+      version: 2.7.0
     tmp:
       specifier: ~0.2.7
       version: 0.2.7
@@ -531,14 +531,14 @@ catalogs:
       specifier: ~29.4.15
       version: 29.4.15
     tty-table:
-      specifier: ~7.2.1
-      version: 7.2.1
+      specifier: ~7.2.3
+      version: 7.2.3
     typedoc:
       specifier: ~0.28.20
       version: 0.28.20
     typedoc-plugin-markdown:
-      specifier: ~4.13.1
-      version: 4.13.1
+      specifier: ~4.14.1
+      version: 4.14.1
     typescript:
       specifier: ~6.0.3
       version: 6.0.3
@@ -582,10 +582,10 @@ importers:
         version: 9.39.5
       '@swc/core':
         specifier: 'catalog:'
-        version: 1.16.20
+        version: 1.16.22
       '@swc/jest':
         specifier: 'catalog:'
-        version: 0.2.39(@swc/core@1.16.20)
+        version: 0.2.39(@swc/core@1.16.22)
       '@terascope/core-utils':
         specifier: workspace:~
         version: link:packages/core-utils
@@ -603,34 +603,34 @@ importers:
         version: 30.0.0
       '@types/lodash':
         specifier: ~4.17.24
-        version: 4.17.27
+        version: 4.17.28
       '@types/node':
         specifier: 'catalog:'
-        version: 26.6.5
+        version: 26.6.11
       eslint:
         specifier: 'catalog:'
         version: 9.39.5(supports-color@8.1.1)
       got:
         specifier: 'catalog:'
-        version: 16.1.0
+        version: 16.2.0
       jest:
         specifier: 'catalog:'
-        version: 30.5.2(@types/node@26.6.5)(node-notifier@11.0.0)(supports-color@8.1.1)
+        version: 30.5.2(@types/node@26.6.11)(node-notifier@12.1.0)(supports-color@8.1.1)
       jest-extended:
         specifier: 'catalog:'
-        version: 7.0.0(jest@30.5.2(@types/node@26.6.5)(node-notifier@11.0.0)(supports-color@8.1.1))(typescript@6.0.3)
+        version: 7.0.0(jest@30.5.2(@types/node@26.6.11)(node-notifier@12.1.0)(supports-color@8.1.1))(typescript@6.0.3)
       jest-watch-typeahead:
         specifier: 'catalog:'
-        version: 3.0.1(jest@30.5.2(@types/node@26.6.5)(node-notifier@11.0.0)(supports-color@8.1.1))
+        version: 3.0.1(jest@30.5.2(@types/node@26.6.11)(node-notifier@12.1.0)(supports-color@8.1.1))
       node-notifier:
         specifier: 'catalog:'
-        version: 11.0.0
+        version: 12.1.0
       teraslice:
         specifier: workspace:~
         version: link:packages/teraslice
       ts-jest:
         specifier: 'catalog:'
-        version: 29.4.15(@babel/core@7.29.7(supports-color@8.1.1))(@jest/transform@30.5.2(supports-color@8.1.1))(@jest/types@30.5.1)(babel-jest@30.5.2(@babel/core@7.29.7(supports-color@8.1.1))(supports-color@8.1.1))(esbuild@0.28.2)(jest-util@30.5.1)(jest@30.5.2(@types/node@26.6.5)(node-notifier@11.0.0)(supports-color@8.1.1))(typescript@6.0.3)
+        version: 29.4.15(@babel/core@7.29.7(supports-color@8.1.1))(@jest/transform@30.5.2(supports-color@8.1.1))(@jest/types@30.5.1)(babel-jest@30.5.2(@babel/core@7.29.7(supports-color@8.1.1))(supports-color@8.1.1))(esbuild@0.28.2)(jest-util@30.5.1)(jest@30.5.2(@types/node@26.6.11)(node-notifier@12.1.0)(supports-color@8.1.1))(typescript@6.0.3)
       typescript:
         specifier: 'catalog:'
         version: 6.0.3
@@ -645,10 +645,10 @@ importers:
         version: link:../packages/docker-compose-js
       '@terascope/fetch-github-release':
         specifier: 'catalog:'
-        version: 2.3.2(supports-color@8.1.1)
+        version: 2.3.3(supports-color@8.1.1)
       '@terascope/file-asset-apis':
         specifier: 'catalog:'
-        version: 2.3.1(supports-color@8.1.1)
+        version: 2.5.0(supports-color@8.1.1)
       '@terascope/opensearch-client':
         specifier: workspace:~
         version: link:../packages/opensearch-client
@@ -684,13 +684,13 @@ importers:
         version: 11.4.1
       jest:
         specifier: 'catalog:'
-        version: 30.5.2(@types/node@26.6.5)(node-notifier@10.0.1)(supports-color@8.1.1)
+        version: 30.5.2(@types/node@26.6.11)(node-notifier@10.0.1)(supports-color@8.1.1)
       jest-extended:
         specifier: 'catalog:'
-        version: 7.0.0(jest@30.5.2(@types/node@26.6.5)(node-notifier@10.0.1)(supports-color@8.1.1))(typescript@6.0.3)
+        version: 7.0.0(jest@30.5.2(@types/node@26.6.11)(node-notifier@10.0.1)(supports-color@8.1.1))(typescript@6.0.3)
       jest-watch-typeahead:
         specifier: 'catalog:'
-        version: 3.0.1(jest@30.5.2(@types/node@26.6.5)(node-notifier@10.0.1)(supports-color@8.1.1))
+        version: 3.0.1(jest@30.5.2(@types/node@26.6.11)(node-notifier@10.0.1)(supports-color@8.1.1))
       ms:
         specifier: ~2.1.3
         version: 2.1.3
@@ -699,7 +699,7 @@ importers:
         version: 6.0.2
       semver:
         specifier: 'catalog:'
-        version: 7.8.5
+        version: 7.8.6
       signale:
         specifier: 'catalog:'
         version: 1.4.0
@@ -714,7 +714,7 @@ importers:
         version: link:../packages/teraslice-client-js
       ts-jest:
         specifier: 'catalog:'
-        version: 29.4.15(@babel/core@7.29.7(supports-color@8.1.1))(@jest/transform@30.5.2(supports-color@8.1.1))(@jest/types@30.5.1)(babel-jest@30.5.2(@babel/core@7.29.7(supports-color@8.1.1))(supports-color@8.1.1))(esbuild@0.28.2)(jest-util@30.5.1)(jest@30.5.2(@types/node@26.6.5)(node-notifier@10.0.1)(supports-color@8.1.1))(typescript@6.0.3)
+        version: 29.4.15(@babel/core@7.29.7(supports-color@8.1.1))(@jest/transform@30.5.2(supports-color@8.1.1))(@jest/types@30.5.1)(babel-jest@30.5.2(@babel/core@7.29.7(supports-color@8.1.1))(supports-color@8.1.1))(esbuild@0.28.2)(jest-util@30.5.1)(jest@30.5.2(@types/node@26.6.11)(node-notifier@10.0.1)(supports-color@8.1.1))(typescript@6.0.3)
       typescript:
         specifier: 'catalog:'
         version: 6.0.3
@@ -735,7 +735,7 @@ importers:
         version: 4.17.12
       '@types/validator':
         specifier: 'catalog:'
-        version: 13.15.10
+        version: 13.15.11
       awesome-phonenumber:
         specifier: 'catalog:'
         version: 7.8.0
@@ -768,7 +768,7 @@ importers:
         version: 4.18.1
       mnemonist:
         specifier: 'catalog:'
-        version: 0.40.6
+        version: 0.40.8
       moment:
         specifier: 'catalog:'
         version: 2.31.0
@@ -820,7 +820,7 @@ importers:
         version: 10.2.1
       jest-extended:
         specifier: 'catalog:'
-        version: 7.0.0(jest@30.5.2(@types/node@26.6.5)(node-notifier@10.0.1)(supports-color@8.1.1))(typescript@6.0.3)
+        version: 7.0.0(jest@30.5.2(@types/node@26.6.11)(node-notifier@10.0.1)(supports-color@8.1.1))(typescript@6.0.3)
 
   packages/data-mate:
     dependencies:
@@ -853,7 +853,7 @@ importers:
         version: 7.4.0
       '@types/validator':
         specifier: 'catalog:'
-        version: 13.15.10
+        version: 13.15.11
       awesome-phonenumber:
         specifier: 'catalog:'
         version: 7.8.0
@@ -874,10 +874,10 @@ importers:
         version: 2.3.0
       mnemonist:
         specifier: 'catalog:'
-        version: 0.40.6
+        version: 0.40.8
       randexp:
         specifier: 'catalog:'
-        version: 0.5.3
+        version: 0.7.0
       uuid:
         specifier: 'catalog:'
         version: 14.0.3
@@ -908,7 +908,7 @@ importers:
         version: 2.1.4
       jest-extended:
         specifier: 'catalog:'
-        version: 7.0.0(jest@30.5.2(@types/node@26.6.5)(node-notifier@10.0.1)(supports-color@8.1.1))(typescript@6.0.3)
+        version: 7.0.0(jest@30.5.2(@types/node@26.6.11)(node-notifier@10.0.1)(supports-color@8.1.1))(typescript@6.0.3)
       xlucene-translator:
         specifier: workspace:~
         version: link:../xlucene-translator
@@ -926,7 +926,7 @@ importers:
         version: 16.12.0
       jest-extended:
         specifier: 'catalog:'
-        version: 7.0.0(jest@30.5.2(@types/node@26.6.5)(node-notifier@10.0.1)(supports-color@8.1.1))(typescript@6.0.3)
+        version: 7.0.0(jest@30.5.2(@types/node@26.6.11)(node-notifier@10.0.1)(supports-color@8.1.1))(typescript@6.0.3)
 
   packages/docker-compose-js:
     dependencies:
@@ -942,7 +942,7 @@ importers:
         version: 4.1.13
       jest-extended:
         specifier: 'catalog:'
-        version: 7.0.0(jest@30.5.2(@types/node@26.6.5)(node-notifier@10.0.1)(supports-color@8.1.1))(typescript@6.0.3)
+        version: 7.0.0(jest@30.5.2(@types/node@26.6.11)(node-notifier@10.0.1)(supports-color@8.1.1))(typescript@6.0.3)
 
   packages/elasticsearch-api:
     dependencies:
@@ -1001,7 +1001,7 @@ importers:
     devDependencies:
       jest-extended:
         specifier: 'catalog:'
-        version: 7.0.0(jest@30.5.2(@types/node@26.6.5)(node-notifier@10.0.1)(supports-color@8.1.1))(typescript@6.0.3)
+        version: 7.0.0(jest@30.5.2(@types/node@26.6.11)(node-notifier@10.0.1)(supports-color@8.1.1))(typescript@6.0.3)
 
   packages/eslint-config:
     dependencies:
@@ -1028,7 +1028,7 @@ importers:
         version: 2.32.0(@typescript-eslint/parser@8.71.1(eslint@9.39.5(supports-color@8.1.1))(supports-color@8.1.1)(typescript@6.0.3))(eslint@9.39.5(supports-color@8.1.1))(supports-color@8.1.1)
       eslint-plugin-jest:
         specifier: 'catalog:'
-        version: 29.16.6(@typescript-eslint/eslint-plugin@8.71.1(@typescript-eslint/parser@8.71.1(eslint@9.39.5(supports-color@8.1.1))(supports-color@8.1.1)(typescript@6.0.3))(eslint@9.39.5(supports-color@8.1.1))(supports-color@8.1.1)(typescript@6.0.3))(eslint@9.39.5(supports-color@8.1.1))(jest@30.5.2(@types/node@26.6.5)(node-notifier@10.0.1)(supports-color@8.1.1))(supports-color@8.1.1)(typescript@6.0.3)
+        version: 29.16.6(@typescript-eslint/eslint-plugin@8.71.1(@typescript-eslint/parser@8.71.1(eslint@9.39.5(supports-color@8.1.1))(supports-color@8.1.1)(typescript@6.0.3))(eslint@9.39.5(supports-color@8.1.1))(supports-color@8.1.1)(typescript@6.0.3))(eslint@9.39.5(supports-color@8.1.1))(jest@30.5.2(@types/node@26.6.11)(node-notifier@10.0.1)(supports-color@8.1.1))(supports-color@8.1.1)(typescript@6.0.3)
       eslint-plugin-jest-dom:
         specifier: 'catalog:'
         version: 5.5.0(eslint@9.39.5(supports-color@8.1.1))
@@ -1046,7 +1046,7 @@ importers:
         version: 7.16.2(eslint@9.39.5(supports-color@8.1.1))(supports-color@8.1.1)(typescript@6.0.3)
       globals:
         specifier: 'catalog:'
-        version: 17.13.0
+        version: 17.14.0
       typescript:
         specifier: 'catalog:'
         version: 6.0.3
@@ -1056,7 +1056,7 @@ importers:
     devDependencies:
       jest-extended:
         specifier: 'catalog:'
-        version: 7.0.0(jest@30.5.2(@types/node@26.6.5)(node-notifier@10.0.1)(supports-color@8.1.1))(typescript@6.0.3)
+        version: 7.0.0(jest@30.5.2(@types/node@26.6.11)(node-notifier@10.0.1)(supports-color@8.1.1))(typescript@6.0.3)
 
   packages/geo-utils:
     dependencies:
@@ -1104,7 +1104,7 @@ importers:
         version: 7.4.0
       geo-tz:
         specifier: 'catalog:'
-        version: 8.1.9
+        version: 8.1.11
       latlon-geohash:
         specifier: 'catalog:'
         version: 2.0.0
@@ -1114,7 +1114,7 @@ importers:
         version: 7946.0.16
       jest-extended:
         specifier: 'catalog:'
-        version: 7.0.0(jest@30.5.2(@types/node@26.6.5)(node-notifier@10.0.1)(supports-color@8.1.1))(typescript@6.0.3)
+        version: 7.0.0(jest@30.5.2(@types/node@26.6.11)(node-notifier@10.0.1)(supports-color@8.1.1))(typescript@6.0.3)
 
   packages/ip-utils:
     dependencies:
@@ -1127,7 +1127,7 @@ importers:
     devDependencies:
       jest-extended:
         specifier: 'catalog:'
-        version: 7.0.0(jest@30.5.2(@types/node@26.6.5)(node-notifier@10.0.1)(supports-color@8.1.1))(typescript@6.0.3)
+        version: 7.0.0(jest@30.5.2(@types/node@26.6.11)(node-notifier@10.0.1)(supports-color@8.1.1))(typescript@6.0.3)
 
   packages/job-components:
     dependencies:
@@ -1145,7 +1145,7 @@ importers:
         version: 15.1.3
       semver:
         specifier: 'catalog:'
-        version: 7.8.5
+        version: 7.8.6
       uuid:
         specifier: 'catalog:'
         version: 14.0.3
@@ -1164,7 +1164,7 @@ importers:
         version: 11.4.1
       jest-extended:
         specifier: 'catalog:'
-        version: 7.0.0(jest@30.5.2(@types/node@26.6.5)(node-notifier@10.0.1)(supports-color@8.1.1))(typescript@6.0.3)
+        version: 7.0.0(jest@30.5.2(@types/node@26.6.11)(node-notifier@10.0.1)(supports-color@8.1.1))(typescript@6.0.3)
       jest-fixtures:
         specifier: 'catalog:'
         version: 0.6.0
@@ -1198,13 +1198,13 @@ importers:
         version: 30.5.2(supports-color@8.1.1)
       jest-extended:
         specifier: 'catalog:'
-        version: 7.0.0(jest@30.5.2(@types/node@26.6.5)(node-notifier@10.0.1)(supports-color@8.1.1))(typescript@6.0.3)
+        version: 7.0.0(jest@30.5.2(@types/node@26.6.11)(node-notifier@10.0.1)(supports-color@8.1.1))(typescript@6.0.3)
 
   packages/scripts:
     dependencies:
       '@kubernetes/client-node':
         specifier: 'catalog:'
-        version: 2.0.1(supports-color@8.1.1)
+        version: 2.0.2(supports-color@8.1.1)
       '@terascope/core-utils':
         specifier: workspace:~
         version: link:../core-utils
@@ -1222,13 +1222,13 @@ importers:
         version: 16.2.4
       got:
         specifier: 'catalog:'
-        version: 16.1.0
+        version: 16.2.0
       ip:
         specifier: 'catalog:'
         version: 2.0.1
       js-yaml:
         specifier: 'catalog:'
-        version: 5.4.3
+        version: 5.5.0
       kafkajs:
         specifier: 'catalog:'
         version: 2.2.4
@@ -1237,7 +1237,7 @@ importers:
         version: 4.0.8
       mnemonist:
         specifier: 'catalog:'
-        version: 0.40.6
+        version: 0.40.8
       ms:
         specifier: ~2.1.3
         version: 2.1.3
@@ -1252,13 +1252,13 @@ importers:
         version: 5.0.0
       semver:
         specifier: 'catalog:'
-        version: 7.8.5
+        version: 7.8.6
       signale:
         specifier: 'catalog:'
         version: 1.4.0
       sort-package-json:
         specifier: 'catalog:'
-        version: 4.0.0
+        version: 4.1.0
       toposort:
         specifier: 'catalog:'
         version: 2.0.2
@@ -1267,7 +1267,7 @@ importers:
         version: 0.28.20(typescript@6.0.3)
       typedoc-plugin-markdown:
         specifier: 'catalog:'
-        version: 4.13.1(typedoc@0.28.20(typescript@6.0.3))
+        version: 4.14.1(typedoc@0.28.20(typescript@6.0.3))
       yaml:
         specifier: 'catalog:'
         version: 2.9.1
@@ -1307,7 +1307,7 @@ importers:
         version: 17.0.35
       jest-extended:
         specifier: 'catalog:'
-        version: 7.0.0(jest@30.5.2(@types/node@26.6.5)(node-notifier@10.0.1)(supports-color@8.1.1))(typescript@6.0.3)
+        version: 7.0.0(jest@30.5.2(@types/node@26.6.11)(node-notifier@10.0.1)(supports-color@8.1.1))(typescript@6.0.3)
       typescript:
         specifier: 'catalog:'
         version: 6.0.3
@@ -1329,7 +1329,7 @@ importers:
     devDependencies:
       jest-extended:
         specifier: 'catalog:'
-        version: 7.0.0(jest@30.5.2(@types/node@26.6.5)(node-notifier@10.0.1)(supports-color@8.1.1))(typescript@6.0.3)
+        version: 7.0.0(jest@30.5.2(@types/node@26.6.11)(node-notifier@10.0.1)(supports-color@8.1.1))(typescript@6.0.3)
 
   packages/terafoundation:
     dependencies:
@@ -1338,7 +1338,7 @@ importers:
         version: link:../core-utils
       '@terascope/file-asset-apis':
         specifier: 'catalog:'
-        version: 2.3.1(supports-color@8.1.1)
+        version: 2.5.0(supports-color@8.1.1)
       '@terascope/opensearch-client':
         specifier: workspace:~
         version: link:../opensearch-client
@@ -1353,10 +1353,10 @@ importers:
         version: 1.8.15
       express:
         specifier: 'catalog:'
-        version: 5.2.1(supports-color@8.1.1)
+        version: 5.3.0(supports-color@8.1.1)
       js-yaml:
         specifier: 'catalog:'
-        version: 5.4.3
+        version: 5.5.0
       nanoid:
         specifier: 'catalog:'
         version: 6.0.2
@@ -1365,7 +1365,7 @@ importers:
         version: 15.1.3
       terafoundation_kafka_connector:
         specifier: 'catalog:'
-        version: 2.6.1(supports-color@8.1.1)
+        version: 2.7.0(supports-color@8.1.1)
       yargs:
         specifier: 'catalog:'
         version: 18.2.0
@@ -1387,16 +1387,16 @@ importers:
         version: 17.0.35
       got:
         specifier: 'catalog:'
-        version: 16.1.0
+        version: 16.2.0
       jest-extended:
         specifier: 'catalog:'
-        version: 7.0.0(jest@30.5.2(@types/node@26.6.5)(node-notifier@10.0.1)(supports-color@8.1.1))(typescript@6.0.3)
+        version: 7.0.0(jest@30.5.2(@types/node@26.6.11)(node-notifier@10.0.1)(supports-color@8.1.1))(typescript@6.0.3)
 
   packages/teraslice:
     dependencies:
       '@kubernetes/client-node':
         specifier: 'catalog:'
-        version: 2.0.1(supports-color@8.1.1)
+        version: 2.0.2(supports-color@8.1.1)
       '@terascope/core-utils':
         specifier: workspace:~
         version: link:../core-utils
@@ -1408,7 +1408,7 @@ importers:
         version: link:../elasticsearch-api
       '@terascope/file-asset-apis':
         specifier: 'catalog:'
-        version: 2.3.1(supports-color@8.1.1)
+        version: 2.5.0(supports-color@8.1.1)
       '@terascope/job-components':
         specifier: workspace:~
         version: link:../job-components
@@ -1429,13 +1429,13 @@ importers:
         version: 3.0.17
       body-parser:
         specifier: 'catalog:'
-        version: 2.3.0(supports-color@8.1.1)
+        version: 2.4.0(supports-color@8.1.1)
       easy-table:
         specifier: 'catalog:'
         version: 1.2.0
       express:
         specifier: 'catalog:'
-        version: 5.2.1(supports-color@8.1.1)
+        version: 5.3.0(supports-color@8.1.1)
       fs-extra:
         specifier: 'catalog:'
         version: 11.4.1
@@ -1444,7 +1444,7 @@ importers:
         version: 7.2.0
       got:
         specifier: 'catalog:'
-        version: 16.1.0
+        version: 16.2.0
       ip:
         specifier: 'catalog:'
         version: 2.0.1
@@ -1456,7 +1456,7 @@ importers:
         version: 6.0.2
       semver:
         specifier: 'catalog:'
-        version: 7.8.5
+        version: 7.8.6
       socket.io:
         specifier: 'catalog:'
         version: 4.8.4(supports-color@8.1.1)
@@ -1468,7 +1468,7 @@ importers:
         version: link:../terafoundation
       terafoundation_kafka_connector:
         specifier: 'catalog:'
-        version: 2.6.1(supports-color@8.1.1)
+        version: 2.7.0(supports-color@8.1.1)
       uuid:
         specifier: 'catalog:'
         version: 14.0.3
@@ -1487,7 +1487,7 @@ importers:
         version: 8.0.0
       '@types/body-parser':
         specifier: 'catalog:'
-        version: 1.19.6
+        version: 2.2.0
       '@types/express':
         specifier: 'catalog:'
         version: 5.0.6
@@ -1514,16 +1514,16 @@ importers:
         version: 1.1.13
       jest-extended:
         specifier: 'catalog:'
-        version: 7.0.0(jest@30.5.2(@types/node@26.6.5)(node-notifier@10.0.1)(supports-color@8.1.1))(typescript@6.0.3)
+        version: 7.0.0(jest@30.5.2(@types/node@26.6.11)(node-notifier@10.0.1)(supports-color@8.1.1))(typescript@6.0.3)
       jest-fixtures:
         specifier: 'catalog:'
         version: 0.6.0
       js-yaml:
         specifier: 'catalog:'
-        version: 5.4.3
+        version: 5.5.0
       nock:
         specifier: 'catalog:'
-        version: 15.0.5(supports-color@8.1.1)
+        version: 15.0.7(supports-color@8.1.1)
 
   packages/teraslice-cli:
     dependencies:
@@ -1539,7 +1539,7 @@ importers:
         version: link:../core-utils
       '@terascope/fetch-github-release':
         specifier: 'catalog:'
-        version: 2.3.2(supports-color@8.1.1)
+        version: 2.3.3(supports-color@8.1.1)
       '@terascope/types':
         specifier: workspace:~
         version: link:../types
@@ -1587,16 +1587,16 @@ importers:
         version: 16.2.4
       jest-extended:
         specifier: 'catalog:'
-        version: 7.0.0(jest@30.5.2(@types/node@26.6.5)(node-notifier@10.0.1)(supports-color@8.1.1))(typescript@6.0.3)
+        version: 7.0.0(jest@30.5.2(@types/node@26.6.11)(node-notifier@10.0.1)(supports-color@8.1.1))(typescript@6.0.3)
       jest-fixtures:
         specifier: 'catalog:'
         version: 0.6.0
       js-yaml:
         specifier: 'catalog:'
-        version: 5.4.3
+        version: 5.5.0
       nock:
         specifier: 'catalog:'
-        version: 15.0.5(supports-color@8.1.1)
+        version: 15.0.7(supports-color@8.1.1)
       pretty-bytes:
         specifier: 'catalog:'
         version: 7.2.0
@@ -1614,7 +1614,7 @@ importers:
         version: 0.2.7
       tty-table:
         specifier: 'catalog:'
-        version: 7.2.1(supports-color@8.1.1)
+        version: 7.2.3(supports-color@8.1.1)
       uuid:
         specifier: 'catalog:'
         version: 14.0.3
@@ -1635,14 +1635,14 @@ importers:
         version: 5.0.1
       got:
         specifier: 'catalog:'
-        version: 16.1.0
+        version: 16.2.0
     devDependencies:
       jest-extended:
         specifier: 'catalog:'
-        version: 7.0.0(jest@30.5.2(@types/node@26.6.5)(node-notifier@10.0.1)(supports-color@8.1.1))(typescript@6.0.3)
+        version: 7.0.0(jest@30.5.2(@types/node@26.6.11)(node-notifier@10.0.1)(supports-color@8.1.1))(typescript@6.0.3)
       nock:
         specifier: 'catalog:'
-        version: 15.0.5(supports-color@8.1.1)
+        version: 15.0.7(supports-color@8.1.1)
 
   packages/teraslice-messaging:
     dependencies:
@@ -1663,7 +1663,7 @@ importers:
         version: 6.0.2
       p-event:
         specifier: 'catalog:'
-        version: 7.1.1
+        version: 8.0.2
       socket.io:
         specifier: 'catalog:'
         version: 4.8.4(supports-color@8.1.1)
@@ -1679,7 +1679,7 @@ importers:
         version: 0.7.34
       jest-extended:
         specifier: 'catalog:'
-        version: 7.0.0(jest@30.5.2(@types/node@26.6.5)(node-notifier@10.0.1)(supports-color@8.1.1))(typescript@6.0.3)
+        version: 7.0.0(jest@30.5.2(@types/node@26.6.11)(node-notifier@10.0.1)(supports-color@8.1.1))(typescript@6.0.3)
 
   packages/teraslice-state-storage:
     dependencies:
@@ -1698,13 +1698,13 @@ importers:
         version: link:../opensearch-client
       jest-extended:
         specifier: 'catalog:'
-        version: 7.0.0(jest@30.5.2(@types/node@26.6.5)(node-notifier@10.0.1)(supports-color@8.1.1))(typescript@6.0.3)
+        version: 7.0.0(jest@30.5.2(@types/node@26.6.11)(node-notifier@10.0.1)(supports-color@8.1.1))(typescript@6.0.3)
 
   packages/teraslice-test-harness:
     dependencies:
       '@terascope/fetch-github-release':
         specifier: 'catalog:'
-        version: 2.3.2(supports-color@8.1.1)
+        version: 2.3.3(supports-color@8.1.1)
       '@terascope/job-components':
         specifier: workspace:~
         version: link:../job-components
@@ -1720,10 +1720,10 @@ importers:
         version: link:../core-utils
       jest-extended:
         specifier: 'catalog:'
-        version: 7.0.0(jest@30.5.2(@types/node@26.6.5)(node-notifier@10.0.1)(supports-color@8.1.1))(typescript@6.0.3)
+        version: 7.0.0(jest@30.5.2(@types/node@26.6.11)(node-notifier@10.0.1)(supports-color@8.1.1))(typescript@6.0.3)
       nock:
         specifier: 'catalog:'
-        version: 15.0.5(supports-color@8.1.1)
+        version: 15.0.7(supports-color@8.1.1)
 
   packages/ts-transforms:
     dependencies:
@@ -1775,7 +1775,7 @@ importers:
         version: 1.0.7
       '@types/validator':
         specifier: 'catalog:'
-        version: 13.15.10
+        version: 13.15.11
       '@types/yargs':
         specifier: 'catalog:'
         version: 17.0.35
@@ -1784,7 +1784,7 @@ importers:
         version: 10.2.1
       jest-extended:
         specifier: 'catalog:'
-        version: 7.0.0(jest@30.5.2(@types/node@26.6.5)(node-notifier@10.0.1)(supports-color@8.1.1))(typescript@6.0.3)
+        version: 7.0.0(jest@30.5.2(@types/node@26.6.11)(node-notifier@10.0.1)(supports-color@8.1.1))(typescript@6.0.3)
 
   packages/types:
     dependencies:
@@ -1794,7 +1794,7 @@ importers:
     devDependencies:
       jest-extended:
         specifier: 'catalog:'
-        version: 7.0.0(jest@30.5.2(@types/node@26.6.5)(node-notifier@10.0.1)(supports-color@8.1.1))(typescript@6.0.3)
+        version: 7.0.0(jest@30.5.2(@types/node@26.6.11)(node-notifier@10.0.1)(supports-color@8.1.1))(typescript@6.0.3)
 
   packages/valkey:
     dependencies:
@@ -1803,7 +1803,7 @@ importers:
         version: link:../core-utils
       '@valkey/valkey-glide':
         specifier: 'catalog:'
-        version: 2.5.3
+        version: 2.6.0
     devDependencies:
       '@terascope/scripts':
         specifier: workspace:~
@@ -1828,7 +1828,7 @@ importers:
         version: link:../types
       peggy:
         specifier: 'catalog:'
-        version: 5.1.0
+        version: 5.1.1
     devDependencies:
       '@turf/invariant':
         specifier: 'catalog:'
@@ -1841,7 +1841,7 @@ importers:
         version: 4.4.0
       jest-extended:
         specifier: 'catalog:'
-        version: 7.0.0(jest@30.5.2(@types/node@26.6.5)(node-notifier@10.0.1)(supports-color@8.1.1))(typescript@6.0.3)
+        version: 7.0.0(jest@30.5.2(@types/node@26.6.11)(node-notifier@10.0.1)(supports-color@8.1.1))(typescript@6.0.3)
 
   packages/xlucene-translator:
     dependencies:
@@ -1875,7 +1875,7 @@ importers:
         version: link:../opensearch-client
       jest-extended:
         specifier: 'catalog:'
-        version: 7.0.0(jest@30.5.2(@types/node@26.6.5)(node-notifier@10.0.1)(supports-color@8.1.1))(typescript@6.0.3)
+        version: 7.0.0(jest@30.5.2(@types/node@26.6.11)(node-notifier@10.0.1)(supports-color@8.1.1))(typescript@6.0.3)
 
   packages/xpressions:
     dependencies:
@@ -1888,76 +1888,76 @@ importers:
         version: link:../types
       jest-extended:
         specifier: 'catalog:'
-        version: 7.0.0(jest@30.5.2(@types/node@26.6.5)(node-notifier@10.0.1)(supports-color@8.1.1))(typescript@6.0.3)
+        version: 7.0.0(jest@30.5.2(@types/node@26.6.11)(node-notifier@10.0.1)(supports-color@8.1.1))(typescript@6.0.3)
 
 packages:
 
-  '@aws-sdk/checksums@3.1001.1':
-    resolution: {integrity: sha512-x12Q17KYlJAd3nKf8LV5LV0vt8sh8/6YfQLGPtrGnQf/tW4jqxPGq5GPpuVitpQYM3eUR4XB7CbxZf751NMbLw==}
+  '@aws-sdk/checksums@3.1002.7':
+    resolution: {integrity: sha512-J2L1/AdkQOyAEt440r+U4vdh3UcyDk+ybwGd0hWLTNCbS+t2TykGcp3/tNK2H8zHjIzsrsF2B/5YiGCt5tl5yA==}
     engines: {node: '>=20.0.0'}
 
-  '@aws-sdk/client-s3@3.1146.0':
-    resolution: {integrity: sha512-WY0YCBzxc4muFfY6UbGpA+oib0nGT/Px2aEPGYX7pp1la2OmDLChnK81mu8H7LdYvwGU1pLAsLIa/qgad0Wd7g==}
+  '@aws-sdk/client-s3@3.1164.0':
+    resolution: {integrity: sha512-RCzGDlPFT0vH+rTIW+ukSsdeTC4RuFPDDvTracNW40CES6twgv7OXBXR1oVkhO3u7qY4UECbjF/kJmTSNx7eWQ==}
     engines: {node: '>=20.0.0'}
 
-  '@aws-sdk/core@3.978.1':
-    resolution: {integrity: sha512-LbY9aGsEiznDWmUc30Nwv3aIX/+dbwTx8KfS0yOC3NPYMO+O91e6jkT1azf34FwjOndq8/Q+RcVVZz5xnerwdg==}
+  '@aws-sdk/core@3.981.2':
+    resolution: {integrity: sha512-N3XKZdfa+Dcm7Kl8NJnaaHLx860Ts3QYHOraj/wuKOYHqqCApQBIKwzSxrpwZdwrqfbPt7BvJdYVhVMPpsRoGA==}
     engines: {node: '>=20.0.0'}
 
-  '@aws-sdk/credential-provider-env@3.972.72':
-    resolution: {integrity: sha512-xTKO/FWJPozTIXbozVnVGoNBhaGba8TBcx+KyUjRVeOlXE+dUc7GTR1cLvu0uTdIdmemzaFbqqCshXeZA1fZew==}
+  '@aws-sdk/credential-provider-env@3.972.86':
+    resolution: {integrity: sha512-ZFIkIzLAiOLOakfrzUuOz938+AF+q4nc/MYINYwFlgBbl8CsI8ofJ8Ueh0/Pp7hXMJfpq10eJdnQ7aaE6kfikQ==}
     engines: {node: '>=20.0.0'}
 
-  '@aws-sdk/credential-provider-http@3.972.74':
-    resolution: {integrity: sha512-u91E/hT8f4d1xy0Jl7VG4nVKJ3lxbrZkoBTeSVoJdWBiSEUMwMS/9+e0H/aJVQV//Lt5wuzP+E69v4aRSsNTmw==}
+  '@aws-sdk/credential-provider-http@3.972.88':
+    resolution: {integrity: sha512-92dpM3lwCyDjcDI3R+olUI2IG8R+qfUdnMQgxWZB4XM37P+N+oBaRd5xGc7uOH7FqMQY03XsrVKQeuWbPfIrKg==}
     engines: {node: '>=20.0.0'}
 
-  '@aws-sdk/credential-provider-ini@3.973.17':
-    resolution: {integrity: sha512-ged4KXdBkvIC81bLvNHHuQKdKak/VXhQTR1NWYTTqW0474nlmsxy9O/vlgTIohDDWH3xpBdtVMZRyjb+DnocDA==}
+  '@aws-sdk/credential-provider-ini@3.973.32':
+    resolution: {integrity: sha512-MdIAf70d701Hj04Yo7AKqI1RfjTW5dFf+tEvUirYFMbs3NRHWiwqQj/C9wGFptZtmX+z/c57H3gQfzTt5Bsn8A==}
     engines: {node: '>=20.0.0'}
 
-  '@aws-sdk/credential-provider-login@3.972.79':
-    resolution: {integrity: sha512-L+Z85anONJd8MaiuraO4wRxATCdEejBZ3K3eymzWI5JPXa9sOS9CkIm72PBKqXKX+Z9p9NGMX5AIMXm0LEflgw==}
+  '@aws-sdk/credential-provider-login@3.972.94':
+    resolution: {integrity: sha512-sSq1PxdXT1kqR11/dRvE5AC2dEWMbYJCXzRU03Ulu4stu6vv08zju8uUNhVdqiIX+OrMIcEHHT1maLrUZDBGDA==}
     engines: {node: '>=20.0.0'}
 
-  '@aws-sdk/credential-provider-node@3.972.84':
-    resolution: {integrity: sha512-oHt854odINVwzwsh+c5x69j0ajm4DbqqqVJ+O1ECsCIZeMDAbzFpXItaqP7UZstJj/ATdTk/KFSH0LaNAgV+kA==}
+  '@aws-sdk/credential-provider-node@3.972.99':
+    resolution: {integrity: sha512-AgS2qV8P9XmT4M44LfGcFtKbbt/yLgBydETKxPvqN9y7gMnKYv8GY+QfH7JsNvu6eQgDl600uAjvzC6K7ilkJQ==}
     engines: {node: '>=20.0.0'}
 
-  '@aws-sdk/credential-provider-process@3.972.72':
-    resolution: {integrity: sha512-rLIp2xbMjX/k9/od7APpqq1ZgXXnV0pOL1Th3ZsL8Wu0TRtBsDTVS8iPqcfRFcHakFxPvR04OSTv2ka2qOb/2A==}
+  '@aws-sdk/credential-provider-process@3.972.86':
+    resolution: {integrity: sha512-9x/+gtSDNxMQrRXgwIdwdNCVGxzUZtTZArjEeLfsn9xDvyXdsgs4my1g7JN5wKxT61ZLx4bKPREaDXnO8j7gkg==}
     engines: {node: '>=20.0.0'}
 
-  '@aws-sdk/credential-provider-sso@3.973.16':
-    resolution: {integrity: sha512-IGihaJfFZYacJJr/odqILCoK7W/mvrZ7cuK7ECn3sAu4vLC6u0V8bS7mCGbdugJ8Aum2tnvqmx0F2MRFp2rn9g==}
+  '@aws-sdk/credential-provider-sso@3.973.30':
+    resolution: {integrity: sha512-sMvwUIaKQEeprbMT5LXrI6nhM1IUEBDRpJAydEkAMrI7brrsRl7pxnOAJ6nweg/Hn5pJOVS7JgieJIv6CvJ7Sw==}
     engines: {node: '>=20.0.0'}
 
-  '@aws-sdk/credential-provider-web-identity@3.972.78':
-    resolution: {integrity: sha512-/y9WvNtlcPBGLR0qc1a+9J/xtYZfVczvLUOuXaVWylzttH7ewsxwHtjmiJSolNrVSDorIxHGHMU61CbonRkmwA==}
+  '@aws-sdk/credential-provider-web-identity@3.972.92':
+    resolution: {integrity: sha512-AKaUwpy1wPN3B/byFWuvL6v+Qk8Gm840InZJw/bA1A+ciCL3zkzBUyEgxdeghJPEe79VKLs6BvbME74MQa3YKg==}
     engines: {node: '>=20.0.0'}
 
-  '@aws-sdk/middleware-sdk-s3@3.972.77':
-    resolution: {integrity: sha512-E7W2UOeUoc+lg3uIfR/dM7ZwusHwhBQrKMnlkRv4EXRR+C0YtV1pg25xC7GdZIhXH+NAMgZPCbE7o5to2cjFiw==}
+  '@aws-sdk/middleware-sdk-s3@3.972.92':
+    resolution: {integrity: sha512-HNN7mJUSPXxXpbyPwp3wx0dtIJSbUF3iHuoHVNHObMCN2/txIpg9JsJ/V2vroPGXSSqNImEaZkDfGJFqffSX6g==}
     engines: {node: '>=20.0.0'}
 
-  '@aws-sdk/nested-clients@3.997.46':
-    resolution: {integrity: sha512-oRxtBcka/JGHGs9l9p9IVajGoTP8vTPmoAzdHGy4Qcy9P5vPnDf6nhIeM/COQNY9k/OahImTRaLkHftoXvfcmQ==}
+  '@aws-sdk/nested-clients@3.998.5':
+    resolution: {integrity: sha512-9w5mkwVLOuGqlJkPR1uhod6ZP+TOtaxrKtvK2pY9G/+FEx0e8wYRLIDeg30dYQjFDx27jHGSzEA+OaMqxeyTPg==}
     engines: {node: '>=20.0.0'}
 
-  '@aws-sdk/signature-v4-multi-region@3.996.47':
-    resolution: {integrity: sha512-Zk08macMvQTHzQJCLJVkOlviVoqwYMrpXv4lmLN7b7sAbiMoOK7Go0NYdR5UeF+MW8LIbRmwrNy9u/5VvX1U5g==}
+  '@aws-sdk/signature-v4-multi-region@3.996.52':
+    resolution: {integrity: sha512-6W6SjGc8OXUhMzNxU1X922ghD+PP1XvzmCk5Scui0jaYsLezycMYR1RaLp5xTIOUrhTXyb4DnAbPr3fBgmdnzg==}
     engines: {node: '>=20.0.0'}
 
-  '@aws-sdk/token-providers@3.1138.0':
-    resolution: {integrity: sha512-GpyAr0DD63YOEmYFM6Df+gJuIgC92MMTiBK4FTKfxii5MJ9ge20epR7LyroulscYlG89J+ZB2ivFDPjvfQhzdw==}
+  '@aws-sdk/token-providers@3.1177.0':
+    resolution: {integrity: sha512-KFQ/2YqE7OIGNu05hys6y9ZUyoNxxLJVHM7NCvjfyjV0Mki0u0Euwjduj5M/HMurdbZJfBV0NjMNQQkGlJEQqg==}
     engines: {node: '>=20.0.0'}
 
-  '@aws-sdk/types@3.974.6':
-    resolution: {integrity: sha512-v/clNZzZnDxGyvpHMOGpJKVXFAExJzUNAAjaWGdcx8QAcXLGwTaOkw33p5SHAi0YAioK32xB3hWwOekRVfmfKg==}
+  '@aws-sdk/types@3.975.1':
+    resolution: {integrity: sha512-7rGxUkCB2QPoQOeJmonmAICTN2zrH+fpmi1p4Iwu72lnxNaMhOgqcbpyddifnM1DBb19TWQ1u6z/XjkaFNEDWw==}
     engines: {node: '>=20.0.0'}
 
-  '@aws-sdk/xml-builder@3.972.41':
-    resolution: {integrity: sha512-ctjVSyCMegrWfXlx6VqzSBFI6UqmQ5ZlnfMhdLIiWmhoH8UAQxSCP5N3OpG7X3k4LnS7ou74C4mt20+bfTW2aQ==}
+  '@aws-sdk/xml-builder@3.972.43':
+    resolution: {integrity: sha512-rG8QVx4DOrJWptsogu1Aq+CDsnPKaBrAlJpKLxrJrIDXAq1ElnW0yQjjBnlWSXll0cDakCG6UDvaqwz0A9d9Og==}
     engines: {node: '>=20.0.0'}
 
   '@aws/lambda-invoke-store@0.3.0':
@@ -2137,8 +2137,8 @@ packages:
     resolution: {integrity: sha512-ooWCrlZP11i8GImSjTHYHLkvFDP48nS4+204nGb1RiX/WXYHmJA2III9/e2DWVabCESdW7hBAEzHRqUn9OUVvQ==}
     engines: {node: '>=0.1.90'}
 
-  '@confluentinc/kafka-javascript@1.10.1':
-    resolution: {integrity: sha512-KVePUBn21EqCVP9mfxzEuM3SYJHHEF7X+iiC2e43QQgDSyEaksInmCGooT3w5q+cNAdkSCrK71j0ICfqoSqZLw==}
+  '@confluentinc/kafka-javascript@1.11.0':
+    resolution: {integrity: sha512-DKv7bvUiT60UlBEBNYq54v8kKaRlN/zMhZFTtkjm/qXDxiUSkiEP1JQRncr2I9QEa9Tq51kuDTyVnR4ZQFzmMw==}
     engines: {node: '>=18.0.0'}
 
   '@duckdb/node-api@1.5.5-r.3':
@@ -2414,11 +2414,11 @@ packages:
   '@gerrit0/mini-shiki@3.23.0':
     resolution: {integrity: sha512-bEMORlG0cqdjVyCEuU0cDQbORWX+kYCeo0kV1lbxF5bt4r7SID2l9bqsxJEM0zndaxpOUT7riCyIVEuqq/Ynxg==}
 
-  '@hono/node-server@2.1.3':
-    resolution: {integrity: sha512-TA//nWMqPhbfdfneACk6t5a9eqbS9lABEPyKn0/xZTah3H3U2XaVg85rJFl0/Fyit0I552YDHgXGVSf3GwqbUw==}
+  '@hono/node-server@2.1.11':
+    resolution: {integrity: sha512-KzKz9vl4vvr1vgLHamj+g5uonbrj5NwAdO3yzOS6cd2HjALVeOgTgeZOyAzNxejbkfOOPIcvuf/Tg8l1pEFLog==}
     engines: {node: '>=20'}
     peerDependencies:
-      hono: ^4
+      hono: ^4 || ^5.0.0-0
 
   '@humanfs/core@0.19.2':
     resolution: {integrity: sha512-UhXNm+CFMWcbChXywFwkmhqjs3PRCmcSa/hfBgLIb7oQ5HNb1wS0icWsGtSAUNgefHeI+eBrA8I1fxmbHsGdvA==}
@@ -2573,8 +2573,8 @@ packages:
   '@keyv/serialize@1.1.1':
     resolution: {integrity: sha512-dXn3FZhPv0US+7dtJsIi2R+c7qWYiReoEh5zUntWCf4oSpMNib8FDhSoed6m3QyZdx5hK7iLFkYk3rNxwt8vTA==}
 
-  '@kubernetes/client-node@2.0.1':
-    resolution: {integrity: sha512-evJgmEtgArEYlj6DNkMGjK41IrFK/hEwb5lWVxx0VRBWybQpnvi+2TtA19mLgVfRHfqX5yjHObX6e9W7LEZBjw==}
+  '@kubernetes/client-node@2.0.2':
+    resolution: {integrity: sha512-AvVq87luFXIoo95dkBsNnzU6pIwKGJM5CZD/iLfxMPXPzVa4w8isIMvXmYly+4TkodQFf3fQzX3KDysVy1OYng==}
 
   '@mapbox/node-pre-gyp@2.0.3':
     resolution: {integrity: sha512-uwPAhccfFJlsfCxMYTwOdVfOz3xqyj8xYL3zJj8f0pb30tLohnnFPhLuqp4/qoEz8sNxe4SESZedcBojRefIzg==}
@@ -2591,8 +2591,8 @@ packages:
       '@cfworker/json-schema':
         optional: true
 
-  '@mswjs/interceptors@0.44.0':
-    resolution: {integrity: sha512-IYHevRStF4ijM20GI9c9Ndhw483NSAjCydQhUr4/zIB0BNLsTVw3vFAxTo6TlvX4QnV60wEHttUa9539TTAq+A==}
+  '@mswjs/interceptors@0.45.14':
+    resolution: {integrity: sha512-2y8lEnhEKzgxSoALB7ibIPpUJ68YqWmvGjYO2D6Z4dAmMAr7kG9Poh6HiW1poT+okHGSr6LgsbqO8rDDH7MsSg==}
     engines: {node: '>=22'}
 
   '@napi-rs/wasm-runtime@1.2.5':
@@ -2715,9 +2715,9 @@ packages:
     resolution: {integrity: sha512-7FNeNl8NCE7aINx7WXiKQrPYZWC/hvrTsmk6zmxbI7LTXE7hVek/n8AfVgpe2y82zl3w0HvCHN0bVKMBoJcC0w==}
     engines: {node: '>= 10.0.0'}
 
-  '@peggyjs/from-mem@3.1.3':
-    resolution: {integrity: sha512-LLlgtfXIaeYXoOYovOI0spLM8ZXaqkAlmcRRrLzHJzLMqkU6Sw0R4KMoCoHx1PjaP815pSCBlS+BN6aD8t1Jgg==}
-    engines: {node: '>=20.8'}
+  '@peggyjs/from-mem@4.0.0':
+    resolution: {integrity: sha512-JrTyhN5Vo2K3Ktz+bTTpt7ueL6PRG/11xhW7BdSK2TaJIbxSJpRk10TLn+4eBPQUCtrkQeYAg0MlVrc9QZMFEg==}
+    engines: {node: '>=22'}
 
   '@pkgjs/parseargs@0.11.0':
     resolution: {integrity: sha512-+1VkjdD0QBLPodGrJUeqarH8VAIvQODIbwh9XpP5Syisf7YoQgsJKPNFoqqLQlu+VQ/tVSshMR6loPMn8U+dPg==}
@@ -2807,6 +2807,13 @@ packages:
   '@smithy/core@3.35.1':
     resolution: {integrity: sha512-i4YPS4B6ts7bjn7UwLnGjiZdprOvHvgGobFZsYK3GIY3E5hIqtj0rReU69BcTpGp+fvtraSNXeG1l+jtJvF55w==}
     engines: {node: '>=18.0.0'}
+    deprecated: |-
+      Deprecated due to a bug in custom logger data redaction. Upgrade to the latest version. If you used a custom logger with this
+        version, review your logs and rotate any credentials or other secrets. See https://github.com/aws/aws-sdk-js-v3/issues/8393.
+
+  '@smithy/core@3.41.1':
+    resolution: {integrity: sha512-24LyiHSY0R/MLcbTylurWXU6Uy4lzI6KJgsdzxkNnjT9/OLWc2zGPb/3k5AM1f0vcgCGrExanUG339t+TBiIrA==}
+    engines: {node: '>=18.0.0'}
 
   '@smithy/credential-provider-imds@4.5.2':
     resolution: {integrity: sha512-A9uSdn72ozbRUSit0eib0TW7nXuNPlaeM0zcGkJ+nE6tFcSDbnmtwoxbTCFBukVQcszDAyvsd7+rTduPTXpygg==}
@@ -2816,16 +2823,24 @@ packages:
     resolution: {integrity: sha512-ycSJu3tFAQ4v04CBB0agqFMVsSQ1iG3yw+SpgxRqKfaURpQD4CZ8Wn0zPMmSnOuTpTh65Vz+EA0rMrw089wvkA==}
     engines: {node: '>=18.0.0'}
 
-  '@smithy/node-http-handler@4.12.1':
-    resolution: {integrity: sha512-ThMkboGeONWXAelq9FvGsuJC4rOi+qyC4/zhUF58xYpxUg5sQKx2VXZYJmtNjr4dSuBJ1HeJXETQILCz3wOHvw==}
+  '@smithy/fetch-http-handler@5.8.1':
+    resolution: {integrity: sha512-h8BdMUrUBhMhMaeK7QqAdINRZezCGuYOCpcOZZ1ewxbHST9rdTd09xwNpvLTYfzDRehxQiReK4SKbdYZxBA+ew==}
     engines: {node: '>=18.0.0'}
 
-  '@smithy/signature-v4@5.7.4':
-    resolution: {integrity: sha512-tHy0K0VtqNd5Y7Y41h0a0Lhh0L1GzC08dTWg0F7vRJWFtTENg7IZikf3wQkanYIRdb7ngoIPMTmqgUi401fEeQ==}
+  '@smithy/node-http-handler@4.14.2':
+    resolution: {integrity: sha512-i1uORV1v3qBqP43ayRKzIdm1q5x14tf8N4Dd06/QUX1Szm6VxHMrTsu20X5E63UFsaNZCRjI4SXG0jDmqYa+3w==}
+    engines: {node: '>=18.0.0'}
+
+  '@smithy/signature-v4@5.7.5':
+    resolution: {integrity: sha512-WPjdr5oWOk1LArpI4pavu+fSo+/evi0Re1olxGvqwuZopd4gYR1UGCi+Soyn/IjmafqbWs+ZC+3AKxJS3ZpwUg==}
     engines: {node: '>=18.0.0'}
 
   '@smithy/types@4.19.0':
     resolution: {integrity: sha512-r7jh49VJxGerfAcTQA6gXcKc+98zOp/tqRwzYjgOE+iSQsP6cEU1hq2QzbuipmP68QtYdY9wKEhiCQZIzHgZ4Q==}
+    engines: {node: '>=18.0.0'}
+
+  '@smithy/types@4.20.0':
+    resolution: {integrity: sha512-lCA6QG22dPk9ecHbv91jDQZsmtPUjdS1aE2Il6NNPqe7DrYc0dZQi6DhcESk2KYXH2sp5xbAcGdYMZDFnuzA2A==}
     engines: {node: '>=18.0.0'}
 
   '@socket.io/component-emitter@3.1.2':
@@ -2837,86 +2852,86 @@ packages:
     peerDependencies:
       eslint: ^9.0.0 || ^10.0.0
 
-  '@swc/core-darwin-arm64@1.16.20':
-    resolution: {integrity: sha512-i7NFSDnuE6tdBvBgmoVKKmburgcwZt/FZK2IusJaVGrjFrMUC1hrgE3RI+Kt9RhYM7vHvQj0W9j53zSxKEMbWQ==}
+  '@swc/core-darwin-arm64@1.16.22':
+    resolution: {integrity: sha512-PddkOjOK3MK01AVOvqG309iAJ0hn5vK37ug9g5Zt5e2aWF3IhVLdDLjMePXts1zi8yc4ild2h9FYCkVYb5+Qcw==}
     engines: {node: '>=10'}
     cpu: [arm64]
     os: [darwin]
 
-  '@swc/core-darwin-x64@1.16.20':
-    resolution: {integrity: sha512-ho/LkT1Q3beSBeZGNZnm1mVbh5bKZHC0UGHtK3MswqOylbHtZoMXJBL40N8JpDj5SBxwECmdNEyXnU9HJ4F6RA==}
+  '@swc/core-darwin-x64@1.16.22':
+    resolution: {integrity: sha512-Zzia5cuIQFLTfZyf5mC1JvRMPW1VlxbvkZ0qNESoD4okE6T6Us2ZNVZ5XMVELqkYNw9eL2GeuMJgDIHBdYo7Gg==}
     engines: {node: '>=10'}
     cpu: [x64]
     os: [darwin]
 
-  '@swc/core-linux-arm-gnueabihf@1.16.20':
-    resolution: {integrity: sha512-xm3/s3zp9WyNgB1Sl78tpH76MHgobI3TSenTY15bkSHyrdQa9W2MUSESHRPd7CHGFLfpWl/0jwwNp5+hwG0e9A==}
+  '@swc/core-linux-arm-gnueabihf@1.16.22':
+    resolution: {integrity: sha512-GI6VICiuYc7mb61XenLtiEGoOXTXDdUda8w0bu29Mh3Z6rhuTkAiBAdDFpdww2QNV0iACY5ylUSL127I6Nx8yQ==}
     engines: {node: '>=10'}
     cpu: [arm]
     os: [linux]
 
-  '@swc/core-linux-arm64-gnu@1.16.20':
-    resolution: {integrity: sha512-e6Um0U+VcTQyurOXhbratRQlrPITSRwugG00fhICbi2MGTi1vRiE4TMqGCjWpR1zPmZKXDGMw+yNFvh7AAgT2Q==}
+  '@swc/core-linux-arm64-gnu@1.16.22':
+    resolution: {integrity: sha512-Ic+qrMmV78QdlG9irJuc/37xSqY7+5ZFhg4kaYbF82UQkaEfWgqGSUbU75Y4To21eaBB07c05kbXmTWTrvPURA==}
     engines: {node: '>=10'}
     cpu: [arm64]
     os: [linux]
     libc: [glibc]
 
-  '@swc/core-linux-arm64-musl@1.16.20':
-    resolution: {integrity: sha512-ekCO2obfK9NFwXGHfAQjjuU5mLDDC7qMaUJH/V/4iyzD0BqNhilr6McZrXLytOQ/xKtTNxLQ71wYrD3M2LW8Kg==}
+  '@swc/core-linux-arm64-musl@1.16.22':
+    resolution: {integrity: sha512-ophleEwlj0SqkzYPDJ7xMPK0+MnWfc4+u9GzDYLLFG1TkIJuwj0rHNWto4MmKo00TylHFwGx9+5bLs/+YZ00IQ==}
     engines: {node: '>=10'}
     cpu: [arm64]
     os: [linux]
     libc: [musl]
 
-  '@swc/core-linux-ppc64-gnu@1.16.20':
-    resolution: {integrity: sha512-6/x2K3l4GNUWyaSmkywnth6ipZISzhVzOLsI66bj12/hSQYaKAyg9MKTwnuFf2B/iYA6GrjDghk36RYghRameQ==}
+  '@swc/core-linux-ppc64-gnu@1.16.22':
+    resolution: {integrity: sha512-/4kR7SafFsVqY8N4HSepTs4Ni9YA0OY6n/SVBk/V15PhDiw97stG9SVqvgc8EzC+3XOe4pTmwlvFLWzNYfuNWg==}
     engines: {node: '>=10'}
     cpu: [ppc64]
     os: [linux]
     libc: [glibc]
 
-  '@swc/core-linux-s390x-gnu@1.16.20':
-    resolution: {integrity: sha512-1GTd8sqS/NpcF+Y3YDSE0bT31V61+hD7ZZWEsVyiyxk/HQt2zpk4zlJJHOASBLc+/CyUuBZ949n6QMszbIXkmQ==}
+  '@swc/core-linux-s390x-gnu@1.16.22':
+    resolution: {integrity: sha512-b3GQqKmHBHUFQby1sh/QLtNQMMXTSBUhnmXcJ5qSrWbkYnhljIW3Y+30eMrrxCfy7HXLLDug1sjlhJDhf3tPhA==}
     engines: {node: '>=10'}
     cpu: [s390x]
     os: [linux]
     libc: [glibc]
 
-  '@swc/core-linux-x64-gnu@1.16.20':
-    resolution: {integrity: sha512-XtMeYAgQa5UZhAX84TXn0sXPmhf1xHwcv0cl5hHiBXxTVbplY7WiTwIQU9uOtVm3VUqL/quyCm78/umUNZ7FmA==}
+  '@swc/core-linux-x64-gnu@1.16.22':
+    resolution: {integrity: sha512-u9hdfNEI3oI/dTRJ+In8G32EgfFpZDvMoI5elIERl6/XfaIzE9gpv4WomhKblAXA1+EYyLfDCS1EFFKQlBXTQQ==}
     engines: {node: '>=10'}
     cpu: [x64]
     os: [linux]
     libc: [glibc]
 
-  '@swc/core-linux-x64-musl@1.16.20':
-    resolution: {integrity: sha512-qeF3UILa+MA4zJ29CdQ8KE7YbGFPMQBxWo3Lh0Ed0ETFEJ8pCKISWo7wQG4/SmfM9HX4KT1Odoj6ixyBn6Ji2Q==}
+  '@swc/core-linux-x64-musl@1.16.22':
+    resolution: {integrity: sha512-C3YVRL717kKSSU8n6HaC7sesFSGnHjRuHN3609Wl4epPYVDDutzD6aj7CMcx9cg3WWJ/oE8woDZ8qrCfzmxvnw==}
     engines: {node: '>=10'}
     cpu: [x64]
     os: [linux]
     libc: [musl]
 
-  '@swc/core-win32-arm64-msvc@1.16.20':
-    resolution: {integrity: sha512-ciMtHXAmE+jnrWWO14rErr6tfK34QZm8jZRSdRLPodqJlzrYDw7TqN60HC8Yim5Ua9a1r/poyfkpNft6GRXvxA==}
+  '@swc/core-win32-arm64-msvc@1.16.22':
+    resolution: {integrity: sha512-+MpNuE45LMFo+6RF8vMUqZPmaOfRQIuzCUHJ+jSXwEhiR5KHeZiQ9MaJglZRDeMuML67voCiFLrxqYTqGCbcCQ==}
     engines: {node: '>=10'}
     cpu: [arm64]
     os: [win32]
 
-  '@swc/core-win32-ia32-msvc@1.16.20':
-    resolution: {integrity: sha512-MTbkgGooWebmjmATx1+QRECVZ+q4ICKNXCutwOrFVD5b5hdxla/yV4e6cRFrfNMowejaNpmMQg31ENWt0Yfzpg==}
+  '@swc/core-win32-ia32-msvc@1.16.22':
+    resolution: {integrity: sha512-z1p/CMDSRqvsE5Gs7axHVl6p+2zjoQTYuGcZ/q+3PMjAxx2bo/+lkpG9ot+725e6lj9os3WwYQrncmOWKVDrEQ==}
     engines: {node: '>=10'}
     cpu: [ia32]
     os: [win32]
 
-  '@swc/core-win32-x64-msvc@1.16.20':
-    resolution: {integrity: sha512-Lf5oMaSdJBImtGhDecasxcIa7Z5LeJ4aGmBOY7TScroO+A/MxxB9PslIpgV0rtG/FcxtipN7hveBg9ZTeboaaw==}
+  '@swc/core-win32-x64-msvc@1.16.22':
+    resolution: {integrity: sha512-IyBPJn/SpXsh7i5ZLfQUPJ+R+fuELPI7Sz51igmYMTv2wdnDn/tqnIlAUwQe6AgnclbuJdbOb6crUbyN/zwMzw==}
     engines: {node: '>=10'}
     cpu: [x64]
     os: [win32]
 
-  '@swc/core@1.16.20':
-    resolution: {integrity: sha512-zcdfS7k28OJIMuLhqRRyGja9PxrC2GXhFXkbQ1X15y6uZEMsTrqyej55V1DiJtlXaDOmwSLn5222YPT9ZoFxPA==}
+  '@swc/core@1.16.22':
+    resolution: {integrity: sha512-kFqhtSmmNSZqJXIK0l9rF+oNg2efaZoeNbN/4qwbNTWfMRKApc6n7rKx827bw8K+4kmu7iH0LZ144QJTQzulHw==}
     engines: {node: '>=10'}
     peerDependencies:
       '@swc/helpers': '>=0.5.17'
@@ -2936,21 +2951,21 @@ packages:
   '@swc/types@0.1.28':
     resolution: {integrity: sha512-V6Mnml8v09QALx6K0elJ7o9K/MkVDtW3t6L+7Ou/JcWtb3xwId2AH4FeOceySd2JaO87IMw4+6vSZxLm34LPbw==}
 
-  '@terascope/core-utils@2.22.1':
-    resolution: {integrity: sha512-GBewbdGkeBmA7w8awsSQMhulJJy2cjGEO7T7kpn9fn8IadWOHLl/wkd4/ERced7dRJ4rPtApe0Htkmu8TKen5Q==}
+  '@terascope/core-utils@2.26.1':
+    resolution: {integrity: sha512-rk05NxM9g74v2YMZnruhQ/omwvy40l0IXP56OO3xT+M4TqvQvglPtRJFy4lyxVtKV8egWIIPpolYhQJftdfFMw==}
     engines: {node: '>=22.0.0', pnpm: '>=12.3.4'}
 
-  '@terascope/fetch-github-release@2.3.2':
-    resolution: {integrity: sha512-jp0wd4lAeHm60AHgIMm1f3+/D9JyjNXz/iyudQXQZDSc+QDEEBpkV9/A2hJ9euPaDgfz0qMgJyRJlosYO+zgrQ==}
-    engines: {node: '>=22.0.0', pnpm: '>=11.3.0'}
+  '@terascope/fetch-github-release@2.3.3':
+    resolution: {integrity: sha512-5tNXBRfVTc/huWn0i02vAECxEJCe7NBQH82qz8/d3Ii3dUjUG9Ws4rO4cOBw7T4vH/3dIiRa6zc/HDFX3XFLxQ==}
+    engines: {node: '>=22.0.0', pnpm: '>=12.4.1'}
     hasBin: true
 
-  '@terascope/file-asset-apis@2.3.1':
-    resolution: {integrity: sha512-kLjJKn4BzcdwyOGc/tTVOQPfrh/wC7wN1Cjkcxm38rEDBe3pOKpy+qILCC/HIuqoNHhkAaedvtbNUmwJT0dNWQ==}
+  '@terascope/file-asset-apis@2.5.0':
+    resolution: {integrity: sha512-a2cxqKNbTKV+XqSkjFlPxsk82TkgQIL3rNsrHFgE//ESoCsqqG8R3gukhdVC8bB9q7YvoHLAsJKUqnddtzOTlg==}
     engines: {node: '>=22.21.1', pnpm: '>=12.4.1'}
 
-  '@terascope/types@2.21.0':
-    resolution: {integrity: sha512-gaR2SMm019ROEi8I36Re1ARHjuiXjDNjUVukFBUNgSyZoYMRxG5TTyNQV1SyUeuPa0YoMcGy8baNIwrkCxtGKQ==}
+  '@terascope/types@2.23.1':
+    resolution: {integrity: sha512-zVhFqzecj012bJ3yxmV15I7mPTos2anvkY0HrY9kBrJSGG6F7++5qNmsHtnuwQEAS0m24BOPjAuinZoe9adFmw==}
     engines: {node: '>=22.0.0', pnpm: '>=12.3.4'}
 
   '@turf/bbox-polygon@7.4.0':
@@ -3055,6 +3070,9 @@ packages:
   '@types/body-parser@1.19.6':
     resolution: {integrity: sha512-HLFeCYgz89uk22N5Qg3dvGvsv46B8GLvKKo1zKG4NybA8U2DiEO3w9lqGg29t/tfLRJpJ6iQxnVw4OnB7MoM9g==}
 
+  '@types/body-parser@2.2.0':
+    resolution: {integrity: sha512-2xqOfKcCjEVvPzOqRa3Db4+CzY45+urO0ib+EvtV5G8z2SRhjVsEI8C6fXZjd0gLEszk27Z3UTpSgTI5Nh5QTg==}
+
   '@types/braces@3.0.5':
     resolution: {integrity: sha512-SQFof9H+LXeWNz8wDe7oN5zu7ket0qwMu5vZubW4GCJ8Kkeh6nBWUz87+KTz/G3Kqsrp0j/W253XJb3KMEeg3w==}
 
@@ -3142,14 +3160,17 @@ packages:
   '@types/lodash@4.17.25':
     resolution: {integrity: sha512-+K1NIO8I+F9/wNulfVvu23QYd0Pe9/OCqRrim4NoYIf1VoEDL90Ve4ClzpyqBLc7NpGGWRvYNCKZ1BE/Jpf8dQ==}
 
-  '@types/lodash@4.17.27':
-    resolution: {integrity: sha512-VenMRv/eKNrspX9v3H4dbmjsrnCOYdYBG3kxXKk3dG6X+urBGcj2Prww3xw1U5K4FV/mE4h5GbWd0szEKf+9ew==}
+  '@types/lodash@4.17.28':
+    resolution: {integrity: sha512-2iP9dTMtHQOGZq086o7CyIVz5h3hCS7xqG1dZg3hfbxqcB5/ZaFD+vOp9ebR8YlbCQr84OQjBiv/qgITjHSrYA==}
 
   '@types/micromatch@4.0.10':
     resolution: {integrity: sha512-5jOhFDElqr4DKTrTEbnW8DZ4Hz5LRUEmyrGpCMrD/NphYv3nUnaF08xmSLx1rGGnyEs/kFnhiw6dCgcDqMr5PQ==}
 
   '@types/ms@0.7.34':
     resolution: {integrity: sha512-nG96G3Wp6acyAgJqGasjODb+acrI7KltPiRxzHPXnP3NgI28bpQDRv53olbqGXbfcgF5aiiHmO3xpwEpS5Ld9g==}
+
+  '@types/node@26.6.11':
+    resolution: {integrity: sha512-uUyQ2XLEz+EXh34lmS3GhKrkqn/8FU7KUiKRpk347At2bmnMVWss45yz8b4FG/tUtmV1tV/+TVkITItPROyeeQ==}
 
   '@types/node@26.6.4':
     resolution: {integrity: sha512-ldVPDCzj7fsaGZrLB0NuHuTvJcsNasysBAqMolr/cgxrLd1xbqxIr3XJiPnHHJUCxj5sNF1vnRj9aWnrVh5Jcg==}
@@ -3202,6 +3223,9 @@ packages:
   '@types/validator@13.15.10':
     resolution: {integrity: sha512-T8L6i7wCuyoK8A/ZeLYt1+q0ty3Zb9+qbSSvrIVitzT3YjZqkTZ40IbRsPanlB4h1QB3JVL1SYCdR6ngtFYcuA==}
 
+  '@types/validator@13.15.11':
+    resolution: {integrity: sha512-Hpk1k5wmmbVyQSJMDrr6p0BAoXEXQGwrruN6XIINxbN2EAK5RKhajZSWs3xqSSfU4+i/NhtF3EzlHE+KQt6n0Q==}
+
   '@types/ws@8.18.2':
     resolution: {integrity: sha512-67MQl+fpWKVTT1NYdnmo3U4sc/xPo/zQBncVnI74qmQa0z/b+1g6iYqNmGCPbxO+zz2aklb08a0oHfegiVd0/w==}
 
@@ -3210,9 +3234,6 @@ packages:
 
   '@types/yargs@17.0.35':
     resolution: {integrity: sha512-qUHkeCyQFxMXg79wQfTtfndEC+N9ZZg76HJftDJp+qH2tV7Gj4OJi7l+PiWwJ+pWtW8GwSmqsDj/oymhrTWXjg==}
-
-  '@types/yauzl@2.10.3':
-    resolution: {integrity: sha512-oJoftv0LSuaDZE3Le4DbKX+KS9G36NzOeSap90UIK0yMA/NhKJhqlSGtNDORNRaIbQfzjXDrQa0ytJ6mNRGz/Q==}
 
   '@types/yauzl@3.4.0':
     resolution: {integrity: sha512-NRPn5w6h8dhcnmx3YIRQcqMywY/+nND/uOkJessedcrowO3C0AssHp3tMJpxKAwOhFOo0OV1y9VtsC5hbKKBAw==}
@@ -3399,43 +3420,43 @@ packages:
     cpu: [x64]
     os: [win32]
 
-  '@valkey/valkey-glide-darwin-arm64@2.5.3':
-    resolution: {integrity: sha512-DB2dooH/OLhN6v2/rHbg5L+cynkYx/HhXSG/Iqs18+xaKvWlQZwdbfj5x2AXK0XObQVQaJKLMnc6+EYbv5+Img==}
+  '@valkey/valkey-glide-darwin-arm64@2.6.0':
+    resolution: {integrity: sha512-AUrmRaOjov5D9+eqgwj3MrHlzg39dNA1PbkxjZwyi1qLuCtorD2UGpF96pqQ3y6HbIjH45+AZioP13tjlx1I6Q==}
     cpu: [arm64]
     os: [darwin]
 
-  '@valkey/valkey-glide-darwin-x64@2.5.3':
-    resolution: {integrity: sha512-Sxw+2uA2K445FCdIr78T7XirwKHMDP1rdliqRzRWgx87PYQOfkp8Qz/LXyri3la+YZ6/rnGezwkyuNlDT75kBw==}
+  '@valkey/valkey-glide-darwin-x64@2.6.0':
+    resolution: {integrity: sha512-W4agR7sGPFVelfx4uYMOAAdsxxQPRPpb5IQFnZahtlCBZSl0kihy2tHzZnYdRJXw391jTBlhC+B6ZZ7588tZ0g==}
     cpu: [x64]
     os: [darwin]
 
-  '@valkey/valkey-glide-linux-arm64-gnu@2.5.3':
-    resolution: {integrity: sha512-/hpjvDQGarJe1KJFSYcUfPB1KrnhqUBkiFbK3Yq9wyv8CA/Jh5QiADDXYjDjVwpY+Ocy+znm6E7Od8tNTrmdiw==}
+  '@valkey/valkey-glide-linux-arm64-gnu@2.6.0':
+    resolution: {integrity: sha512-dAprivzsyAMqaP1DhB2fq3I9TV31YBbcZS+YjkUaqFu3DQwGwknORnYDhIVczuZiCFMhczKdfu1PGAHRFF+IKw==}
     cpu: [arm64]
     os: [linux]
     libc: [glibc]
 
-  '@valkey/valkey-glide-linux-arm64-musl@2.5.3':
-    resolution: {integrity: sha512-aKqkDMEewlQvEjdCa+rSWKwL41nLxEshqJ8otMtvpgtRyU2fjRH5yDuJ4JXsCz+4Y/Zi5xQVspUawU37XgIf0A==}
+  '@valkey/valkey-glide-linux-arm64-musl@2.6.0':
+    resolution: {integrity: sha512-Gtt0vWYm084P63RQpRVgVnQV3Tkm5l+4zyBYJHcJRNHRx1oOQyNrfq73GqiV6hJkBKn/AB9vALXfyqOab039+A==}
     cpu: [arm64]
     os: [linux]
     libc: [musl]
 
-  '@valkey/valkey-glide-linux-x64-gnu@2.5.3':
-    resolution: {integrity: sha512-65JCnAj0IlQqiIzVCNzWo8v1N5c58Hoi2jP+fmtf78+1Uw4JInPAgicGI6GronlaLrfXZRTLqNNnjVez0QeMUg==}
+  '@valkey/valkey-glide-linux-x64-gnu@2.6.0':
+    resolution: {integrity: sha512-frKlFE8i6xbULU5/AAyBBdqNPSe6+ncsDdRENtSyqzngQCDyFgwGH1Gb3n+Q8bOF2Fb2SH0APn74XyW0hUekeA==}
     cpu: [x64]
     os: [linux]
     libc: [glibc]
 
-  '@valkey/valkey-glide-linux-x64-musl@2.5.3':
-    resolution: {integrity: sha512-kBsS6nLjhcIcecM+iEUdVdTl/WzkJH8YNSKeKeUPZJUfK3zQqiyw6dbC/w6aYmOB/UrtJOQkuSbRZqfNWyf+Dw==}
+  '@valkey/valkey-glide-linux-x64-musl@2.6.0':
+    resolution: {integrity: sha512-Z9SFPB+Pjq345fnEYYZs23bx02lTR08TCx3M6Cn6aEDgtrqDXBg08HIWUBFCho/AXULC1KiJIInPfzxjwxNm0w==}
     cpu: [x64]
     os: [linux]
     libc: [musl]
 
-  '@valkey/valkey-glide@2.5.3':
-    resolution: {integrity: sha512-VvT7oOr1ZyvPDFUEEovYqVKNaCicUHJPmrfDyflCEi8hzH+YEdxEikYDheHGeclgFW0MlLkJ2rky6pa7tT6iqg==}
-    engines: {node: '>=16'}
+  '@valkey/valkey-glide@2.6.0':
+    resolution: {integrity: sha512-5lLrm/0VLCIsWSgHSgAc1FwfDQ+kEDk5yfvGELblIG1c6lmsQ6jSofvbDjcPcpvD131hOJy/tfGrO+QFcrcGIw==}
+    engines: {node: '>=20'}
 
   JSONStream@1.3.5:
     resolution: {integrity: sha512-E+iruNOY8VV9s4JEbe1aNEm6MiszPRr/UfcHMz0TQh1BXSxHK+ASV1R6W4HpjBhSeS+54PIsAMCBmwD06LLsqQ==}
@@ -3541,6 +3562,9 @@ packages:
 
   argparse@2.0.1:
     resolution: {integrity: sha512-8+9WqebbFzpX9OR+Wa6O29asIogeRMzcGtAINdpMHHyAg10f05aSFVBbcEqGf/PXw1EjAZ+q2/bEBg3DvurK3Q==}
+
+  argparse@3.0.4:
+    resolution: {integrity: sha512-fwWK3Zq22l4XJJjx5mcBHGikIk+hJqO+32dPm0Jur7+rtG5x1scOjSfdT9ZKeWHPpsya/l0HHK4tDImBkTrtvA==}
 
   aria-query@5.3.2:
     resolution: {integrity: sha512-COROpnaoap1E2F000S62r6A60uHZnmlvomhfyT2DlTcrY1OrBKn2UhH7qn5wTC9zMvD0AY7csdPSNwKP+7WiQw==}
@@ -3724,8 +3748,8 @@ packages:
   bintrees@1.0.2:
     resolution: {integrity: sha512-VOMgTMwjAaUG580SXn3LacVgjurrbMme7ZZNYGSSV7mmtY6QQRh0Eg3pwIcntQ77DErK1L0NxkbetjcoXzVwKw==}
 
-  body-parser@2.3.0:
-    resolution: {integrity: sha512-2cGmJupaNgg+QUwVLAucDuWuoMZ6EX9iHDRswZ5lsNYEmwPaRknMPCLZz07yTzVq/83p4o/wzbDZbBrTvGGTIw==}
+  body-parser@2.4.0:
+    resolution: {integrity: sha512-Ifk1KcLrxaGt1occQagQNFNNOqRt1LFuehEnHHzB8Z6cRgIxRU1TBaiIsUiCdA+gy5PL7Y1IX31DNKkRmxtXjQ==}
     engines: {node: '>=18'}
 
   bowser@2.14.1:
@@ -3760,9 +3784,6 @@ packages:
 
   bser@2.1.1:
     resolution: {integrity: sha512-gQxTNE/GAfIIrmHLUE3oJyp5FO6HRBfhjnw4/wMmA63ZGDJnWBmgY/lyQBpnDUkGmAhbSe39tx2d/iTOAfglwQ==}
-
-  buffer-crc32@0.2.13:
-    resolution: {integrity: sha512-VO9Ht/+p3SN7SKWqcrgEzjGbRSJYTx+Q1pTQC0wrWqHx0vpJraQ6GtHx8tvcg1rlK1byhU5gccxgOgj7B0TDkQ==}
 
   buffer-crc32@1.0.0:
     resolution: {integrity: sha512-Db1SbgBS/fg/392AblrMJk97KggmvYhr4pB5ZIMTWtaivCPMWLkmb7m21cJvpvgK+J3nsU2CmmixNBZx4vFj/w==}
@@ -3948,6 +3969,10 @@ packages:
     resolution: {integrity: sha512-5jRCH9Z/+DRP7rkvY83B+yGIGX96OYdJmzngqnw2SBSxqCFPd0w2km3s5iawpGX8krnwSGmF0FW5Nhr0Hfai3g==}
     engines: {node: '>=18'}
 
+  content-disposition@2.0.1:
+    resolution: {integrity: sha512-e+H0ZXHSWYrENhQzw1LPuP4oF5MzVKmDU6d3hxlvaPEYLLg62MxtQNPRx4SYSuYJSBUgnQIG4HIN2tEtNv7Dog==}
+    engines: {node: '>=18'}
+
   content-type@1.0.5:
     resolution: {integrity: sha512-nTjqfcBFEipKdXCv4YDQWCfmcLZKm81ldF0pAopTvyrFGVbcR6P/VAAd5G7N+0tTr8QqiU0tFadD6FK4NtJwOA==}
     engines: {node: '>= 0.6'}
@@ -4110,9 +4135,9 @@ packages:
     resolution: {integrity: sha512-35mSku4ZXK0vfCuHEDAwt55dg2jNajHZ1odvF+8SSr82EsZY4QmXfuWso8oEd8zRhVObSN18aM0CjSdoBX7zIw==}
     engines: {node: '>=0.10.0'}
 
-  drange@1.1.1:
-    resolution: {integrity: sha512-pYxfDYpued//QpnLIm4Avk7rsNtAtQkUES2cwAYSvD/wd2pKD71gN2Ebj3e7klzXwjocvE8c5vx/1fxwpqmSxA==}
-    engines: {node: '>=4'}
+  drange@2.1.0:
+    resolution: {integrity: sha512-iCkOtdldk0yyAtCCXfCOFtrbFBrkk2kn/rIY/W8mlH30IIIm7jfGtqnmZ6BIGuhqOWGo4H+Rbj+k5UO+tL/oPw==}
+    engines: {node: '>=20'}
 
   dtrace-provider@0.8.8:
     resolution: {integrity: sha512-b7Z7cNtHPhH9EJhNNbbeqTcXB8LGFFZhq1PGgEvpeHlzd36bhbdTWoE/Ba/YguqpBSlAPKnARWhVlhunCMwfxg==}
@@ -4429,10 +4454,9 @@ packages:
     resolution: {integrity: sha512-hIS4idWWai69NezIdRt2xFVofaF4j+6INOpJlVOLDO8zXGpUVEVzIYk12UUi2JzjEzWL3IOAxcTubgz9Po0yXw==}
     engines: {node: '>= 18'}
 
-  extract-zip@2.0.1:
-    resolution: {integrity: sha512-GDhU9ntwuKyGXdZBUgTIe+vXnWj0fppUEtMDL0+idd5Sta8TGpHssn/eusA9mrPr9qNDym6SxAYZjNvCn/9RBg==}
-    engines: {node: '>= 10.17.0'}
-    hasBin: true
+  express@5.3.0:
+    resolution: {integrity: sha512-qCqy1xSoaugxOD4IVHb1ZWdkvCF2W3aE2okKouWj8VwJ+ztskSiXoBnCSJqfKT+cVPJhuJqe9YLbY425+Zh00g==}
+    engines: {node: '>= 18'}
 
   fast-deep-equal@3.1.3:
     resolution: {integrity: sha512-f3qQ9oQy9j2AhBe/H9VC91wLmKBCCU/gDOnKNAYG5hswO7BLKj09Hc5HYNz9cGI++xlpDCIgDaitVs03ATR84Q==}
@@ -4450,17 +4474,14 @@ packages:
   fast-levenshtein@2.0.6:
     resolution: {integrity: sha512-DCXu6Ifhqcks7TZKY3Hxp3y6qphY5SJZmrWMDrKcERSOXWQdMhU9Ig/PYrzyw/ul9jOIyh0N4M0tbC5hodg8dw==}
 
-  fast-uri@3.1.8:
-    resolution: {integrity: sha512-GZMtZUTNRpOVIECoXwLNZS5xUGE+mVNbTB8h/7Rwh2TFWcBQiPzTgyZi05BF9UMZKkLJv8XBRJTlU7zg8+ZfMg==}
+  fast-uri@3.1.9:
+    resolution: {integrity: sha512-hS/0Wt3Ya043oKXs0sIxrMpKQITXhMLIrVAKKXi4gozGC9v7YRWVnXIZzjNPTO02M9BdxLCWqK1yRXgNziVyJQ==}
 
   fastq@1.20.3:
     resolution: {integrity: sha512-XKv5nnLs6nLF71NgiKJLIZFLkPyIEuOselLG7ujZnGrRfQK8HpvY+WqKhAJUAdLomwVHErVS4LfxFlPq0/FTAw==}
 
   fb-watchman@2.0.2:
     resolution: {integrity: sha512-p5161BqbuCaSnB8jIbzQHOlpgsPmK5rJVDfDKO91Axs5NC1uu3HRQm6wt9cd9/+GtQQIO53JdGXXoyDpTAsgYA==}
-
-  fd-slicer@1.1.0:
-    resolution: {integrity: sha512-cE1qsB/VwyQozZ+q1dGxR8LBYNZeofhEdUNGSMbQD3Gw2lAzX9Zb3uIU6Ebc/Fmyjo9AWWfnn0AUCHqtevs/8g==}
 
   fdir@6.5.0:
     resolution: {integrity: sha512-tIbYtZbucOs0BRGqPJkshJUYdL+SDH7dVM8gjy+ERp3WAUjLEFJE+02kanyHtwjWOnwrKYBiwAmM0p4kLJAnXg==}
@@ -4574,8 +4595,8 @@ packages:
     resolution: {integrity: sha512-3hN7NaskYvMDLQY55gnW3NQ+mesEAepTqlg+VEbj7zzqEMBVNhzcGYYeqFo/TlYz6eQiFcp1HcsCZO+nGgS8zg==}
     engines: {node: '>=6.9.0'}
 
-  geo-tz@8.1.9:
-    resolution: {integrity: sha512-J5hjHEJNJGc7D9WLz9mYJmkWgdCXrn9/rX74/qTdir7lHypz2Xq8aXKzDKbvg189nNtwMYZGsvnB9GoVt9ejxw==}
+  geo-tz@8.1.11:
+    resolution: {integrity: sha512-doMZRmTm+UjqsgGJ/8ucx0RIZfuF2aRcdUGbyWVbgvWshzfanCBcFSDOzfGr/qR+kututu7casTszmNNm7wQqg==}
     engines: {node: '>=16'}
 
   geobuf@3.0.2:
@@ -4609,10 +4630,6 @@ packages:
     resolution: {integrity: sha512-sTSfBjoXBp89JvIKIefqw7U2CCebsc74kiY6awiGogKtoSGbgjYE/G/+l9sF3MWFPNc9IcoOC4ODfKHfxFmp0g==}
     engines: {node: '>= 0.4'}
 
-  get-stream@5.2.0:
-    resolution: {integrity: sha512-nBF+F1rAZVCu/p7rjzgA+Yb4lfYXrpl7a6VmJrU8wF9I1CKvP/QwPNZHnOlwbTkY6dvtFIzFMSyQXbLoTQPRpA==}
-    engines: {node: '>=8'}
-
   get-stream@6.0.1:
     resolution: {integrity: sha512-ts6Wi+2j3jQjqi70w5AlN8DFnkSwC+MqmxEzdEALB2qXZYV3X/b1CTfgPLGJNMeAWxdPfU8FO1ms3NUfaHCPYg==}
     engines: {node: '>=10'}
@@ -4641,8 +4658,8 @@ packages:
     deprecated: Old versions of glob are not supported, and contain widely publicized security vulnerabilities, which have been fixed in the current version. Please update. Support for old versions may be purchased (at exorbitant rates) by contacting i@izs.me
     hasBin: true
 
-  glob@13.0.6:
-    resolution: {integrity: sha512-Wjlyrolmm8uDpm/ogGyXZXb1Z+Ca2B8NbJwqBVg0axK9GbBeoS7yGV6vjXnYdGm6X53iehEuxxbyiKp8QmN4Vw==}
+  glob@13.0.7:
+    resolution: {integrity: sha512-wfsFgXQ8A3SEI9XGf7Nl3Y9l7ffSrGh7SUCT7vU/2CzYPep9kjxAn1S40F9OPKxAMGCVl7HtNlJhrCJUeUq83g==}
     engines: {node: 18 || 20 || >=22}
 
   glob@6.0.4:
@@ -4657,8 +4674,8 @@ packages:
     resolution: {integrity: sha512-oahGvuMGQlPw/ivIYBjVSrWAfWLBeku5tpPE2fOPLi+WHffIWbuh2tCjhyQhTBPMf5E9jDEH4FOmTYgYwbKwtQ==}
     engines: {node: '>=18'}
 
-  globals@17.13.0:
-    resolution: {integrity: sha512-RwMTC61u7hrG3ZJMkZQOK4JLJrKS8QtoTii63EmWvFXHqycY9FObBJQCbsLxSO8kjKhWE5kV1GC+Vb1g3RI0Zg==}
+  globals@17.14.0:
+    resolution: {integrity: sha512-UtdkTVyAJePQv0J2M9Xe4L0ruNSDV314XiIJsADI2Zf40bcdAonE/D/OhAU8AT99oij9mhLByb+NvA3QWZYgCg==}
     engines: {node: '>=18'}
 
   globalthis@1.0.4:
@@ -4673,12 +4690,8 @@ packages:
     resolution: {integrity: sha512-ZUKRh6/kUFoAiTAtTYPZJ3hw9wNxx+BIBOijnlG9PnrJsCcSjs1wyyD6vJpaYtgnzDrKYRSqf3OO6Rfa93xsRg==}
     engines: {node: '>= 0.4'}
 
-  got@16.0.0:
-    resolution: {integrity: sha512-UtzSUebtRHHAUaNB/X37X1LQgHvdSrgXUIWGUBDhLu05CYtUr9svjeN6wmG333nzdJASFUjXMOuRBjZLf8oF1w==}
-    engines: {node: '>=22'}
-
-  got@16.1.0:
-    resolution: {integrity: sha512-LOvohAoc/3O8+Gi3E5RRvamkyXmJq9ewj/cimmqQYn+Me5OKCVHKQI9ygF0O882l573lrpLbKZpsydYRttpDEg==}
+  got@16.2.0:
+    resolution: {integrity: sha512-aOgWdlVL/pipu3Cqr9okwOdRZPsWwntgTup+eTn2fE1k4vky6oybjVUZxCSdAfOJkSxoyGKcGlgxf2+LcPdgVg==}
     engines: {node: '>=22'}
 
   graceful-fs@4.2.10:
@@ -4733,8 +4746,8 @@ packages:
     resolution: {integrity: sha512-T2UbfbBEF32wiepXIsMlTW9+dDYC6wMh/t/vYA4tuOMKqWz/n3vr1NFSxQiyP+zk2mXsoMA/i/7qV6LKut1t1A==}
     engines: {node: '>= 0.4'}
 
-  hono@4.13.13:
-    resolution: {integrity: sha512-CQ46U0ZkAGmbT/4UxdzzGJpacP2IeKgY4a5/tOI9AABbpOMfK739wfDXmv1usCk+3RkKj1hQy4/fjhiwa2xlrA==}
+  hono@4.13.23:
+    resolution: {integrity: sha512-OS90dj7dcsftEEWCOef8jRbnHE5lbrOq0hNRqjSyPsOnaGZvvfof1KS05hQNb4kUOCfDq1mG3PmHoX37DMnHQg==}
     engines: {node: '>=16.9.0'}
 
   hpagent@0.1.2:
@@ -4819,8 +4832,8 @@ packages:
     resolution: {integrity: sha512-xgs2NH9AE66ucSq4cNG1nhSFghr5l6tdL15Pk+jl46bmmBapgoaY/AacXyaDznAqmGL99TiLSQgO/XazFSKYeQ==}
     engines: {node: '>=0.10.0'}
 
-  ip-address@10.7.3:
-    resolution: {integrity: sha512-A1kdq/tSb5QjvKvAMgIoEvDBIgL7qaqVP/jkvSwYYRZ9iEzvPpopxp2wQfu3SuZRHtpHNxMn8Fs0bS+gf5Xmwg==}
+  ip-address@10.7.7:
+    resolution: {integrity: sha512-He15rAs4jip5AEAz7XM9L+S6Y8LBMIDj6YewbYuJfmDnOCKWb+3TLOGnHFBTAIW7wpm5ohtZ+Xyo5PEaG+O2vQ==}
     engines: {node: '>= 12'}
 
   ip-bigint@10.0.4:
@@ -5209,8 +5222,8 @@ packages:
     resolution: {integrity: sha512-SFNOvSJ+Dgf/9An904Yx+CgSlIPCkIpao4qo51lpee25TIRejdH3rhR4EZMGoNx3/TP3O+wzWuiTFl4sqbltzA==}
     hasBin: true
 
-  js-yaml@5.4.3:
-    resolution: {integrity: sha512-yzzNtgczwgoVHNigCyKTXcQJU4Y8t/ikU4UxXW0BvrLfHTGWZhsNcOT2s/a7vn81/4KqVnNmHjaUEPlvWnNwVw==}
+  js-yaml@5.5.0:
+    resolution: {integrity: sha512-paNr4LFIFPjeeSmwNYdrb8FafLLG/Cr2Af3GjbsHJ5CxIjH4r0c2emlmRdAtpPAieP1gRVzk6buBbVP5gBMGAg==}
     hasBin: true
 
   jsep@1.4.0:
@@ -5416,8 +5429,8 @@ packages:
   make-error@1.3.6:
     resolution: {integrity: sha512-s8UhlNe7vPKomQhC1qFelMokr/Sc3AgNbso3n74mVPA5LTZwkB9NlXf4XPamLxJE8h0gh73rM94xvwRT2CVInw==}
 
-  markdown-it@14.3.2:
-    resolution: {integrity: sha512-sHHjZ5fJKlgrG4qns2YwVcdNep35h5fERrfkD2YNsb9UFk0UIHarbiTaHKVMlPuWAoiilyK8Fv/jAm11slsY7Q==}
+  markdown-it@14.3.3:
+    resolution: {integrity: sha512-L//tDAkjTjJCU6pBUSBTgs3Kg4InVaZuUZog/b6V12UKhcDQ7S78877ibbCanRExwPuYP1CZD7Gd2dxSy1GXRg==}
     hasBin: true
 
   math-intrinsics@1.1.0:
@@ -5496,11 +5509,11 @@ packages:
     resolution: {integrity: sha512-FP+p8RB8OWpF3YZBCrP5gtADmtXApB5AMLn+vdyA+PyxCjrCs00mjyUozssO33cwDeT3wNGdLxJ5M//YqtHAJw==}
     hasBin: true
 
-  mnemonist@0.40.5:
-    resolution: {integrity: sha512-egXDkYJsKZCizjk8FydZ3g8TOigBwt+dIaehgKcQSAE3DCkCTWG4N94trvwR1ZYeAHo1exxE+ZhZOUuj01HdNw==}
-
   mnemonist@0.40.6:
     resolution: {integrity: sha512-c4mbin5HCz77Srw1L3nwThCH/0hLVYuY3oMF2plP2tKfp/gqzSgHP63qRUOpL8jutYWNNCr49LUlKSt7exkaww==}
+
+  mnemonist@0.40.8:
+    resolution: {integrity: sha512-tebbu8e/W45Nz7USfGcmnHUiOcNsXa9Mow8eb0UPwOk3gu6grw0/2+SefXBJCgDQpE9mdn7dNUMJBra9mcRUVw==}
 
   moment@2.31.0:
     resolution: {integrity: sha512-0acOTfMiWOheYS4eoWb80yYMb/JLvVv9SHbs2PehaDzfUG0Bw855SKyk0IKTnPGa5+U2bmi3W68l1+sGLX/pvw==}
@@ -5548,8 +5561,8 @@ packages:
   neo-async@2.6.2:
     resolution: {integrity: sha512-Yd3UES5mWCSqR+qNT93S3UoYUkqAZ9lLg8a7g9rimsWmYGK8cVToA4/sF3RrshdyV3sAGMXVUmpMYOw+dLpOuw==}
 
-  nock@15.0.5:
-    resolution: {integrity: sha512-nVeuZGS2we1PyvqbW082Qj0EB4bd//6pZk/zOPDlaTPU72qcWrqfHg3kx9JcBcH1fJxwJHjmsfuQ4mss42su4w==}
+  nock@15.0.7:
+    resolution: {integrity: sha512-BH7UHCRo/zHX0PT0oyz6RH0KZwkYo6TiSF5eJ3gg8lrvtSW6aKiNAXTmWUbHxmjMfvvrTT0ygl7/WM15XoAthg==}
     engines: {node: '>=22.20.0'}
 
   node-addon-api@7.1.1:
@@ -5577,8 +5590,8 @@ packages:
   node-notifier@10.0.1:
     resolution: {integrity: sha512-YX7TSyDukOZ0g+gmzjB6abKu+hTGvO8+8+gIFDsRCU2t8fLV/P2unmt+LGFaIa4y64aX98Qksa97rgz4vMNeLQ==}
 
-  node-notifier@11.0.0:
-    resolution: {integrity: sha512-C4ePuKXvH+Xd4NpZ4iQyTCEAQDMdVrhH1ntJ4v3pLaIKNuODtM88XyvEcwVceqK54mBzMYlGjkiUHlvtqCdgYg==}
+  node-notifier@12.1.0:
+    resolution: {integrity: sha512-8EbjIMfuhz2i/oHU1f2/ph+G514+2Bhb7aQPUpXLGFzOsoKn6xen1epJub9M4YNxikuu8T7J0Js4nPnjbsC5sA==}
     engines: {node: ^22.22.2 || ^24.15.0 || >=26.0.0}
 
   node-releases@2.0.57:
@@ -5680,9 +5693,9 @@ packages:
     resolution: {integrity: sha512-19YVAg7T+WTrxggPukVq7DjTv6+PJ867TmhCvBsYwmbFCsZd344rq2Ld1p0wo8f8Qrrhgp82c6FJRqdXWtSEhg==}
     engines: {node: '>= 0.4'}
 
-  p-event@7.1.1:
-    resolution: {integrity: sha512-T629EpxCTho6yxIZz2dFZwMkyWUM5jh/0h1+u/Xo4+Fllu0DuKQF6ghqIgSWVTluIvHSXL+XBRScH+E+y9TQ0g==}
-    engines: {node: '>=20'}
+  p-event@8.0.2:
+    resolution: {integrity: sha512-Pw3vXLa+0Gp43DyxuB/P+nWP+jJptOO0pA8Tltl9q3il1PbVn2DoB/VZoEnqV1XMdYDrANL99lIWx+6/rR3b0g==}
+    engines: {node: '>=22'}
 
   p-is-promise@3.0.0:
     resolution: {integrity: sha512-Wo8VsW4IRQSKVXsJCn7TomUaVtyfjVDn3nUP7kE967BQk0CwFpdbZs0X0uk5sW9mkBa9eNM7hCMaG93WUAwxYQ==}
@@ -5712,17 +5725,13 @@ packages:
     resolution: {integrity: sha512-LaNjtRWUBY++zB5nE/NwcaoMylSPk+S+ZHNB1TzdbMJMny6dynpAGt7X/tl/QYq3TIeE6nxHppbo2LGymrG5Pw==}
     engines: {node: '>=10'}
 
-  p-map@7.0.8:
-    resolution: {integrity: sha512-MitaVsCuCFIvOLLPIU7NnfrZvS9H9h7kwMUkDo+T2pEISaJD48IV9S8iIdXB7PsvvdxyYcsSTTrr90XKsbulNw==}
-    engines: {node: '>=18'}
-
   p-map@7.1.1:
     resolution: {integrity: sha512-6Lh3jQPLthYujSrlw6ccWXBGZTkoTCz27Hd92g79LH/kjAbgoEu0t442cCCNbegPSJsA0lwDX8z0bcKtkpA32g==}
     engines: {node: '>=18'}
 
-  p-timeout@7.0.2:
-    resolution: {integrity: sha512-prbX4Z3YszrFNgH+MW5Zoeq3baXrMtP/MQnFeET90UB/GtGcGDQ5Usg9OCy6ETjTTntOw1SL2z9fMPUppN3Guw==}
-    engines: {node: '>=20'}
+  p-timeout@8.1.0:
+    resolution: {integrity: sha512-vajKtRMD6MqeaVhwkUVwoFTBEXwxn4MDUV9M1A8FNG5KS7Tg3nN0a9RrKjGYI8LApm0zHHcGSo6JTFD+2jzrmA==}
+    engines: {node: '>=22'}
 
   p-try@1.0.0:
     resolution: {integrity: sha512-U1etNYuMJoIz3ZXSrrySFjsXQTWOx2/jdi86L+2pRvph/qMKL6sbcCYdH23fqsbm8TH2Gn0OybpT4eSFlCVHww==}
@@ -5804,9 +5813,9 @@ packages:
     resolution: {integrity: sha512-XDF38WCH3z5OV/OVa8GKUNtLAyneuzbCisx7QUCF8Q6Nutx0WnJrQe5O+kOtBlLfRNUws98Y58Lblp+NJG5T4Q==}
     hasBin: true
 
-  peggy@5.1.0:
-    resolution: {integrity: sha512-IEo5aYRZ2kXH4Qby06cjtL114PZnwLoTiA41vUmg2vPZgANn+c87m5BUurhuDr5/cu758ZlpgsAfBVx+hhO5+w==}
-    engines: {node: '>=20'}
+  peggy@5.1.1:
+    resolution: {integrity: sha512-HhhbwH1MoCq9YNqeC2n1ap6YzLSL1YUgUxGoeiXcmGOlAYTqxwmifPJ7gFZtkR/S2+KXZ6BkJ5FfycTtq9oCRQ==}
+    engines: {node: '>=22'}
     hasBin: true
 
   pend@1.2.0:
@@ -5920,8 +5929,8 @@ packages:
   pure-rand@7.0.1:
     resolution: {integrity: sha512-oTUZM/NAZS8p7ANR3SHh30kXB+zK2r2BPcEn/awJIbOvq82WoMN4p62AWWp3Hhw50G0xMsw1mhIBLqHw64EcNQ==}
 
-  qs@6.16.0:
-    resolution: {integrity: sha512-h6fhOIaRrID2CbEY2fqs+7t+UXZo+MLAnU5gRIq85uFtdiUPCdsApMlHhXogKVM4HM2DVbIjGNTTYH2OcmP1vA==}
+  qs@6.17.1:
+    resolution: {integrity: sha512-jd3COkaKVgGUW+ZHyEHCG9bH7RoaaiWuMgzsIBjUMVjLAaWGWpoUAVwljVvBHxRu/2qEHnadLGZrkutYUBPQJA==}
     engines: {node: '>=0.6'}
 
   queue-microtask@1.2.3:
@@ -5930,9 +5939,9 @@ packages:
   quickselect@2.0.0:
     resolution: {integrity: sha512-RKJ22hX8mHe3Y6wH/N3wCM6BWtjaxIyyUIkpHOvfFnxdI4yD4tBXEBKSbriGujF6jnSVkJrffuo6vxACiSSxIw==}
 
-  randexp@0.5.3:
-    resolution: {integrity: sha512-U+5l2KrcMNOUPYvazA3h5ekF80FHTUG+87SEAmHZmolh1M+i/WyTCxVzmi+tidIa1tM4BSe8g2Y/D3loWDjj+w==}
-    engines: {node: '>=4'}
+  randexp@0.7.0:
+    resolution: {integrity: sha512-jMFphGN7ZferYYGXRfULcL9civvbSoy98V/cAMfdWJ841PyIA8o535NKZGIiTPfIcu8v8hlENLUgYLlgoGBE2Q==}
+    engines: {node: '>=20'}
 
   range-parser@1.3.0:
     resolution: {integrity: sha512-hek2mFQpPuI4E1BBKrSto+BU3e3x4xuarsbiwr3+lf7p44juvFMV0XFWQAP3xUyqXA4RrXLIoaSUGbSt056ZMw==}
@@ -6028,9 +6037,9 @@ packages:
     resolution: {integrity: sha512-cGk8IbWEAnaCpdAt1BHzJ3Ahz5ewDJa0KseTsE3qIRMJ3C698W8psM7byCeWVpd/Ha7FUYzuRVzXoKoM6nRUbA==}
     engines: {node: '>=20'}
 
-  ret@0.2.2:
-    resolution: {integrity: sha512-M0b3YWQs7R3Z917WRQy1HHA7Ba7D8hvZg6UE5mLykJxQVE2ju0IXbGlaHPPlkY+WN7wFP+wUMXmBFA0aV6vYGQ==}
-    engines: {node: '>=4'}
+  ret@0.7.0:
+    resolution: {integrity: sha512-obKsEk96AhpwA4y3VXNMjY0bq5UukMECyKfz4u1wWwskiCa5Z1ruSqAXU0VfylTAgwBJ9UUs9ojoBc3kjLGVQg==}
+    engines: {node: '>=20'}
 
   rettime@0.11.12:
     resolution: {integrity: sha512-5ExtR1ppiDBQkVoPw5NAqdbfH4Iq2VOmQKHMtUoaFxA9bo2krzFYBtyq6K40xxbYp+2w/YOr6D+1ToF6tTN53A==}
@@ -6096,13 +6105,13 @@ packages:
     resolution: {integrity: sha512-BR7VvDCVHO+q2xBEWskxS6DJE1qRnb7DxzUrogb71CWoSficBxYsiAGd+Kl0mmq/MprG9yArRkyrQxTO6XjMzA==}
     hasBin: true
 
-  semver@7.7.4:
-    resolution: {integrity: sha512-vFKC2IEtQnVhpT78h1Yp8wzwrf8CM+MzKMHGJZfBtzhZNycRFnXsHk6E5TxIkkMsgNS7mdX3AGB7x2QM2di4lA==}
+  semver@7.8.5:
+    resolution: {integrity: sha512-Y7/KDsb8LjooZpwaqGyulO6DQlksgCncchHGk+sZIY4SBvUocMBEFH5Ur1fI4dV+Jvl0w6cjvucaIi40puRioA==}
     engines: {node: '>=10'}
     hasBin: true
 
-  semver@7.8.5:
-    resolution: {integrity: sha512-Y7/KDsb8LjooZpwaqGyulO6DQlksgCncchHGk+sZIY4SBvUocMBEFH5Ur1fI4dV+Jvl0w6cjvucaIi40puRioA==}
+  semver@7.8.6:
+    resolution: {integrity: sha512-9lpSSU4Mly3mrtruwLs1eLK6+gzbzqeBFwRNjIjE+9LuDpWdYctrQlQ3ej1Ilgi7gknpsTRnPoLP8DpCHqHIJw==}
     engines: {node: '>=10'}
     hasBin: true
 
@@ -6196,8 +6205,8 @@ packages:
     resolution: {integrity: sha512-94hK0Hh8rPqQl2xXc3HsaBoOXKV20MToPkcXvwbISWLEs+64sBq5kFgn2kJDHb1Pry9yrP0dxrCI9RRci7RXKg==}
     engines: {node: '>= 6.0.0', npm: '>= 3.0.0'}
 
-  smartwrap@4.0.0:
-    resolution: {integrity: sha512-Eq1C6vg/05wvn7Su/QnNomnCxABogVgm4hxnLz6npBttXqLEZdxojANUXQqM/uMvv5V3O2wxUqcVBHOCBUu/GQ==}
+  smartwrap@4.0.1:
+    resolution: {integrity: sha512-YHAmlrEx3wwBciW+g89jUAEYH+DEfutSc7je9b4O0N0rAQMDWfHUxj7jz5dO2YmOqj/AkI/aP8M3sPHq6z9fmQ==}
     engines: {node: '>=22'}
     hasBin: true
 
@@ -6227,13 +6236,13 @@ packages:
   sort-object-keys@2.1.0:
     resolution: {integrity: sha512-SOiEnthkJKPv2L6ec6HMwhUcN0/lppkeYuN1x63PbyPRrgSPIuBJCiYxYyvWRTtjMlOi14vQUCGUJqS6PLVm8g==}
 
-  sort-package-json@4.0.0:
-    resolution: {integrity: sha512-6aYOlYI9AWioZ+rzu+4zKLmoFqJP0/fHDxrd7X04yqEibikY+5YVF0EYlyGn4v6X2PJY7yAUWV7oeP+i5rOm/g==}
+  sort-package-json@4.1.0:
+    resolution: {integrity: sha512-CI7HgkV5rCE5dbYYJMuXkxgiSLc3uJczff9ic3kHuY5QRYKUbfsDSKN4DjTpvqejdJEkKLusQ64ykTte5ypr1A==}
     engines: {node: '>=22'}
     hasBin: true
 
-  source-map-generator@2.0.6:
-    resolution: {integrity: sha512-IlassDs1Ve8nV6uyQZXF9kdkJpVKnMte2JZQXu13M0A5zwc+vu6+LNHfmxsHBMDtoZE21RHiKI0/xvpecZRCNg==}
+  source-map-generator@2.0.7:
+    resolution: {integrity: sha512-DJBSmVt7U50+Z+MihfPJKhrbAAC0VHriNQlufDfgaikQfAmPck05rjJ9BO2LXTabA6644umhFm2+XZ8aRZxTkQ==}
     engines: {node: '>=20'}
 
   source-map@0.6.1:
@@ -6401,9 +6410,9 @@ packages:
   teex@1.0.1:
     resolution: {integrity: sha512-eYE6iEI62Ni1H8oIa7KlDU6uQBtqr4Eajni3wX7rpfXD8ysFx8z0+dri+KWEPWpBsxXfxu58x/0jvTVT1ekOSg==}
 
-  terafoundation_kafka_connector@2.6.1:
-    resolution: {integrity: sha512-vZlqCYEL4aoE/9vxIzVZzD6hLtYQ7HEWO8QoWsRtCZUBMJd+hy4YfhO59+DgxlnOa0Rqgd2Vrd+PxD1sMvabNg==}
-    engines: {node: '>=22.0.0', pnpm: '>=11.3.0'}
+  terafoundation_kafka_connector@2.7.0:
+    resolution: {integrity: sha512-eiF6hfy6yphxmFAZ85N0P1oH3meRyBQfdmCFSG28cCjq9dHgmiolZ1Tko8v7PtxsQ+YmSH4eHSqVy0KfdQ4Ccw==}
+    engines: {node: '>=22.0.0', pnpm: '>=12.4.1'}
 
   test-exclude@7.0.2:
     resolution: {integrity: sha512-u9E6A+ZDYdp7a4WnarkXPZOx8Ilz46+kby6p1yZ8zsGTz9gYa6FIS7lj2oezzNKmtdyyJNNmmXDppga5GB7kSw==}
@@ -6486,8 +6495,8 @@ packages:
   tslib@2.8.1:
     resolution: {integrity: sha512-oJFu94HQb+KVduSUQL7wnpmqnfmLsOA/nAh6b6EH0wCEoK0/mPeXU6c3wKDV83MkOuHPRHtSXKKU99IBazS/2w==}
 
-  tty-table@7.2.1:
-    resolution: {integrity: sha512-8ZuJJ68F9mgjXKKioP6VXZrqjUPHoIyTRhnRF06bcRYLmhOsgIS10zfmIH3MWRmcWwMNCPP8REBZVJQDvntcSw==}
+  tty-table@7.2.3:
+    resolution: {integrity: sha512-oW5ct2wd//OjIv1kSfO34fveeec5DjQ8c3AppY5p6Qex/4gN1aXqjprUPnxmMZIch2vMAvt67CRtyi0OfchKCw==}
     engines: {node: '>=22'}
     hasBin: true
 
@@ -6537,8 +6546,8 @@ packages:
   typedarray@0.0.6:
     resolution: {integrity: sha512-/aCDEGatGvZ2BIk+HmLf4ifCJFwvKFNb9/JeZPMulfgFracn9QFcAf5GO8B/mweUjSoblS5In0cWhqpfs/5PQA==}
 
-  typedoc-plugin-markdown@4.13.1:
-    resolution: {integrity: sha512-d3jchJ4CyIrV9w9uozTSkfMYG8IEM1RvvGOaybJ/3rRporzoX7p0lprffo95GOGUviQqP0phjHJE3bY8PQbilA==}
+  typedoc-plugin-markdown@4.14.1:
+    resolution: {integrity: sha512-24XX0oqyBsjBIBNoSH4wbgQkouci/CmgmO1ZBSaVkrcflqXFL2PQ5zFOpkz+Ewow5xQ3q2You+wrcmilNepRKg==}
     engines: {node: '>= 18'}
     peerDependencies:
       typedoc: 0.28.x
@@ -6783,9 +6792,6 @@ packages:
   yargs@3.32.0:
     resolution: {integrity: sha512-ONJZiimStfZzhKamYvR/xvmgW3uEkAUFSP91y2caTEPhzF6uP2JfPiVZcq66b/YR0C3uitxSV7+T1x8p5bkmMg==}
 
-  yauzl@2.10.0:
-    resolution: {integrity: sha512-p4a9I6X6nu6IhoGmBqAcbJy1mlC4j27vEPZX9F4L4/vZT3Lyq1VkFHw/V/PUcB9Buo+DG3iHkT0x3Qya58zc3g==}
-
   yauzl@3.4.0:
     resolution: {integrity: sha512-jIH9yLR9wqr0wOS0TpBvo/g/2UgZH5qePVbjgRliiF0BYvOZyaBknKsF+x9Iht0O6sqgnB93rCICdOZFecJuDw==}
     engines: {node: '>=12'}
@@ -6811,175 +6817,172 @@ packages:
     peerDependencies:
       zod: ^3.25.28 || ^4
 
-  zod@4.6.5:
-    resolution: {integrity: sha512-v5l/aFXZQeai4awLbOpSoHecE9UiMrnfx75tEXLjNonXVARxQ5mOeipTjROUchszUNCqnE+hqAMujRsRHsut2Q==}
-
   zod@4.6.7:
     resolution: {integrity: sha512-g8W2D2kU6a8untc053fX1uVBKzM7yqAxW/3zwk83+6RyF2+SKOuV+c0wBDhUwzV1PaGapmZH+rmcUzPf+3CGwg==}
 
 snapshots:
 
-  '@aws-sdk/checksums@3.1001.1':
+  '@aws-sdk/checksums@3.1002.7':
     dependencies:
-      '@aws-sdk/core': 3.978.1
-      '@aws-sdk/types': 3.974.6
-      '@smithy/core': 3.35.1
-      '@smithy/types': 4.19.0
+      '@aws-sdk/core': 3.981.2
+      '@aws-sdk/types': 3.975.1
+      '@smithy/core': 3.41.1
+      '@smithy/types': 4.20.0
       tslib: 2.8.1
 
-  '@aws-sdk/client-s3@3.1146.0':
+  '@aws-sdk/client-s3@3.1164.0':
     dependencies:
-      '@aws-sdk/checksums': 3.1001.1
-      '@aws-sdk/core': 3.978.1
-      '@aws-sdk/credential-provider-node': 3.972.84
-      '@aws-sdk/middleware-sdk-s3': 3.972.77
-      '@aws-sdk/signature-v4-multi-region': 3.996.47
-      '@aws-sdk/types': 3.974.6
-      '@smithy/core': 3.35.1
+      '@aws-sdk/checksums': 3.1002.7
+      '@aws-sdk/core': 3.981.2
+      '@aws-sdk/credential-provider-node': 3.972.99
+      '@aws-sdk/middleware-sdk-s3': 3.972.92
+      '@aws-sdk/signature-v4-multi-region': 3.996.52
+      '@aws-sdk/types': 3.975.1
+      '@smithy/core': 3.41.1
       '@smithy/fetch-http-handler': 5.8.0
-      '@smithy/node-http-handler': 4.12.1
+      '@smithy/node-http-handler': 4.14.2
       '@smithy/types': 4.19.0
       tslib: 2.8.1
 
-  '@aws-sdk/core@3.978.1':
+  '@aws-sdk/core@3.981.2':
     dependencies:
-      '@aws-sdk/types': 3.974.6
-      '@aws-sdk/xml-builder': 3.972.41
+      '@aws-sdk/types': 3.975.1
+      '@aws-sdk/xml-builder': 3.972.43
       '@aws/lambda-invoke-store': 0.3.0
-      '@smithy/core': 3.35.1
-      '@smithy/signature-v4': 5.7.4
-      '@smithy/types': 4.19.0
+      '@smithy/core': 3.41.1
+      '@smithy/signature-v4': 5.7.5
+      '@smithy/types': 4.20.0
       bowser: 2.14.1
       tslib: 2.8.1
 
-  '@aws-sdk/credential-provider-env@3.972.72':
+  '@aws-sdk/credential-provider-env@3.972.86':
     dependencies:
-      '@aws-sdk/core': 3.978.1
-      '@aws-sdk/types': 3.974.6
-      '@smithy/core': 3.35.1
-      '@smithy/types': 4.19.0
+      '@aws-sdk/core': 3.981.2
+      '@aws-sdk/types': 3.975.1
+      '@smithy/core': 3.41.1
+      '@smithy/types': 4.20.0
       tslib: 2.8.1
 
-  '@aws-sdk/credential-provider-http@3.972.74':
+  '@aws-sdk/credential-provider-http@3.972.88':
     dependencies:
-      '@aws-sdk/core': 3.978.1
-      '@aws-sdk/types': 3.974.6
-      '@smithy/core': 3.35.1
-      '@smithy/fetch-http-handler': 5.8.0
-      '@smithy/node-http-handler': 4.12.1
-      '@smithy/types': 4.19.0
+      '@aws-sdk/core': 3.981.2
+      '@aws-sdk/types': 3.975.1
+      '@smithy/core': 3.41.1
+      '@smithy/fetch-http-handler': 5.8.1
+      '@smithy/node-http-handler': 4.14.2
+      '@smithy/types': 4.20.0
       tslib: 2.8.1
 
-  '@aws-sdk/credential-provider-ini@3.973.17':
+  '@aws-sdk/credential-provider-ini@3.973.32':
     dependencies:
-      '@aws-sdk/core': 3.978.1
-      '@aws-sdk/credential-provider-env': 3.972.72
-      '@aws-sdk/credential-provider-http': 3.972.74
-      '@aws-sdk/credential-provider-login': 3.972.79
-      '@aws-sdk/credential-provider-process': 3.972.72
-      '@aws-sdk/credential-provider-sso': 3.973.16
-      '@aws-sdk/credential-provider-web-identity': 3.972.78
-      '@aws-sdk/nested-clients': 3.997.46
-      '@aws-sdk/types': 3.974.6
-      '@smithy/core': 3.35.1
+      '@aws-sdk/core': 3.981.2
+      '@aws-sdk/credential-provider-env': 3.972.86
+      '@aws-sdk/credential-provider-http': 3.972.88
+      '@aws-sdk/credential-provider-login': 3.972.94
+      '@aws-sdk/credential-provider-process': 3.972.86
+      '@aws-sdk/credential-provider-sso': 3.973.30
+      '@aws-sdk/credential-provider-web-identity': 3.972.92
+      '@aws-sdk/nested-clients': 3.998.5
+      '@aws-sdk/types': 3.975.1
+      '@smithy/core': 3.41.1
       '@smithy/credential-provider-imds': 4.5.2
-      '@smithy/types': 4.19.0
+      '@smithy/types': 4.20.0
       tslib: 2.8.1
 
-  '@aws-sdk/credential-provider-login@3.972.79':
+  '@aws-sdk/credential-provider-login@3.972.94':
     dependencies:
-      '@aws-sdk/core': 3.978.1
-      '@aws-sdk/nested-clients': 3.997.46
-      '@aws-sdk/types': 3.974.6
-      '@smithy/core': 3.35.1
-      '@smithy/types': 4.19.0
+      '@aws-sdk/core': 3.981.2
+      '@aws-sdk/nested-clients': 3.998.5
+      '@aws-sdk/types': 3.975.1
+      '@smithy/core': 3.41.1
+      '@smithy/types': 4.20.0
       tslib: 2.8.1
 
-  '@aws-sdk/credential-provider-node@3.972.84':
+  '@aws-sdk/credential-provider-node@3.972.99':
     dependencies:
-      '@aws-sdk/credential-provider-env': 3.972.72
-      '@aws-sdk/credential-provider-http': 3.972.74
-      '@aws-sdk/credential-provider-ini': 3.973.17
-      '@aws-sdk/credential-provider-process': 3.972.72
-      '@aws-sdk/credential-provider-sso': 3.973.16
-      '@aws-sdk/credential-provider-web-identity': 3.972.78
-      '@aws-sdk/types': 3.974.6
-      '@smithy/core': 3.35.1
+      '@aws-sdk/credential-provider-env': 3.972.86
+      '@aws-sdk/credential-provider-http': 3.972.88
+      '@aws-sdk/credential-provider-ini': 3.973.32
+      '@aws-sdk/credential-provider-process': 3.972.86
+      '@aws-sdk/credential-provider-sso': 3.973.30
+      '@aws-sdk/credential-provider-web-identity': 3.972.92
+      '@aws-sdk/types': 3.975.1
+      '@smithy/core': 3.41.1
       '@smithy/credential-provider-imds': 4.5.2
-      '@smithy/types': 4.19.0
+      '@smithy/types': 4.20.0
       tslib: 2.8.1
 
-  '@aws-sdk/credential-provider-process@3.972.72':
+  '@aws-sdk/credential-provider-process@3.972.86':
     dependencies:
-      '@aws-sdk/core': 3.978.1
-      '@aws-sdk/types': 3.974.6
-      '@smithy/core': 3.35.1
-      '@smithy/types': 4.19.0
+      '@aws-sdk/core': 3.981.2
+      '@aws-sdk/types': 3.975.1
+      '@smithy/core': 3.41.1
+      '@smithy/types': 4.20.0
       tslib: 2.8.1
 
-  '@aws-sdk/credential-provider-sso@3.973.16':
+  '@aws-sdk/credential-provider-sso@3.973.30':
     dependencies:
-      '@aws-sdk/core': 3.978.1
-      '@aws-sdk/nested-clients': 3.997.46
-      '@aws-sdk/token-providers': 3.1138.0
-      '@aws-sdk/types': 3.974.6
-      '@smithy/core': 3.35.1
-      '@smithy/types': 4.19.0
+      '@aws-sdk/core': 3.981.2
+      '@aws-sdk/nested-clients': 3.998.5
+      '@aws-sdk/token-providers': 3.1177.0
+      '@aws-sdk/types': 3.975.1
+      '@smithy/core': 3.41.1
+      '@smithy/types': 4.20.0
       tslib: 2.8.1
 
-  '@aws-sdk/credential-provider-web-identity@3.972.78':
+  '@aws-sdk/credential-provider-web-identity@3.972.92':
     dependencies:
-      '@aws-sdk/core': 3.978.1
-      '@aws-sdk/nested-clients': 3.997.46
-      '@aws-sdk/types': 3.974.6
-      '@smithy/core': 3.35.1
-      '@smithy/types': 4.19.0
+      '@aws-sdk/core': 3.981.2
+      '@aws-sdk/nested-clients': 3.998.5
+      '@aws-sdk/types': 3.975.1
+      '@smithy/core': 3.41.1
+      '@smithy/types': 4.20.0
       tslib: 2.8.1
 
-  '@aws-sdk/middleware-sdk-s3@3.972.77':
+  '@aws-sdk/middleware-sdk-s3@3.972.92':
     dependencies:
-      '@aws-sdk/core': 3.978.1
-      '@aws-sdk/signature-v4-multi-region': 3.996.47
-      '@aws-sdk/types': 3.974.6
-      '@smithy/core': 3.35.1
-      '@smithy/types': 4.19.0
+      '@aws-sdk/core': 3.981.2
+      '@aws-sdk/signature-v4-multi-region': 3.996.52
+      '@aws-sdk/types': 3.975.1
+      '@smithy/core': 3.41.1
+      '@smithy/types': 4.20.0
       tslib: 2.8.1
 
-  '@aws-sdk/nested-clients@3.997.46':
+  '@aws-sdk/nested-clients@3.998.5':
     dependencies:
-      '@aws-sdk/core': 3.978.1
-      '@aws-sdk/signature-v4-multi-region': 3.996.47
-      '@aws-sdk/types': 3.974.6
-      '@smithy/core': 3.35.1
-      '@smithy/fetch-http-handler': 5.8.0
-      '@smithy/node-http-handler': 4.12.1
-      '@smithy/types': 4.19.0
+      '@aws-sdk/core': 3.981.2
+      '@aws-sdk/signature-v4-multi-region': 3.996.52
+      '@aws-sdk/types': 3.975.1
+      '@smithy/core': 3.41.1
+      '@smithy/fetch-http-handler': 5.8.1
+      '@smithy/node-http-handler': 4.14.2
+      '@smithy/types': 4.20.0
       tslib: 2.8.1
 
-  '@aws-sdk/signature-v4-multi-region@3.996.47':
+  '@aws-sdk/signature-v4-multi-region@3.996.52':
     dependencies:
-      '@aws-sdk/types': 3.974.6
-      '@smithy/signature-v4': 5.7.4
-      '@smithy/types': 4.19.0
+      '@aws-sdk/types': 3.975.1
+      '@smithy/signature-v4': 5.7.5
+      '@smithy/types': 4.20.0
       tslib: 2.8.1
 
-  '@aws-sdk/token-providers@3.1138.0':
+  '@aws-sdk/token-providers@3.1177.0':
     dependencies:
-      '@aws-sdk/core': 3.978.1
-      '@aws-sdk/nested-clients': 3.997.46
-      '@aws-sdk/types': 3.974.6
-      '@smithy/core': 3.35.1
-      '@smithy/types': 4.19.0
+      '@aws-sdk/core': 3.981.2
+      '@aws-sdk/nested-clients': 3.998.5
+      '@aws-sdk/types': 3.975.1
+      '@smithy/core': 3.41.1
+      '@smithy/types': 4.20.0
       tslib: 2.8.1
 
-  '@aws-sdk/types@3.974.6':
+  '@aws-sdk/types@3.975.1':
     dependencies:
-      '@smithy/types': 4.19.0
+      '@smithy/types': 4.20.0
       tslib: 2.8.1
 
-  '@aws-sdk/xml-builder@3.972.41':
+  '@aws-sdk/xml-builder@3.972.43':
     dependencies:
-      '@smithy/types': 4.19.0
+      '@smithy/types': 4.20.0
       tslib: 2.8.1
 
   '@aws/lambda-invoke-store@0.3.0': {}
@@ -7178,7 +7181,7 @@ snapshots:
   '@colors/colors@1.5.0':
     optional: true
 
-  '@confluentinc/kafka-javascript@1.10.1(supports-color@8.1.1)':
+  '@confluentinc/kafka-javascript@1.11.0(supports-color@8.1.1)':
     dependencies:
       '@mapbox/node-pre-gyp': 2.0.3(supports-color@8.1.1)
       bindings: 1.5.0
@@ -7390,9 +7393,9 @@ snapshots:
       '@shikijs/types': 3.23.0
       '@shikijs/vscode-textmate': 10.0.2
 
-  '@hono/node-server@2.1.3(hono@4.13.13)':
+  '@hono/node-server@2.1.11(hono@4.13.23)':
     dependencies:
-      hono: 4.13.13
+      hono: 4.13.23
 
   '@humanfs/core@0.19.2':
     dependencies:
@@ -7436,7 +7439,7 @@ snapshots:
   '@jest/console@30.5.2':
     dependencies:
       '@jest/types': 30.5.1
-      '@types/node': 26.6.5
+      '@types/node': 26.6.11
       chalk: 4.1.2
       jest-message-util: 30.5.1
       jest-util: 30.5.1
@@ -7450,7 +7453,7 @@ snapshots:
       '@jest/test-result': 30.5.2
       '@jest/transform': 30.5.2(supports-color@8.1.1)
       '@jest/types': 30.5.1
-      '@types/node': 26.6.5
+      '@types/node': 26.6.11
       ansi-escapes: 4.3.2
       chalk: 4.1.2
       ci-info: 4.4.0
@@ -7458,7 +7461,7 @@ snapshots:
       fast-json-stable-stringify: 2.1.0
       graceful-fs: 4.2.11
       jest-changed-files: 30.5.1
-      jest-config: 30.5.2(@types/node@26.6.5)(supports-color@8.1.1)
+      jest-config: 30.5.2(@types/node@26.6.11)(supports-color@8.1.1)
       jest-haste-map: 30.5.1
       jest-message-util: 30.5.1
       jest-regex-util: 30.5.0
@@ -7480,15 +7483,15 @@ snapshots:
       - supports-color
       - ts-node
 
-  '@jest/core@30.5.2(node-notifier@11.0.0)(supports-color@8.1.1)':
+  '@jest/core@30.5.2(node-notifier@12.1.0)(supports-color@8.1.1)':
     dependencies:
       '@jest/console': 30.5.2
       '@jest/pattern': 30.5.0
-      '@jest/reporters': 30.5.2(node-notifier@11.0.0)(supports-color@8.1.1)
+      '@jest/reporters': 30.5.2(node-notifier@12.1.0)(supports-color@8.1.1)
       '@jest/test-result': 30.5.2
       '@jest/transform': 30.5.2(supports-color@8.1.1)
       '@jest/types': 30.5.1
-      '@types/node': 26.6.5
+      '@types/node': 26.6.11
       ansi-escapes: 4.3.2
       chalk: 4.1.2
       ci-info: 4.4.0
@@ -7496,7 +7499,7 @@ snapshots:
       fast-json-stable-stringify: 2.1.0
       graceful-fs: 4.2.11
       jest-changed-files: 30.5.1
-      jest-config: 30.5.2(@types/node@26.6.5)(supports-color@8.1.1)
+      jest-config: 30.5.2(@types/node@26.6.11)(supports-color@8.1.1)
       jest-haste-map: 30.5.1
       jest-message-util: 30.5.1
       jest-regex-util: 30.5.0
@@ -7511,7 +7514,7 @@ snapshots:
       pretty-format: 30.5.1
       slash: 3.0.0
     optionalDependencies:
-      node-notifier: 11.0.0
+      node-notifier: 12.1.0
     transitivePeerDependencies:
       - babel-plugin-macros
       - esbuild-register
@@ -7528,7 +7531,7 @@ snapshots:
     dependencies:
       '@jest/fake-timers': 30.5.2
       '@jest/types': 30.5.1
-      '@types/node': 26.6.5
+      '@types/node': 26.6.11
       jest-mock: 30.5.2
 
   '@jest/expect-utils@30.5.2':
@@ -7546,7 +7549,7 @@ snapshots:
     dependencies:
       '@jest/types': 30.5.1
       '@sinonjs/fake-timers': 15.4.0
-      '@types/node': 26.6.5
+      '@types/node': 26.6.11
       jest-message-util: 30.5.1
       jest-mock: 30.5.2
       jest-util: 30.5.1
@@ -7564,7 +7567,7 @@ snapshots:
 
   '@jest/pattern@30.5.0':
     dependencies:
-      '@types/node': 26.6.5
+      '@types/node': 26.6.11
       jest-regex-util: 30.5.0
 
   '@jest/reporters@30.5.2(node-notifier@10.0.1)(supports-color@8.1.1)':
@@ -7575,11 +7578,11 @@ snapshots:
       '@jest/transform': 30.5.2(supports-color@8.1.1)
       '@jest/types': 30.5.1
       '@jridgewell/trace-mapping': 0.3.31
-      '@types/node': 26.6.5
+      '@types/node': 26.6.11
       chalk: 4.1.2
       collect-v8-coverage: 1.0.3
       exit-x: 0.2.2
-      glob: 13.0.6
+      glob: 13.0.7
       graceful-fs: 4.2.11
       istanbul-lib-coverage: 3.2.2
       istanbul-lib-instrument: 6.0.3(supports-color@8.1.1)
@@ -7597,7 +7600,7 @@ snapshots:
     transitivePeerDependencies:
       - supports-color
 
-  '@jest/reporters@30.5.2(node-notifier@11.0.0)(supports-color@8.1.1)':
+  '@jest/reporters@30.5.2(node-notifier@12.1.0)(supports-color@8.1.1)':
     dependencies:
       '@bcoe/v8-coverage': 0.2.3
       '@jest/console': 30.5.2
@@ -7605,11 +7608,11 @@ snapshots:
       '@jest/transform': 30.5.2(supports-color@8.1.1)
       '@jest/types': 30.5.1
       '@jridgewell/trace-mapping': 0.3.31
-      '@types/node': 26.6.5
+      '@types/node': 26.6.11
       chalk: 4.1.2
       collect-v8-coverage: 1.0.3
       exit-x: 0.2.2
-      glob: 13.0.6
+      glob: 13.0.7
       graceful-fs: 4.2.11
       istanbul-lib-coverage: 3.2.2
       istanbul-lib-instrument: 6.0.3(supports-color@8.1.1)
@@ -7623,7 +7626,7 @@ snapshots:
       string-length: 4.0.2
       v8-to-istanbul: 9.3.0
     optionalDependencies:
-      node-notifier: 11.0.0
+      node-notifier: 12.1.0
     transitivePeerDependencies:
       - supports-color
 
@@ -7684,7 +7687,7 @@ snapshots:
       '@jest/schemas': 30.5.0
       '@types/istanbul-lib-coverage': 2.0.6
       '@types/istanbul-reports': 3.0.4
-      '@types/node': 26.6.5
+      '@types/node': 26.6.11
       '@types/yargs': 17.0.35
       chalk: 4.1.2
 
@@ -7717,15 +7720,15 @@ snapshots:
 
   '@keyv/serialize@1.1.1': {}
 
-  '@kubernetes/client-node@2.0.1(supports-color@8.1.1)':
+  '@kubernetes/client-node@2.0.2(supports-color@8.1.1)':
     dependencies:
       '@types/js-yaml': 4.0.9
-      '@types/node': 26.6.5
+      '@types/node': 26.6.11
       '@types/stream-buffers': 3.0.8
       form-data: 4.0.6
       hpagent: 1.2.0
       isomorphic-ws: 5.0.0(ws@8.22.0)
-      js-yaml: 5.4.3
+      js-yaml: 5.5.0
       jsonpath-plus: 10.4.0
       openid-client: 6.8.8
       rfc4648: 1.5.4
@@ -7750,15 +7753,15 @@ snapshots:
       https-proxy-agent: 7.0.6(supports-color@8.1.1)
       node-fetch: 2.7.0
       nopt: 8.1.0
-      semver: 7.8.5
+      semver: 7.8.6
       tar: 7.5.22
     transitivePeerDependencies:
       - encoding
       - supports-color
 
-  '@modelcontextprotocol/sdk@1.32.1(supports-color@8.1.1)(zod@4.6.5)':
+  '@modelcontextprotocol/sdk@1.32.1(supports-color@8.1.1)(zod@4.6.7)':
     dependencies:
-      '@hono/node-server': 2.1.3(hono@4.13.13)
+      '@hono/node-server': 2.1.11(hono@4.13.23)
       ajv: 8.20.0
       ajv-formats: 3.0.1(ajv@8.20.0)
       content-type: 1.0.5
@@ -7768,17 +7771,17 @@ snapshots:
       eventsource-parser: 3.1.1
       express: 5.2.1(supports-color@8.1.1)
       express-rate-limit: 8.7.1(express@5.2.1(supports-color@8.1.1))(supports-color@8.1.1)
-      hono: 4.13.13
+      hono: 4.13.23
       jose: 6.2.12
       json-schema-typed: 8.0.2
       pkce-challenge: 5.0.1
       raw-body: 3.0.2
-      zod: 4.6.5
-      zod-to-json-schema: 3.25.2(zod@4.6.5)
+      zod: 4.6.7
+      zod-to-json-schema: 3.25.2(zod@4.6.7)
     transitivePeerDependencies:
       - supports-color
 
-  '@mswjs/interceptors@0.44.0(supports-color@8.1.1)':
+  '@mswjs/interceptors@0.45.14(supports-color@8.1.1)':
     dependencies:
       '@open-draft/until': 3.0.1
       '@types/debug': 4.1.13
@@ -7900,9 +7903,9 @@ snapshots:
       '@parcel/watcher-win32-arm64': 2.6.0
       '@parcel/watcher-win32-x64': 2.6.0
 
-  '@peggyjs/from-mem@3.1.3':
+  '@peggyjs/from-mem@4.0.0':
     dependencies:
-      semver: 7.7.4
+      semver: 7.8.6
 
   '@pkgjs/parseargs@0.11.0':
     optional: true
@@ -7984,6 +7987,11 @@ snapshots:
       '@smithy/types': 4.19.0
       tslib: 2.8.1
 
+  '@smithy/core@3.41.1':
+    dependencies:
+      '@smithy/types': 4.20.0
+      tslib: 2.8.1
+
   '@smithy/credential-provider-imds@4.5.2':
     dependencies:
       '@smithy/core': 3.35.1
@@ -7996,19 +8004,29 @@ snapshots:
       '@smithy/types': 4.19.0
       tslib: 2.8.1
 
-  '@smithy/node-http-handler@4.12.1':
+  '@smithy/fetch-http-handler@5.8.1':
     dependencies:
-      '@smithy/core': 3.35.1
-      '@smithy/types': 4.19.0
+      '@smithy/core': 3.41.1
+      '@smithy/types': 4.20.0
       tslib: 2.8.1
 
-  '@smithy/signature-v4@5.7.4':
+  '@smithy/node-http-handler@4.14.2':
     dependencies:
-      '@smithy/core': 3.35.1
+      '@smithy/core': 3.41.1
+      '@smithy/types': 4.20.0
+      tslib: 2.8.1
+
+  '@smithy/signature-v4@5.7.5':
+    dependencies:
+      '@smithy/core': 3.41.1
       '@smithy/types': 4.19.0
       tslib: 2.8.1
 
   '@smithy/types@4.19.0':
+    dependencies:
+      tslib: 2.8.1
+
+  '@smithy/types@4.20.0':
     dependencies:
       tslib: 2.8.1
 
@@ -8024,66 +8042,66 @@ snapshots:
       estraverse: 5.3.0
       picomatch: 4.0.7
 
-  '@swc/core-darwin-arm64@1.16.20':
+  '@swc/core-darwin-arm64@1.16.22':
     optional: true
 
-  '@swc/core-darwin-x64@1.16.20':
+  '@swc/core-darwin-x64@1.16.22':
     optional: true
 
-  '@swc/core-linux-arm-gnueabihf@1.16.20':
+  '@swc/core-linux-arm-gnueabihf@1.16.22':
     optional: true
 
-  '@swc/core-linux-arm64-gnu@1.16.20':
+  '@swc/core-linux-arm64-gnu@1.16.22':
     optional: true
 
-  '@swc/core-linux-arm64-musl@1.16.20':
+  '@swc/core-linux-arm64-musl@1.16.22':
     optional: true
 
-  '@swc/core-linux-ppc64-gnu@1.16.20':
+  '@swc/core-linux-ppc64-gnu@1.16.22':
     optional: true
 
-  '@swc/core-linux-s390x-gnu@1.16.20':
+  '@swc/core-linux-s390x-gnu@1.16.22':
     optional: true
 
-  '@swc/core-linux-x64-gnu@1.16.20':
+  '@swc/core-linux-x64-gnu@1.16.22':
     optional: true
 
-  '@swc/core-linux-x64-musl@1.16.20':
+  '@swc/core-linux-x64-musl@1.16.22':
     optional: true
 
-  '@swc/core-win32-arm64-msvc@1.16.20':
+  '@swc/core-win32-arm64-msvc@1.16.22':
     optional: true
 
-  '@swc/core-win32-ia32-msvc@1.16.20':
+  '@swc/core-win32-ia32-msvc@1.16.22':
     optional: true
 
-  '@swc/core-win32-x64-msvc@1.16.20':
+  '@swc/core-win32-x64-msvc@1.16.22':
     optional: true
 
-  '@swc/core@1.16.20':
+  '@swc/core@1.16.22':
     dependencies:
       '@swc/counter': 0.1.3
       '@swc/types': 0.1.28
     optionalDependencies:
-      '@swc/core-darwin-arm64': 1.16.20
-      '@swc/core-darwin-x64': 1.16.20
-      '@swc/core-linux-arm-gnueabihf': 1.16.20
-      '@swc/core-linux-arm64-gnu': 1.16.20
-      '@swc/core-linux-arm64-musl': 1.16.20
-      '@swc/core-linux-ppc64-gnu': 1.16.20
-      '@swc/core-linux-s390x-gnu': 1.16.20
-      '@swc/core-linux-x64-gnu': 1.16.20
-      '@swc/core-linux-x64-musl': 1.16.20
-      '@swc/core-win32-arm64-msvc': 1.16.20
-      '@swc/core-win32-ia32-msvc': 1.16.20
-      '@swc/core-win32-x64-msvc': 1.16.20
+      '@swc/core-darwin-arm64': 1.16.22
+      '@swc/core-darwin-x64': 1.16.22
+      '@swc/core-linux-arm-gnueabihf': 1.16.22
+      '@swc/core-linux-arm64-gnu': 1.16.22
+      '@swc/core-linux-arm64-musl': 1.16.22
+      '@swc/core-linux-ppc64-gnu': 1.16.22
+      '@swc/core-linux-s390x-gnu': 1.16.22
+      '@swc/core-linux-x64-gnu': 1.16.22
+      '@swc/core-linux-x64-musl': 1.16.22
+      '@swc/core-win32-arm64-msvc': 1.16.22
+      '@swc/core-win32-ia32-msvc': 1.16.22
+      '@swc/core-win32-x64-msvc': 1.16.22
 
   '@swc/counter@0.1.3': {}
 
-  '@swc/jest@0.2.39(@swc/core@1.16.20)':
+  '@swc/jest@0.2.39(@swc/core@1.16.22)':
     dependencies:
       '@jest/create-cache-key-function': 30.5.1
-      '@swc/core': 1.16.20
+      '@swc/core': 1.16.22
       '@swc/counter': 0.1.3
       jsonc-parser: 3.3.1
 
@@ -8091,9 +8109,9 @@ snapshots:
     dependencies:
       '@swc/counter': 0.1.3
 
-  '@terascope/core-utils@2.22.1(supports-color@8.1.1)':
+  '@terascope/core-utils@2.26.1(supports-color@8.1.1)':
     dependencies:
-      '@terascope/types': 2.21.0
+      '@terascope/types': 2.23.1
       '@types/lodash-es': 4.17.12
       '@types/validator': 13.15.10
       awesome-phonenumber: 7.8.0
@@ -8106,31 +8124,32 @@ snapshots:
       js-string-escape: 1.0.1
       kind-of: 6.0.3
       lodash-es: 4.18.1
-      mnemonist: 0.40.5
+      mnemonist: 0.40.6
       moment: 2.31.0
       ms: 2.1.3
-      p-map: 7.0.8
+      p-map: 7.1.1
       shallow-clone: 3.0.1
       validator: 13.15.35
-      zod: 4.6.5
+      yauzl: 3.4.0
+      zod: 4.6.7
     transitivePeerDependencies:
       - supports-color
 
-  '@terascope/fetch-github-release@2.3.2(supports-color@8.1.1)':
+  '@terascope/fetch-github-release@2.3.3(supports-color@8.1.1)':
     dependencies:
-      extract-zip: 2.0.1(supports-color@8.1.1)
-      got: 16.0.0
+      '@terascope/core-utils': 2.26.1(supports-color@8.1.1)
+      got: 16.2.0
       multi-progress: 4.0.0(progress@2.0.3)
       progress: 2.0.3
       yargs: 18.2.0
     transitivePeerDependencies:
       - supports-color
 
-  '@terascope/file-asset-apis@2.3.1(supports-color@8.1.1)':
+  '@terascope/file-asset-apis@2.5.0(supports-color@8.1.1)':
     dependencies:
-      '@aws-sdk/client-s3': 3.1146.0
-      '@smithy/node-http-handler': 4.12.1
-      '@terascope/core-utils': 2.22.1(supports-color@8.1.1)
+      '@aws-sdk/client-s3': 3.1164.0
+      '@smithy/node-http-handler': 4.14.2
+      '@terascope/core-utils': 2.26.1(supports-color@8.1.1)
       csvtojson: 2.0.14
       fs-extra: 11.4.1
       json2csv: 5.0.7
@@ -8139,7 +8158,7 @@ snapshots:
     transitivePeerDependencies:
       - supports-color
 
-  '@terascope/types@2.21.0':
+  '@terascope/types@2.23.1':
     dependencies:
       prom-client: 15.1.3
 
@@ -8382,6 +8401,11 @@ snapshots:
       '@types/connect': 3.4.38
       '@types/node': 26.6.4
 
+  '@types/body-parser@2.2.0':
+    dependencies:
+      '@types/connect': 3.4.38
+      '@types/node': 26.6.5
+
   '@types/braces@3.0.5': {}
 
   '@types/bunyan@1.8.11':
@@ -8392,7 +8416,7 @@ snapshots:
 
   '@types/connect@3.4.38':
     dependencies:
-      '@types/node': 26.6.4
+      '@types/node': 26.6.5
 
   '@types/cors@2.8.19':
     dependencies:
@@ -8422,7 +8446,7 @@ snapshots:
   '@types/fs-extra@11.0.4':
     dependencies:
       '@types/jsonfile': 6.1.4
-      '@types/node': 26.6.5
+      '@types/node': 26.6.11
 
   '@types/geojson@7946.0.16': {}
 
@@ -8467,7 +8491,7 @@ snapshots:
 
   '@types/jsonfile@6.1.4':
     dependencies:
-      '@types/node': 26.6.5
+      '@types/node': 26.6.11
 
   '@types/lodash-es@4.17.12':
     dependencies:
@@ -8475,13 +8499,17 @@ snapshots:
 
   '@types/lodash@4.17.25': {}
 
-  '@types/lodash@4.17.27': {}
+  '@types/lodash@4.17.28': {}
 
   '@types/micromatch@4.0.10':
     dependencies:
       '@types/braces': 3.0.5
 
   '@types/ms@0.7.34': {}
+
+  '@types/node@26.6.11':
+    dependencies:
+      undici-types: 8.9.0
 
   '@types/node@26.6.4':
     dependencies:
@@ -8523,7 +8551,7 @@ snapshots:
 
   '@types/stream-buffers@3.0.8':
     dependencies:
-      '@types/node': 26.6.5
+      '@types/node': 26.6.11
 
   '@types/tmp@0.2.6': {}
 
@@ -8535,6 +8563,8 @@ snapshots:
 
   '@types/validator@13.15.10': {}
 
+  '@types/validator@13.15.11': {}
+
   '@types/ws@8.18.2':
     dependencies:
       '@types/node': 26.6.4
@@ -8544,11 +8574,6 @@ snapshots:
   '@types/yargs@17.0.35':
     dependencies:
       '@types/yargs-parser': 21.0.3
-
-  '@types/yauzl@2.10.3':
-    dependencies:
-      '@types/node': 26.6.4
-    optional: true
 
   '@types/yauzl@3.4.0':
     dependencies:
@@ -8717,35 +8742,35 @@ snapshots:
   '@unrs/resolver-binding-win32-x64-msvc@1.12.2':
     optional: true
 
-  '@valkey/valkey-glide-darwin-arm64@2.5.3':
+  '@valkey/valkey-glide-darwin-arm64@2.6.0':
     optional: true
 
-  '@valkey/valkey-glide-darwin-x64@2.5.3':
+  '@valkey/valkey-glide-darwin-x64@2.6.0':
     optional: true
 
-  '@valkey/valkey-glide-linux-arm64-gnu@2.5.3':
+  '@valkey/valkey-glide-linux-arm64-gnu@2.6.0':
     optional: true
 
-  '@valkey/valkey-glide-linux-arm64-musl@2.5.3':
+  '@valkey/valkey-glide-linux-arm64-musl@2.6.0':
     optional: true
 
-  '@valkey/valkey-glide-linux-x64-gnu@2.5.3':
+  '@valkey/valkey-glide-linux-x64-gnu@2.6.0':
     optional: true
 
-  '@valkey/valkey-glide-linux-x64-musl@2.5.3':
+  '@valkey/valkey-glide-linux-x64-musl@2.6.0':
     optional: true
 
-  '@valkey/valkey-glide@2.5.3':
+  '@valkey/valkey-glide@2.6.0':
     dependencies:
       long: 5.3.2
       protobufjs: 7.6.6
     optionalDependencies:
-      '@valkey/valkey-glide-darwin-arm64': 2.5.3
-      '@valkey/valkey-glide-darwin-x64': 2.5.3
-      '@valkey/valkey-glide-linux-arm64-gnu': 2.5.3
-      '@valkey/valkey-glide-linux-arm64-musl': 2.5.3
-      '@valkey/valkey-glide-linux-x64-gnu': 2.5.3
-      '@valkey/valkey-glide-linux-x64-musl': 2.5.3
+      '@valkey/valkey-glide-darwin-arm64': 2.6.0
+      '@valkey/valkey-glide-darwin-x64': 2.6.0
+      '@valkey/valkey-glide-linux-arm64-gnu': 2.6.0
+      '@valkey/valkey-glide-linux-arm64-musl': 2.6.0
+      '@valkey/valkey-glide-linux-x64-gnu': 2.6.0
+      '@valkey/valkey-glide-linux-x64-musl': 2.6.0
 
   JSONStream@1.3.5:
     dependencies:
@@ -8792,7 +8817,7 @@ snapshots:
   ajv@8.20.0:
     dependencies:
       fast-deep-equal: 3.1.3
-      fast-uri: 3.1.8
+      fast-uri: 3.1.9
       json-schema-traverse: 1.0.0
       require-from-string: 2.0.2
 
@@ -8850,6 +8875,8 @@ snapshots:
       sprintf-js: 1.0.3
 
   argparse@2.0.1: {}
+
+  argparse@3.0.4: {}
 
   aria-query@5.3.2: {}
 
@@ -9067,7 +9094,7 @@ snapshots:
 
   bintrees@1.0.2: {}
 
-  body-parser@2.3.0(supports-color@8.1.1):
+  body-parser@2.4.0(supports-color@8.1.1):
     dependencies:
       bytes: 3.1.2
       content-type: 2.1.0
@@ -9075,7 +9102,7 @@ snapshots:
       http-errors: 2.0.1
       iconv-lite: 0.7.3
       on-finished: 2.4.1
-      qs: 6.16.0
+      qs: 6.17.1
       raw-body: 3.0.2
       type-is: 2.1.0
     transitivePeerDependencies:
@@ -9117,8 +9144,6 @@ snapshots:
   bser@2.1.1:
     dependencies:
       node-int64: 0.4.0
-
-  buffer-crc32@0.2.13: {}
 
   buffer-crc32@1.0.0: {}
 
@@ -9291,6 +9316,8 @@ snapshots:
 
   content-disposition@1.1.0: {}
 
+  content-disposition@2.0.1: {}
+
   content-type@1.0.5: {}
 
   content-type@2.1.0: {}
@@ -9423,7 +9450,7 @@ snapshots:
     dependencies:
       esutils: 2.0.3
 
-  drange@1.1.1: {}
+  drange@2.1.0: {}
 
   dtrace-provider@0.8.8:
     dependencies:
@@ -9707,13 +9734,13 @@ snapshots:
       eslint: 9.39.5(supports-color@8.1.1)
       requireindex: 1.2.0
 
-  eslint-plugin-jest@29.16.6(@typescript-eslint/eslint-plugin@8.71.1(@typescript-eslint/parser@8.71.1(eslint@9.39.5(supports-color@8.1.1))(supports-color@8.1.1)(typescript@6.0.3))(eslint@9.39.5(supports-color@8.1.1))(supports-color@8.1.1)(typescript@6.0.3))(eslint@9.39.5(supports-color@8.1.1))(jest@30.5.2(@types/node@26.6.5)(node-notifier@10.0.1)(supports-color@8.1.1))(supports-color@8.1.1)(typescript@6.0.3):
+  eslint-plugin-jest@29.16.6(@typescript-eslint/eslint-plugin@8.71.1(@typescript-eslint/parser@8.71.1(eslint@9.39.5(supports-color@8.1.1))(supports-color@8.1.1)(typescript@6.0.3))(eslint@9.39.5(supports-color@8.1.1))(supports-color@8.1.1)(typescript@6.0.3))(eslint@9.39.5(supports-color@8.1.1))(jest@30.5.2(@types/node@26.6.11)(node-notifier@10.0.1)(supports-color@8.1.1))(supports-color@8.1.1)(typescript@6.0.3):
     dependencies:
       '@typescript-eslint/utils': 8.71.1(eslint@9.39.5(supports-color@8.1.1))(supports-color@8.1.1)(typescript@6.0.3)
       eslint: 9.39.5(supports-color@8.1.1)
     optionalDependencies:
       '@typescript-eslint/eslint-plugin': 8.71.1(@typescript-eslint/parser@8.71.1(eslint@9.39.5(supports-color@8.1.1))(supports-color@8.1.1)(typescript@6.0.3))(eslint@9.39.5(supports-color@8.1.1))(supports-color@8.1.1)(typescript@6.0.3)
-      jest: 30.5.2(@types/node@26.6.5)(node-notifier@10.0.1)(supports-color@8.1.1)
+      jest: 30.5.2(@types/node@26.6.11)(node-notifier@10.0.1)(supports-color@8.1.1)
       typescript: 6.0.3
     transitivePeerDependencies:
       - supports-color
@@ -9902,14 +9929,14 @@ snapshots:
     dependencies:
       debug: 4.4.3(supports-color@8.1.1)
       express: 5.2.1(supports-color@8.1.1)
-      ip-address: 10.7.3
+      ip-address: 10.7.7
     transitivePeerDependencies:
       - supports-color
 
   express@5.2.1(supports-color@8.1.1):
     dependencies:
       accepts: 2.0.0
-      body-parser: 2.3.0(supports-color@8.1.1)
+      body-parser: 2.4.0(supports-color@8.1.1)
       content-disposition: 1.1.0
       content-type: 1.0.5
       cookie: 0.7.2
@@ -9928,7 +9955,7 @@ snapshots:
       once: 1.4.0
       parseurl: 1.3.3
       proxy-addr: 2.0.8
-      qs: 6.16.0
+      qs: 6.17.1
       range-parser: 1.3.0
       router: 2.2.0(supports-color@8.1.1)
       send: 1.2.1(supports-color@8.1.1)
@@ -9939,13 +9966,36 @@ snapshots:
     transitivePeerDependencies:
       - supports-color
 
-  extract-zip@2.0.1(supports-color@8.1.1):
+  express@5.3.0(supports-color@8.1.1):
     dependencies:
+      accepts: 2.0.0
+      body-parser: 2.4.0(supports-color@8.1.1)
+      content-disposition: 2.0.1
+      content-type: 2.1.0
+      cookie: 0.7.2
+      cookie-signature: 1.2.2
       debug: 4.4.3(supports-color@8.1.1)
-      get-stream: 5.2.0
-      yauzl: 2.10.0
-    optionalDependencies:
-      '@types/yauzl': 2.10.3
+      depd: 2.0.0
+      encodeurl: 2.0.0
+      escape-html: 1.0.3
+      etag: 1.8.1
+      finalhandler: 2.1.1(supports-color@8.1.1)
+      fresh: 2.0.0
+      http-errors: 2.0.1
+      merge-descriptors: 2.0.0
+      mime-types: 3.0.2
+      on-finished: 2.4.1
+      once: 1.4.0
+      parseurl: 1.3.3
+      proxy-addr: 2.0.8
+      qs: 6.17.1
+      range-parser: 1.3.0
+      router: 2.2.0(supports-color@8.1.1)
+      send: 1.2.1(supports-color@8.1.1)
+      serve-static: 2.2.1(supports-color@8.1.1)
+      statuses: 2.0.2
+      type-is: 2.1.0
+      vary: 1.1.2
     transitivePeerDependencies:
       - supports-color
 
@@ -9965,7 +10015,7 @@ snapshots:
 
   fast-levenshtein@2.0.6: {}
 
-  fast-uri@3.1.8: {}
+  fast-uri@3.1.9: {}
 
   fastq@1.20.3:
     dependencies:
@@ -9974,10 +10024,6 @@ snapshots:
   fb-watchman@2.0.2:
     dependencies:
       bser: 2.1.1
-
-  fd-slicer@1.1.0:
-    dependencies:
-      pend: 1.2.0
 
   fdir@6.5.0(picomatch@4.0.7):
     optionalDependencies:
@@ -10103,7 +10149,7 @@ snapshots:
 
   gensync@1.0.0-beta.2: {}
 
-  geo-tz@8.1.9:
+  geo-tz@8.1.11:
     dependencies:
       '@turf/boolean-point-in-polygon': 7.4.0
       '@turf/helpers': 7.4.0
@@ -10146,10 +10192,6 @@ snapshots:
       dunder-proto: 1.0.1
       es-object-atoms: 1.1.2
 
-  get-stream@5.2.0:
-    dependencies:
-      pump: 3.0.4
-
   get-stream@6.0.1: {}
 
   get-stream@9.0.1:
@@ -10182,7 +10224,7 @@ snapshots:
       package-json-from-dist: 1.0.1
       path-scurry: 1.11.1
 
-  glob@13.0.6:
+  glob@13.0.7:
     dependencies:
       minimatch: 10.2.6
       minipass: 7.1.3
@@ -10208,7 +10250,7 @@ snapshots:
 
   globals@14.0.0: {}
 
-  globals@17.13.0: {}
+  globals@17.14.0: {}
 
   globalthis@1.0.4:
     dependencies:
@@ -10227,20 +10269,7 @@ snapshots:
 
   gopd@1.2.0: {}
 
-  got@16.0.0:
-    dependencies:
-      '@sindresorhus/is': 8.1.0
-      byte-counter: 0.1.0
-      cacheable-request: 13.0.19
-      chunk-data: 0.1.0
-      decompress-response: 10.0.0
-      keyv: 5.6.0
-      lowercase-keys: 4.0.1
-      responselike: 4.0.2
-      type-fest: 5.10.0
-      uint8array-extras: 1.6.0
-
-  got@16.1.0:
+  got@16.2.0:
     dependencies:
       '@sindresorhus/is': 8.1.0
       byte-counter: 0.1.0
@@ -10298,7 +10327,7 @@ snapshots:
     dependencies:
       function-bind: 1.1.2
 
-  hono@4.13.13: {}
+  hono@4.13.23: {}
 
   hpagent@0.1.2: {}
 
@@ -10373,7 +10402,7 @@ snapshots:
 
   invert-kv@1.0.0: {}
 
-  ip-address@10.7.3: {}
+  ip-address@10.7.7: {}
 
   ip-bigint@10.0.4:
     dependencies:
@@ -10557,7 +10586,7 @@ snapshots:
       '@babel/parser': 7.29.9
       '@istanbuljs/schema': 0.1.6
       istanbul-lib-coverage: 3.2.2
-      semver: 7.8.5
+      semver: 7.8.6
     transitivePeerDependencies:
       - supports-color
 
@@ -10609,7 +10638,7 @@ snapshots:
       '@jest/expect': 30.5.2(supports-color@8.1.1)
       '@jest/test-result': 30.5.2
       '@jest/types': 30.5.1
-      '@types/node': 26.6.5
+      '@types/node': 26.6.11
       chalk: 4.1.2
       co: 4.6.0
       dedent: 1.7.2
@@ -10629,7 +10658,7 @@ snapshots:
       - babel-plugin-macros
       - supports-color
 
-  jest-cli@30.5.2(@types/node@26.6.5)(node-notifier@10.0.1)(supports-color@8.1.1):
+  jest-cli@30.5.2(@types/node@26.6.11)(node-notifier@10.0.1)(supports-color@8.1.1):
     dependencies:
       '@jest/core': 30.5.2(node-notifier@10.0.1)(supports-color@8.1.1)
       '@jest/test-result': 30.5.2
@@ -10637,7 +10666,7 @@ snapshots:
       chalk: 4.1.2
       exit-x: 0.2.2
       import-local: 3.2.0
-      jest-config: 30.5.2(@types/node@26.6.5)(supports-color@8.1.1)
+      jest-config: 30.5.2(@types/node@26.6.11)(supports-color@8.1.1)
       jest-util: 30.5.1
       jest-validate: 30.5.1
       yargs: 17.7.3
@@ -10650,20 +10679,20 @@ snapshots:
       - supports-color
       - ts-node
 
-  jest-cli@30.5.2(@types/node@26.6.5)(node-notifier@11.0.0)(supports-color@8.1.1):
+  jest-cli@30.5.2(@types/node@26.6.11)(node-notifier@12.1.0)(supports-color@8.1.1):
     dependencies:
-      '@jest/core': 30.5.2(node-notifier@11.0.0)(supports-color@8.1.1)
+      '@jest/core': 30.5.2(node-notifier@12.1.0)(supports-color@8.1.1)
       '@jest/test-result': 30.5.2
       '@jest/types': 30.5.1
       chalk: 4.1.2
       exit-x: 0.2.2
       import-local: 3.2.0
-      jest-config: 30.5.2(@types/node@26.6.5)(supports-color@8.1.1)
+      jest-config: 30.5.2(@types/node@26.6.11)(supports-color@8.1.1)
       jest-util: 30.5.1
       jest-validate: 30.5.1
       yargs: 17.7.3
     optionalDependencies:
-      node-notifier: 11.0.0
+      node-notifier: 12.1.0
     transitivePeerDependencies:
       - '@types/node'
       - babel-plugin-macros
@@ -10671,7 +10700,7 @@ snapshots:
       - supports-color
       - ts-node
 
-  jest-config@30.5.2(@types/node@26.6.5)(supports-color@8.1.1):
+  jest-config@30.5.2(@types/node@26.6.11)(supports-color@8.1.1):
     dependencies:
       '@babel/core': 7.29.7(supports-color@8.1.1)
       '@jest/get-type': 30.5.0
@@ -10682,7 +10711,7 @@ snapshots:
       chalk: 4.1.2
       ci-info: 4.4.0
       deepmerge: 4.3.1
-      glob: 13.0.6
+      glob: 13.0.7
       graceful-fs: 4.2.11
       jest-circus: 30.5.2(supports-color@8.1.1)
       jest-docblock: 30.5.0
@@ -10697,7 +10726,7 @@ snapshots:
       slash: 3.0.0
       strip-json-comments: 3.1.1
     optionalDependencies:
-      '@types/node': 26.6.5
+      '@types/node': 26.6.11
     transitivePeerDependencies:
       - babel-plugin-macros
       - supports-color
@@ -10727,24 +10756,24 @@ snapshots:
       '@jest/environment': 30.5.2
       '@jest/fake-timers': 30.5.2
       '@jest/types': 30.5.1
-      '@types/node': 26.6.5
+      '@types/node': 26.6.11
       jest-mock: 30.5.2
       jest-util: 30.5.1
       jest-validate: 30.5.1
 
-  jest-extended@7.0.0(jest@30.5.2(@types/node@26.6.5)(node-notifier@10.0.1)(supports-color@8.1.1))(typescript@6.0.3):
+  jest-extended@7.0.0(jest@30.5.2(@types/node@26.6.11)(node-notifier@10.0.1)(supports-color@8.1.1))(typescript@6.0.3):
     dependencies:
       jest-diff: 30.5.2
       typescript: 6.0.3
     optionalDependencies:
-      jest: 30.5.2(@types/node@26.6.5)(node-notifier@10.0.1)(supports-color@8.1.1)
+      jest: 30.5.2(@types/node@26.6.11)(node-notifier@10.0.1)(supports-color@8.1.1)
 
-  jest-extended@7.0.0(jest@30.5.2(@types/node@26.6.5)(node-notifier@11.0.0)(supports-color@8.1.1))(typescript@6.0.3):
+  jest-extended@7.0.0(jest@30.5.2(@types/node@26.6.11)(node-notifier@12.1.0)(supports-color@8.1.1))(typescript@6.0.3):
     dependencies:
       jest-diff: 30.5.2
       typescript: 6.0.3
     optionalDependencies:
-      jest: 30.5.2(@types/node@26.6.5)(node-notifier@11.0.0)(supports-color@8.1.1)
+      jest: 30.5.2(@types/node@26.6.11)(node-notifier@12.1.0)(supports-color@8.1.1)
 
   jest-fixtures@0.6.0:
     dependencies:
@@ -10758,7 +10787,7 @@ snapshots:
     dependencies:
       '@jest/types': 30.5.1
       '@parcel/watcher': 2.6.0
-      '@types/node': 26.6.5
+      '@types/node': 26.6.11
       anymatch: 3.1.3
       fb-watchman: 2.0.2
       fdir: 6.5.0(picomatch@4.0.7)
@@ -10797,7 +10826,7 @@ snapshots:
     dependencies:
       '@jest/expect-utils': 30.5.2
       '@jest/types': 30.5.1
-      '@types/node': 26.6.5
+      '@types/node': 26.6.11
       jest-util: 30.5.1
 
   jest-regex-util@30.5.0: {}
@@ -10827,7 +10856,7 @@ snapshots:
       '@jest/test-result': 30.5.2
       '@jest/transform': 30.5.2(supports-color@8.1.1)
       '@jest/types': 30.5.1
-      '@types/node': 26.6.5
+      '@types/node': 26.6.11
       chalk: 4.1.2
       emittery: 0.13.1
       exit-x: 0.2.2
@@ -10855,12 +10884,12 @@ snapshots:
       '@jest/test-result': 30.5.2
       '@jest/transform': 30.5.2(supports-color@8.1.1)
       '@jest/types': 30.5.1
-      '@types/node': 26.6.5
+      '@types/node': 26.6.11
       chalk: 4.1.2
       cjs-module-lexer: 2.3.0
       collect-v8-coverage: 1.0.3
       es-module-lexer: 2.3.2
-      glob: 13.0.6
+      glob: 13.0.7
       graceful-fs: 4.2.11
       jest-haste-map: 30.5.1
       jest-message-util: 30.5.1
@@ -10895,7 +10924,7 @@ snapshots:
       jest-message-util: 30.5.1
       jest-util: 30.5.1
       pretty-format: 30.5.1
-      semver: 7.8.5
+      semver: 7.8.6
       synckit: 0.11.13
     transitivePeerDependencies:
       - supports-color
@@ -10903,7 +10932,7 @@ snapshots:
   jest-util@30.5.1:
     dependencies:
       '@jest/types': 30.5.1
-      '@types/node': 26.6.5
+      '@types/node': 26.6.11
       chalk: 4.1.2
       ci-info: 4.4.0
       graceful-fs: 4.2.11
@@ -10918,22 +10947,22 @@ snapshots:
       leven: 3.1.0
       pretty-format: 30.5.1
 
-  jest-watch-typeahead@3.0.1(jest@30.5.2(@types/node@26.6.5)(node-notifier@10.0.1)(supports-color@8.1.1)):
+  jest-watch-typeahead@3.0.1(jest@30.5.2(@types/node@26.6.11)(node-notifier@10.0.1)(supports-color@8.1.1)):
     dependencies:
       ansi-escapes: 7.3.0
       chalk: 5.6.2
-      jest: 30.5.2(@types/node@26.6.5)(node-notifier@10.0.1)(supports-color@8.1.1)
+      jest: 30.5.2(@types/node@26.6.11)(node-notifier@10.0.1)(supports-color@8.1.1)
       jest-regex-util: 30.5.0
       jest-watcher: 30.5.2
       slash: 5.1.0
       string-length: 6.0.0
       strip-ansi: 7.2.0
 
-  jest-watch-typeahead@3.0.1(jest@30.5.2(@types/node@26.6.5)(node-notifier@11.0.0)(supports-color@8.1.1)):
+  jest-watch-typeahead@3.0.1(jest@30.5.2(@types/node@26.6.11)(node-notifier@12.1.0)(supports-color@8.1.1)):
     dependencies:
       ansi-escapes: 7.3.0
       chalk: 5.6.2
-      jest: 30.5.2(@types/node@26.6.5)(node-notifier@11.0.0)(supports-color@8.1.1)
+      jest: 30.5.2(@types/node@26.6.11)(node-notifier@12.1.0)(supports-color@8.1.1)
       jest-regex-util: 30.5.0
       jest-watcher: 30.5.2
       slash: 5.1.0
@@ -10944,7 +10973,7 @@ snapshots:
     dependencies:
       '@jest/test-result': 30.5.2
       '@jest/types': 30.5.1
-      '@types/node': 26.6.5
+      '@types/node': 26.6.11
       ansi-escapes: 4.3.2
       chalk: 4.1.2
       emittery: 0.13.1
@@ -10953,18 +10982,18 @@ snapshots:
 
   jest-worker@30.5.1:
     dependencies:
-      '@types/node': 26.6.5
+      '@types/node': 26.6.11
       '@ungap/structured-clone': 1.4.0
       jest-util: 30.5.1
       merge-stream: 2.0.0
       supports-color: 8.1.1
 
-  jest@30.5.2(@types/node@26.6.5)(node-notifier@10.0.1)(supports-color@8.1.1):
+  jest@30.5.2(@types/node@26.6.11)(node-notifier@10.0.1)(supports-color@8.1.1):
     dependencies:
       '@jest/core': 30.5.2(node-notifier@10.0.1)(supports-color@8.1.1)
       '@jest/types': 30.5.1
       import-local: 3.2.0
-      jest-cli: 30.5.2(@types/node@26.6.5)(node-notifier@10.0.1)(supports-color@8.1.1)
+      jest-cli: 30.5.2(@types/node@26.6.11)(node-notifier@10.0.1)(supports-color@8.1.1)
     optionalDependencies:
       node-notifier: 10.0.1
     transitivePeerDependencies:
@@ -10974,14 +11003,14 @@ snapshots:
       - supports-color
       - ts-node
 
-  jest@30.5.2(@types/node@26.6.5)(node-notifier@11.0.0)(supports-color@8.1.1):
+  jest@30.5.2(@types/node@26.6.11)(node-notifier@12.1.0)(supports-color@8.1.1):
     dependencies:
-      '@jest/core': 30.5.2(node-notifier@11.0.0)(supports-color@8.1.1)
+      '@jest/core': 30.5.2(node-notifier@12.1.0)(supports-color@8.1.1)
       '@jest/types': 30.5.1
       import-local: 3.2.0
-      jest-cli: 30.5.2(@types/node@26.6.5)(node-notifier@11.0.0)(supports-color@8.1.1)
+      jest-cli: 30.5.2(@types/node@26.6.11)(node-notifier@12.1.0)(supports-color@8.1.1)
     optionalDependencies:
-      node-notifier: 11.0.0
+      node-notifier: 12.1.0
     transitivePeerDependencies:
       - '@types/node'
       - babel-plugin-macros
@@ -11008,9 +11037,9 @@ snapshots:
     dependencies:
       argparse: 2.0.1
 
-  js-yaml@5.4.3:
+  js-yaml@5.5.0:
     dependencies:
-      argparse: 2.0.1
+      argparse: 3.0.4
 
   jsep@1.4.0: {}
 
@@ -11176,11 +11205,11 @@ snapshots:
 
   make-dir@4.0.0:
     dependencies:
-      semver: 7.8.5
+      semver: 7.8.6
 
   make-error@1.3.6: {}
 
-  markdown-it@14.3.2:
+  markdown-it@14.3.3:
     dependencies:
       argparse: 2.0.1
       entities: 4.5.0
@@ -11247,11 +11276,11 @@ snapshots:
       minimist: 1.2.8
     optional: true
 
-  mnemonist@0.40.5:
+  mnemonist@0.40.6:
     dependencies:
       obliterator: 2.0.5
 
-  mnemonist@0.40.6:
+  mnemonist@0.40.8:
     dependencies:
       obliterator: 2.0.5
 
@@ -11289,9 +11318,9 @@ snapshots:
 
   neo-async@2.6.2: {}
 
-  nock@15.0.5(supports-color@8.1.1):
+  nock@15.0.7(supports-color@8.1.1):
     dependencies:
-      '@mswjs/interceptors': 0.44.0(supports-color@8.1.1)
+      '@mswjs/interceptors': 0.45.14(supports-color@8.1.1)
     transitivePeerDependencies:
       - supports-color
 
@@ -11316,13 +11345,13 @@ snapshots:
     dependencies:
       growly: 1.3.0
       is-wsl: 2.2.0
-      semver: 7.8.5
+      semver: 7.8.6
       shellwords: 0.1.1
       uuid: 8.3.2
       which: 2.0.2
     optional: true
 
-  node-notifier@11.0.0:
+  node-notifier@12.1.0:
     dependencies:
       growly: 1.3.0
       is-wsl: 3.1.1
@@ -11435,9 +11464,9 @@ snapshots:
       object-keys: 1.1.1
       safe-push-apply: 1.0.0
 
-  p-event@7.1.1:
+  p-event@8.0.2:
     dependencies:
-      p-timeout: 7.0.2
+      p-timeout: 8.1.0
 
   p-is-promise@3.0.0: {}
 
@@ -11465,11 +11494,9 @@ snapshots:
     dependencies:
       p-limit: 3.1.0
 
-  p-map@7.0.8: {}
-
   p-map@7.1.1: {}
 
-  p-timeout@7.0.2: {}
+  p-timeout@8.1.0: {}
 
   p-try@1.0.0: {}
 
@@ -11482,7 +11509,7 @@ snapshots:
       ky: 1.14.3
       registry-auth-token: 5.1.1
       registry-url: 6.0.1
-      semver: 7.8.5
+      semver: 7.8.6
 
   package-up@5.0.0:
     dependencies:
@@ -11542,11 +11569,11 @@ snapshots:
       ieee754: 1.2.1
       resolve-protobuf-schema: 2.1.0
 
-  peggy@5.1.0:
+  peggy@5.1.1:
     dependencies:
-      '@peggyjs/from-mem': 3.1.3
+      '@peggyjs/from-mem': 4.0.0
       commander: 14.0.3
-      source-map-generator: 2.0.6
+      source-map-generator: 2.0.7
 
   pend@1.2.0: {}
 
@@ -11629,7 +11656,7 @@ snapshots:
       '@protobufjs/path': 1.1.2
       '@protobufjs/pool': 1.1.0
       '@protobufjs/utf8': 1.1.2
-      '@types/node': 26.6.4
+      '@types/node': 26.6.11
       long: 5.3.2
 
   protocol-buffers-schema@3.6.1: {}
@@ -11650,7 +11677,7 @@ snapshots:
 
   pure-rand@7.0.1: {}
 
-  qs@6.16.0:
+  qs@6.17.1:
     dependencies:
       es-define-property: 1.0.1
       side-channel: 1.1.1
@@ -11659,10 +11686,10 @@ snapshots:
 
   quickselect@2.0.0: {}
 
-  randexp@0.5.3:
+  randexp@0.7.0:
     dependencies:
-      drange: 1.1.1
-      ret: 0.2.2
+      drange: 2.1.0
+      ret: 0.7.0
 
   range-parser@1.3.0: {}
 
@@ -11779,7 +11806,7 @@ snapshots:
     dependencies:
       lowercase-keys: 3.0.0
 
-  ret@0.2.2: {}
+  ret@0.7.0: {}
 
   rettime@0.11.12: {}
 
@@ -11846,9 +11873,9 @@ snapshots:
 
   semver@6.3.1: {}
 
-  semver@7.7.4: {}
-
   semver@7.8.5: {}
+
+  semver@7.8.6: {}
 
   send@1.2.1(supports-color@8.1.1):
     dependencies:
@@ -11971,7 +11998,7 @@ snapshots:
 
   smart-buffer@4.2.0: {}
 
-  smartwrap@4.0.0:
+  smartwrap@4.0.1:
     dependencies:
       breakword: 2.1.0
       strip-ansi: 6.0.1
@@ -12027,22 +12054,22 @@ snapshots:
 
   socks@2.8.10:
     dependencies:
-      ip-address: 10.7.3
+      ip-address: 10.7.7
       smart-buffer: 4.2.0
 
   sort-object-keys@2.1.0: {}
 
-  sort-package-json@4.0.0:
+  sort-package-json@4.1.0:
     dependencies:
       detect-indent: 7.0.2
       detect-newline: 4.0.1
       git-hooks-list: 4.2.1
       is-plain-obj: 4.1.0
-      semver: 7.8.5
+      semver: 7.8.6
       sort-object-keys: 2.1.0
       tinyglobby: 0.2.17
 
-  source-map-generator@2.0.6: {}
+  source-map-generator@2.0.7: {}
 
   source-map@0.6.1: {}
 
@@ -12257,9 +12284,9 @@ snapshots:
       - bare-abort-controller
       - react-native-b4a
 
-  terafoundation_kafka_connector@2.6.1(supports-color@8.1.1):
+  terafoundation_kafka_connector@2.7.0(supports-color@8.1.1):
     dependencies:
-      '@confluentinc/kafka-javascript': 1.10.1(supports-color@8.1.1)
+      '@confluentinc/kafka-javascript': 1.11.0(supports-color@8.1.1)
     transitivePeerDependencies:
       - encoding
       - supports-color
@@ -12308,12 +12335,12 @@ snapshots:
     dependencies:
       typescript: 6.0.3
 
-  ts-jest@29.4.15(@babel/core@7.29.7(supports-color@8.1.1))(@jest/transform@30.5.2(supports-color@8.1.1))(@jest/types@30.5.1)(babel-jest@30.5.2(@babel/core@7.29.7(supports-color@8.1.1))(supports-color@8.1.1))(esbuild@0.28.2)(jest-util@30.5.1)(jest@30.5.2(@types/node@26.6.5)(node-notifier@10.0.1)(supports-color@8.1.1))(typescript@6.0.3):
+  ts-jest@29.4.15(@babel/core@7.29.7(supports-color@8.1.1))(@jest/transform@30.5.2(supports-color@8.1.1))(@jest/types@30.5.1)(babel-jest@30.5.2(@babel/core@7.29.7(supports-color@8.1.1))(supports-color@8.1.1))(esbuild@0.28.2)(jest-util@30.5.1)(jest@30.5.2(@types/node@26.6.11)(node-notifier@10.0.1)(supports-color@8.1.1))(typescript@6.0.3):
     dependencies:
       bs-logger: 0.2.6
       fast-json-stable-stringify: 2.1.0
       handlebars: 4.7.10
-      jest: 30.5.2(@types/node@26.6.5)(node-notifier@10.0.1)(supports-color@8.1.1)
+      jest: 30.5.2(@types/node@26.6.11)(node-notifier@10.0.1)(supports-color@8.1.1)
       json5: 2.2.3
       lodash.memoize: 4.1.2
       make-error: 1.3.6
@@ -12329,12 +12356,12 @@ snapshots:
       esbuild: 0.28.2
       jest-util: 30.5.1
 
-  ts-jest@29.4.15(@babel/core@7.29.7(supports-color@8.1.1))(@jest/transform@30.5.2(supports-color@8.1.1))(@jest/types@30.5.1)(babel-jest@30.5.2(@babel/core@7.29.7(supports-color@8.1.1))(supports-color@8.1.1))(esbuild@0.28.2)(jest-util@30.5.1)(jest@30.5.2(@types/node@26.6.5)(node-notifier@11.0.0)(supports-color@8.1.1))(typescript@6.0.3):
+  ts-jest@29.4.15(@babel/core@7.29.7(supports-color@8.1.1))(@jest/transform@30.5.2(supports-color@8.1.1))(@jest/types@30.5.1)(babel-jest@30.5.2(@babel/core@7.29.7(supports-color@8.1.1))(supports-color@8.1.1))(esbuild@0.28.2)(jest-util@30.5.1)(jest@30.5.2(@types/node@26.6.11)(node-notifier@12.1.0)(supports-color@8.1.1))(typescript@6.0.3):
     dependencies:
       bs-logger: 0.2.6
       fast-json-stable-stringify: 2.1.0
       handlebars: 4.7.10
-      jest: 30.5.2(@types/node@26.6.5)(node-notifier@11.0.0)(supports-color@8.1.1)
+      jest: 30.5.2(@types/node@26.6.11)(node-notifier@12.1.0)(supports-color@8.1.1)
       json5: 2.2.3
       lodash.memoize: 4.1.2
       make-error: 1.3.6
@@ -12359,16 +12386,16 @@ snapshots:
 
   tslib@2.8.1: {}
 
-  tty-table@7.2.1(supports-color@8.1.1):
+  tty-table@7.2.3(supports-color@8.1.1):
     dependencies:
-      '@modelcontextprotocol/sdk': 1.32.1(supports-color@8.1.1)(zod@4.6.5)
+      '@modelcontextprotocol/sdk': 1.32.1(supports-color@8.1.1)(zod@4.6.7)
       breakword: 2.1.0
       chalk: 4.1.2
       csv: 6.6.4
-      smartwrap: 4.0.0
+      smartwrap: 4.0.1
       strip-ansi: 6.0.1
       yargs: 17.7.3
-      zod: 4.6.5
+      zod: 4.6.7
     transitivePeerDependencies:
       - '@cfworker/json-schema'
       - supports-color
@@ -12431,7 +12458,7 @@ snapshots:
 
   typedarray@0.0.6: {}
 
-  typedoc-plugin-markdown@4.13.1(typedoc@0.28.20(typescript@6.0.3)):
+  typedoc-plugin-markdown@4.14.1(typedoc@0.28.20(typescript@6.0.3)):
     dependencies:
       typedoc: 0.28.20(typescript@6.0.3)
 
@@ -12439,7 +12466,7 @@ snapshots:
     dependencies:
       '@gerrit0/mini-shiki': 3.23.0
       lunr: 2.3.9
-      markdown-it: 14.3.2
+      markdown-it: 14.3.3
       minimatch: 10.2.6
       typescript: 6.0.3
       yaml: 2.9.1
@@ -12689,11 +12716,6 @@ snapshots:
       window-size: 0.1.4
       y18n: 3.2.2
 
-  yauzl@2.10.0:
-    dependencies:
-      buffer-crc32: 0.2.13
-      fd-slicer: 1.1.0
-
   yauzl@3.4.0:
     dependencies:
       pend: 1.2.0
@@ -12710,10 +12732,8 @@ snapshots:
       normalize-path: 3.0.0
       readable-stream: 4.7.0
 
-  zod-to-json-schema@3.25.2(zod@4.6.5):
+  zod-to-json-schema@3.25.2(zod@4.6.7):
     dependencies:
-      zod: 4.6.5
-
-  zod@4.6.5: {}
+      zod: 4.6.7
 
   zod@4.6.7: {}
