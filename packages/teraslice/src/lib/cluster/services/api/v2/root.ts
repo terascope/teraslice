@@ -32,7 +32,7 @@ export function generateV2Root(
     return {
         jsonapi: { version: '1.1' },
         meta: {
-            description: 'Teraslice V2 API. Follow the links to the available routes, request and response details are in the OpenAPI spec.',
+            description: 'Teraslice V2 API. links lists the available routes. Request and response details are in the OpenAPI spec.',
             cluster,
         },
         links,
