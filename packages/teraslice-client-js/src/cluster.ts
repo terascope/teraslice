@@ -24,7 +24,9 @@ export default class Cluster extends Client {
     }
 
     async info(): Promise<Teraslice.ApiRootResponse> {
-        return this.get('/');
+        const response = await this.get('/');
+        // v2 nests the cluster info in the root document's meta
+        return this.isV2 ? (response?.meta?.cluster ?? response) : response;
     }
 
     async state(): Promise<Teraslice.ClusterState> {

@@ -88,7 +88,7 @@ const inMemoryPageQueryShape = {
 
 /** ################### / #################### */
 
-/** Response of `GET /` */
+/** Cluster and version information, the `meta.cluster` of the root document */
 export const ClusterInfoSchema = z.object({
     arch: z.string().meta({ description: 'CPU architecture of the cluster master, e.g. "x64"' }),
     clustering_type: z.enum(['native', 'kubernetesV2']),
@@ -97,6 +97,36 @@ export const ClusterInfoSchema = z.object({
     platform: z.string().meta({ description: 'OS platform of the cluster master, e.g. "linux"' }),
     teraslice_version: z.string().meta({ description: 'Prefixed with "v", e.g. "v3.1.0"' }),
 }).meta({ id: 'ClusterInfo' });
+export type ClusterInfo = z.output<typeof ClusterInfoSchema>;
+
+/** A JSON:API link object, `title` and `type` are optional hints for humans and clients */
+export const LinkObjectSchema = z.object({
+    href: z.string(),
+    title: z.string().optional(),
+    type: z.string().optional(),
+}).meta({ id: 'LinkObject' });
+
+/**
+ * Response of `GET /`. A JSON:API document with no `data`: `meta` describes
+ * the API and the cluster, and `links` is an index of the routes. Request
+ * and response details are in the OpenAPI spec (`describedby`).
+ */
+export const RootDocumentSchema = z.object({
+    jsonapi: z.object({ version: z.string() }),
+    meta: z.object({
+        description: z.string(),
+        cluster: ClusterInfoSchema,
+    }),
+    links: z.object({
+        self: z.string(),
+        describedby: LinkObjectSchema,
+        docs: LinkObjectSchema,
+    }).catchall(z.union([z.string(), LinkObjectSchema]))
+        .meta({
+            description: 'self, the OpenAPI spec and docs, then one link per GET route that takes no path params'
+        }),
+}).meta({ id: 'RootDocument' });
+export type RootDocument = z.output<typeof RootDocumentSchema>;
 
 /** ################ /cluster ################ */
 

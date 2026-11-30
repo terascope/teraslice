@@ -13,8 +13,9 @@ import {
 import { getPackageJSON } from '../../../../utils/file_utils.js';
 import { byKeys, pageInMemory, toPage } from '../../../../utils/pagination.js';
 import {
-    createRouteRegistry, type RouteRegistry, type Parsed
+    createRouteRegistry, type RouteRegistry, type Parsed, type AnyRouteDef
 } from '../../../../utils/v2_routes.js';
+import { generateV2Root } from './root.js';
 import {
     txtRouteSpec, toTextTable, mapRecords, sortOrDefault, pagedSearch
 } from './route-utils.js';
@@ -89,8 +90,14 @@ function withDeletedOn(columns: readonly string[], deleted: boolean): readonly s
 /**
  * Routes for the beta /v2 API. Mounted only at /v2, with no unversioned alias.
  * See https://github.com/terascope/teraslice/issues/4584
+ *
+ * `otherRoutes` are routes served elsewhere (the asset routes) that the
+ * `GET /` index should link to as well.
  */
-export function createV2Registry(api: ApiService): RouteRegistry {
+export function createV2Registry(
+    api: ApiService,
+    otherRoutes: readonly AnyRouteDef[] = []
+): RouteRegistry {
     const registry = createRouteRegistry();
 
     /*
@@ -271,11 +278,11 @@ export function createV2Registry(api: ApiService): RouteRegistry {
     // Cluster
 
     registry.get('/', {
-        operationId: 'getClusterInfo',
-        summary: 'Get cluster and version information',
+        operationId: 'getRoot',
+        summary: 'Get an index of the v2 routes, plus cluster and version information',
         tags: ['Cluster'],
-        response: TerasliceApiV2.ClusterInfoSchema,
-    }, () => ({
+        response: TerasliceApiV2.RootDocumentSchema,
+    }, () => generateV2Root([...registry.routes, ...otherRoutes], {
         arch: api.context.arch,
         clustering_type: api.context.sysconfig.teraslice.cluster_manager_type,
         name: api.context.sysconfig.teraslice.name,

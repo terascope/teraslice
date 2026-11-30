@@ -26,13 +26,13 @@ export type ForwardToAssets = (
  */
 export function createV2Router(api: ApiService, forwardToAssets: ForwardToAssets): Router {
     const router = Router();
-    const v2 = createV2Registry(api);
 
     // The assets service serves the /v2 asset routes; the master only needs
-    // their defs for the spec, so these handlers never run here.
+    // their defs for the spec and the index, so these handlers never run here.
     const assetRoutes = createV2AssetRegistry(() => {
         throw new Error('The /v2 asset routes are served by the assets service');
     }).routes;
+    const v2 = createV2Registry(api, assetRoutes);
     const routes = [...v2.routes, ...assetRoutes];
 
     // Forward with the full path: `req.url` has the /v2 mount stripped, and
