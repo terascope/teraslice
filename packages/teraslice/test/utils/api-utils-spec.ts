@@ -245,6 +245,30 @@ describe('apiUtils', () => {
 
             expect(output.split('\n').map((line) => line.trim())).toEqual(['a', 'b', '']);
         });
+
+        const nested = [{
+            env_vars: { FOO: 'bar' },
+            operations: [{ _op: 'noop' }],
+            assets: ['a', 'b'],
+            name: 'x',
+        }];
+        const nestedFields = ['env_vars', 'operations', 'assets', 'name'];
+
+        it('should print objects and lists of objects as JSON, and lists of strings as they are', () => {
+            const output = printPagedTable({
+                page: page(nested), fields: nestedFields, headers: false, requestQuery: ''
+            });
+
+            expect(output.trim().split(/\s+/)).toEqual([
+                '{"FOO":"bar"}', '[{"_op":"noop"}]', 'a,b', 'x'
+            ]);
+        });
+
+        it('should leave v1\'s tables printing objects as before', () => {
+            const output = printTable({ data: nested, fields: nestedFields, headers: false });
+
+            expect(output).toInclude('[object Object]');
+        });
     });
 
     describe('nextPageQuery', () => {

@@ -585,6 +585,22 @@ describe('HTTP API v2', () => {
                 });
             });
 
+            it('should respond with a 400 for an unknown ?ex field', async () => {
+                const response = await request('GET', '/v2/jobs', { searchParams: { ex: 'bogus' } });
+
+                expect(response.statusCode).toEqual(400);
+                expect(response.body.message).toInclude('Unknown field "bogus". Expected fields of ExecutionRecord');
+                expect(getJobsWithExInfoAndTotal).not.toHaveBeenCalled();
+            });
+
+            it('should accept a nested ?ex field', async () => {
+                getJobsWithExInfoAndTotal.mockResolvedValue(withTotal([job]));
+
+                const response = await request('GET', '/v2/jobs', { searchParams: { ex: 'metadata.foo' } });
+
+                expect(response.statusCode).toEqual(200);
+            });
+
             it('should leave large pages to the search cluster\'s max_result_window', async () => {
                 const response = await request('GET', '/v2/jobs', { searchParams: { size: '50000' } });
 
@@ -816,6 +832,16 @@ describe('HTTP API v2', () => {
                 expect(response.statusCode).toEqual(200);
                 expect(response.body.ex).toEqual({ ex_id: 'ex-1', _status: 'running' });
                 expect(getJobWithExInfo).toHaveBeenCalledWith('job-1', ['ex_id', '_status']);
+            });
+
+            it('should respond with a 400 for an unknown ?ex field', async () => {
+                const response = await request('GET', '/v2/jobs/job-1', {
+                    searchParams: { ex: '_status,bogus' }
+                });
+
+                expect(response.statusCode).toEqual(400);
+                expect(response.body.message).toInclude('Unknown field "bogus". Expected fields of ExecutionRecord');
+                expect(getJobWithExInfo).not.toHaveBeenCalled();
             });
 
             it('should add every execution field for an empty ?ex', async () => {
@@ -1494,11 +1520,12 @@ describe('HTTP API v2', () => {
             expect(searchWithTotal).not.toHaveBeenCalled();
         });
 
-        it('should pass an unknown status through, like v1, so it matches nothing', async () => {
-            const response = await request('GET', '/v2/ex', { searchParams: { status: 'borked' } });
+        it.each(['/v2/ex', '/v2/txt/ex'])('%s should respond with a 400 for an unknown status', async (path) => {
+            const response = await request('GET', path, { searchParams: { status: 'running,borked' } });
 
-            expect(response.statusCode).toEqual(200);
-            expect(searchWithTotal.mock.calls[0][0].query).toContain('_status:"borked"');
+            expect(response.statusCode).toEqual(400);
+            expect(response.body.message).toInclude('Unknown status "borked". Expected:');
+            expect(searchWithTotal).not.toHaveBeenCalled();
         });
 
         it('should report the total and whether there are more pages', async () => {
@@ -1770,11 +1797,41 @@ describe('HTTP API v2', () => {
                 expect(response.headers['x-total-count']).toBe('3');
             });
 
-            it('should print execution fields with ?ex', async () => {
-                const response = await requestText('/txt/jobs', { ex: '_status', fields: 'job_id,ex._status' });
+            it('should fetch only the execution fields the ex.* columns name', async () => {
+                const response = await requestText('/txt/jobs', {
+                    fields: 'job_id,ex._status,ex.metadata.foo,ex._status'
+                });
 
-                expect(parseTable(response.body).rows[2]).toEqual(['job-1', 'running']);
-                expect(getJobsWithExInfoAndTotal.mock.calls[0][0].exFields).toEqual(['_status']);
+                expect(response.statusCode).toEqual(200);
+                expect(parseTable(response.body).rows[2]).toEqual(['job-1', 'running', 'N/A']);
+                expect(getJobsWithExInfoAndTotal.mock.calls[0][0].exFields).toEqual(['_status', 'metadata.foo']);
+                expect(jobsSearchWithTotal).not.toHaveBeenCalled();
+            });
+
+            it('should fetch every execution field for an ex column, and print it as JSON', async () => {
+                const response = await requestText('/txt/jobs', { fields: 'job_id,ex', headers: 'false' });
+
+                expect(response.body.trim().split(/\s+/)).toEqual(['job-1', '{"_status":"running"}']);
+                expect(getJobsWithExInfoAndTotal.mock.calls[0][0].exFields).toBeUndefined();
+            });
+
+            it.each([
+                ['the default columns', {}],
+                ['columns that don\'t read the execution', { fields: 'job_id,name' }],
+            ])('should not look up executions for %s', async (_, searchParams) => {
+                const response = await requestText('/txt/jobs', searchParams);
+
+                expect(response.statusCode).toEqual(200);
+                expect(getJobsWithExInfoAndTotal).not.toHaveBeenCalled();
+                expect(jobsSearchWithTotal).toHaveBeenCalled();
+            });
+
+            it('should reject ?ex, since the columns pick the execution fields', async () => {
+                const response = await request('GET', '/v2/txt/jobs', { searchParams: { ex: '_status' } });
+
+                expect(response.statusCode).toEqual(400);
+                expect(response.body.message).toInclude('ex');
+                expect(getJobsWithExInfoAndTotal).not.toHaveBeenCalled();
             });
 
             it('should reject an unknown param', async () => {

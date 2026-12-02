@@ -8,7 +8,8 @@ import type { ApiService } from '../api.js';
 import type { ControllerStats } from '../../../../../interfaces.js';
 import type { RecordsWithTotal } from '../../../../storage/index.js';
 import {
-    createJobActiveQuery, addDeletedToQuery, addFilterToQuery, buildConnectorList
+    createJobActiveQuery, addDeletedToQuery, addFilterToQuery, buildConnectorList,
+    parseFields
 } from '../../../../utils/api-utils.js';
 import { getPackageJSON } from '../../../../utils/file-utils.js';
 import { byKeys, pageInMemory, toPage } from '../../../../utils/pagination.js';
@@ -85,6 +86,21 @@ const txtControllersColumns = ['name', 'job_id', 'workers_available', 'workers_a
 /** With `deleted=true`, the jobs and executions tables add when each was deleted */
 function withDeletedOn(columns: readonly string[], deleted: boolean): readonly string[] {
     return deleted ? [...columns, '_deleted_on'] : columns;
+}
+
+/**
+ * The jobs search's `ex` option for a `GET /txt/jobs` table's columns: the
+ * execution fields the `ex.*` columns name, `''` (every field) for an `ex`
+ * column, or `undefined` when no column reads the execution, so it isn't
+ * looked up.
+ */
+function exFieldsForColumns(columns: readonly string[]): string | undefined {
+    if (columns.includes('ex')) return '';
+
+    const fields = columns
+        .filter((column) => column.startsWith('ex.'))
+        .map((column) => column.slice('ex.'.length));
+    return fields.length ? [...new Set(fields)].join(',') : undefined;
 }
 
 /**
@@ -629,12 +645,13 @@ export function createV2Registry(
         operationId: 'getJobsTxtTable',
         summary: 'List jobs as a text table',
         query: TerasliceApiV2.GetTxtJobsQuerySchema,
-    }, async ({ query }, req) => toTextTable(
-        toPage(await listJobs(query), query.from, query.size),
-        withDeletedOn(txtJobsColumns, query.deleted),
-        query,
-        req
-    ), { errorMessage: 'Could not get all jobs' });
+    }, async ({ query }, req) => {
+        const defaults = withDeletedOn(txtJobsColumns, query.deleted);
+        const ex = exFieldsForColumns(parseFields(query.fields, defaults));
+        const page = await listJobs({ ...query, ex });
+
+        return toTextTable(toPage(page, query.from, query.size), defaults, query, req);
+    }, { errorMessage: 'Could not get all jobs' });
 
     registry.get('/txt/ex', {
         ...txtRouteSpec,

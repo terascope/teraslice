@@ -29,6 +29,21 @@ export interface PrintTableOptions {
     headers: boolean;
     /** Replaces the default lookup, `get(item, field, 'N/A')` */
     mappingFn?: TableMappingFn;
+    /** Applied to each value the default lookup finds */
+    formatValue?: (value: unknown) => unknown;
+}
+
+/**
+ * A /v2 table cell: an object, or a list holding one, as compact JSON, since
+ * the table would print it as `[object Object]`. Anything else is left as
+ * it is, so a list of strings prints as `a,b`.
+ */
+export function toCellValue(value: unknown): unknown {
+    if (value === null || typeof value !== 'object') return value;
+    if (Array.isArray(value) && !value.some((entry) => entry !== null && typeof entry === 'object')) {
+        return value;
+    }
+    return JSON.stringify(value);
 }
 
 /**
@@ -36,7 +51,7 @@ export interface PrintTableOptions {
  * column names. `data` is left unchanged.
  */
 export function printTable({
-    data, fields, headers, mappingFn
+    data, fields, headers, mappingFn, formatValue = (value) => value
 }: PrintTableOptions): string {
     // An empty list prints one blank row, so the table still has its columns
     const isEmpty = data.length === 0;
@@ -44,7 +59,9 @@ export function printTable({
     const emptyChar = isEmpty ? '' : 'N/A';
 
     return Table.print(rows, (item, cell) => {
-        const fn = mappingFn ? mappingFn(item) : (field: string) => get(item, field, emptyChar);
+        const fn = mappingFn
+            ? mappingFn(item)
+            : (field: string) => formatValue(get(item, field, emptyChar));
         fields.forEach((field) => {
             cell(field, fn(field));
         });
@@ -77,7 +94,7 @@ export interface PrintPagedTableOptions<T extends Record<string, any>> extends O
 export function printPagedTable<T extends Record<string, any>>({
     page, requestQuery, ...options
 }: PrintPagedTableOptions<T>): string {
-    const table = printTable({ ...options, data: page.data });
+    const table = printTable({ formatValue: toCellValue, ...options, data: page.data });
     if (!options.headers) return table;
 
     return `${table}\n${pageFooter(page, requestQuery)}`;
