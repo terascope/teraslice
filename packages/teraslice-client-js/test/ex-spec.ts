@@ -665,7 +665,7 @@ describe('Teraslice Ex', () => {
 
     describe('when using apiVersion /v2', () => {
         let v2Scope: nock.Scope;
-        const config = { baseUrl, apiVersion: '/v2' };
+        const config = { baseUrl, apiVersion: 'v2' } as const;
 
         beforeEach(() => {
             v2Scope = nock('http://teraslice.example.dev/v2');

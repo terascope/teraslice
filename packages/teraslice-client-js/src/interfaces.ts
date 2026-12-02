@@ -1,10 +1,13 @@
 import { OptionsInit } from 'got';
 import type { TerasliceApiV2 } from '@terascope/types';
 
+export type ApiVersion = 'v1' | 'v2';
+
 export interface ClientConfig {
     host?: string;
     baseUrl?: string;
-    apiVersion?: string;
+    /** `v1` or `v2`, a leading slash is allowed. Defaults to `v1` */
+    apiVersion?: ApiVersion | `/${ApiVersion}`;
     timeout?: number;
 }
 

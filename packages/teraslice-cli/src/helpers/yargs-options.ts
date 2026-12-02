@@ -1,6 +1,7 @@
 import os from 'node:os';
 import type { Options as YargsOption, PositionalOptions } from 'yargs';
 import Url from './url.js';
+import { API_VERSIONS } from './aliases.js';
 
 const homeDir = os.homedir();
 
@@ -279,6 +280,11 @@ export default class Options {
         'cluster-alias': () => ({
             describe: 'Teraslice cluster alias',
             nargs: 1,
+            type: 'string'
+        }),
+        'api-version': () => ({
+            choices: API_VERSIONS,
+            describe: 'Teraslice API version for the alias to use',
             type: 'string'
         }),
         'new-cluster-alias': () => ({

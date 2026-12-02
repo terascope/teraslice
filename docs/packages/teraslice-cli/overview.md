@@ -88,6 +88,30 @@ cluster      host
 localhost        http://localhost:3000
 ```
 
+### aliases version
+
+Sets the Teraslice API version an alias uses. Without an api version, the cluster is probed and the highest version it supports is used. Pass `v1` or `v2` to set it explicitly.
+
+```sh
+$ teraslice-cli aliases version cluster1
+> Set alias cluster1 to apiVersion v2
+
+$ teraslice-cli aliases version cluster1 v1
+> Set alias cluster1 to apiVersion v1
+```
+
+Multiple aliases can point at the same cluster with different API versions:
+
+```yaml
+clusters:
+  foov1:
+    host: http://foo.net:80
+    apiVersion: v1
+  foov2:
+    host: http://foo.net:80
+    apiVersion: v2
+```
+
 ## Assets
 
 Commands to manage assets.

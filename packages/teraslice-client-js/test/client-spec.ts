@@ -12,6 +12,20 @@ describe('Teraslice Client', () => {
             expect(() => new TerasliceClient()).not.toThrow();
         });
 
+        it('should throw on an invalid apiVersion', () => {
+            // @ts-expect-error
+            expect(() => new TerasliceClient({ apiVersion: 'v3' })).toThrow('Invalid apiVersion "v3"');
+        });
+
+        it.each(['v2', '/v2'] as const)('should send requests to /v2 when apiVersion is %s', async (apiVersion) => {
+            const scope = nock('http://teraslice.example.dev/v2')
+                .get('/cluster/state')
+                .reply(200, {});
+            const client = new Client({ baseUrl: 'http://teraslice.example.dev', apiVersion });
+            await client.get('/cluster/state');
+            expect(scope.isDone()).toBeTrue();
+        });
+
         it('should have jobs, cluster, and assets', () => {
             const client = new TerasliceClient();
             expect(client.jobs).not.toBeUndefined();

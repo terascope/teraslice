@@ -7,11 +7,12 @@ import { STATUS_CODES } from 'node:http';
 import { URL } from 'node:url';
 import got, { type Got, HTTPError } from 'got';
 import type { TerasliceApiV2 } from '@terascope/types';
-import { ClientConfig, RequestOptions } from './interfaces.js';
+import { ApiVersion, ClientConfig, RequestOptions } from './interfaces.js';
 
 export default class Client {
-    private readonly _apiVersion: string;
+    private readonly _apiVersion: ApiVersion;
     private readonly _request: Got;
+    protected readonly isV2: boolean;
     protected readonly _config: ClientConfig;
 
     constructor(config: ClientConfig = {}) {
@@ -21,10 +22,9 @@ export default class Client {
         const prefixUrl = configUrl.toString();
         // TODO: Teraslice v4 deletes /v1, default to /v2 and remove the v1/v2 branching
         // https://github.com/terascope/teraslice/issues/4584#issuecomment-6636093239
-        const { apiVersion = '/v1' } = config;
-
         this._config = config;
-        this._apiVersion = apiVersion;
+        this._apiVersion = parseApiVersion(config.apiVersion);
+        this.isV2 = this._apiVersion === 'v2';
         this._request = got.extend({
             prefixUrl,
             headers: {
@@ -40,10 +40,6 @@ export default class Client {
             },
             responseType: 'json'
         });
-    }
-
-    protected get isV2(): boolean {
-        return isV2(this._apiVersion);
     }
 
     async get<T = any>(endpoint: string, options?: RequestOptions): Promise<T> {
@@ -149,23 +145,29 @@ export default class Client {
     }
 }
 
-export function isV2(apiVersion?: string): boolean {
-    return trimStart(apiVersion ?? '', '/') === 'v2';
+function parseApiVersion(apiVersion?: string): ApiVersion {
+    if (!apiVersion) return 'v1';
+
+    const version = trimStart(apiVersion, '/');
+    if (version !== 'v1' && version !== 'v2') {
+        throw new TSError(`Invalid apiVersion "${apiVersion}", must be v1 or v2`, {
+            statusCode: 400
+        });
+    }
+    return version;
 }
 
-function getAPIEndpoint(uri: string, apiVersion: string) {
+function getAPIEndpoint(uri: string, apiVersion: ApiVersion) {
     // remove start and ending slash
     const endpoint = uri ? uri.trim().replace(/(^\/)|(\/$)/, '') : '';
-    if (!apiVersion) return endpoint;
 
     // v1's text routes are only served unversioned, at /txt. /v2 has its own.
     const txtIndex = endpoint.indexOf('txt');
     const isTxt = txtIndex < 2 && txtIndex > -1;
-    if (isTxt && !isV2(apiVersion)) return endpoint;
+    if (isTxt && apiVersion === 'v1') return endpoint;
 
-    const versionPrefix = trimStart(apiVersion, '/');
-    if (endpoint.startsWith(versionPrefix)) return endpoint;
-    return `${versionPrefix}/${endpoint}`;
+    if (endpoint.startsWith(apiVersion)) return endpoint;
+    return `${apiVersion}/${endpoint}`;
 }
 
 function getErrorFromResponse(response: any) {
