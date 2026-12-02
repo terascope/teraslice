@@ -10,6 +10,7 @@ import {
     TerasliceElasticsearchStorage, TerasliceESStorageConfig,
     RecordsWithTotal, PageSearch
 } from './backends/elasticsearch-store.js';
+import { getSources, toRecordsWithTotal } from './utils.js';
 import { getPackageJSON } from '../utils/file-utils.js';
 
 const INIT_STATUS = ['pending', 'scheduling', 'initializing'];
@@ -37,7 +38,6 @@ export class ExecutionStorage {
             indexName,
             recordType: 'ex',
             idField: 'ex_id',
-            fullResponse: false,
             logRecord: false,
             storageName: 'execution',
             logger
@@ -77,7 +77,9 @@ export class ExecutionStorage {
         const str = this.getTerminalStatuses().map((state) => ` _status:${state} `)
             .join('OR');
         const query = `ex_id:"${exId}" NOT (${str.trim()})`;
-        const executions = await this.backend.search(query, undefined, 1, '_created:desc') as any[];
+        const executions = getSources(
+            await this.backend.search<ExecutionConfig>(query, undefined, 1, '_created:desc')
+        );
 
         if (!executions.length) {
             throw new TSError(`no active execution context was found for ex_id: ${exId}`, {
@@ -85,7 +87,7 @@ export class ExecutionStorage {
             });
         }
 
-        return executions[0] as ExecutionConfig;
+        return executions[0];
     }
 
     async search(
@@ -95,15 +97,17 @@ export class ExecutionStorage {
         sort?: string,
         fields?: string | string[]
     ): Promise<ExecutionConfig[]> {
-        const results = await this.backend.search(query, from, size, sort, fields);
-        return results as ExecutionConfig[];
+        const response = await this.backend.search<ExecutionConfig>(
+            query, from, size, sort, fields
+        );
+        return getSources(response);
     }
 
     /**
      * Returns one page of executions and how many executions match in total.
      */
     async searchWithTotal(search: PageSearch): Promise<RecordsWithTotal<ExecutionConfig>> {
-        return this.backend.searchWithTotal<ExecutionConfig>(search);
+        return toRecordsWithTotal(await this.backend.searchPage<ExecutionConfig>(search));
     }
 
     async create(record: JobConfig | ExecutionConfig, status = 'pending'): Promise<ExecutionConfig> {

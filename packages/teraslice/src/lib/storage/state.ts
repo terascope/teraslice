@@ -1,4 +1,5 @@
 import { Context, RecoveryCleanupType, Slice } from '@terascope/job-components';
+import { SliceStateRecord } from '@terascope/types';
 import {
     TSError, pRetry, toString,
     isRetryableError, parseErrorInfo, isTest,
@@ -10,6 +11,7 @@ import {
     TerasliceElasticsearchStorage, TerasliceESStorageConfig,
     RecordsWithTotal, PageSearch
 } from './backends/elasticsearch-store.js';
+import { getSources, toRecordsWithTotal } from './utils.js';
 
 export const SliceState = Object.freeze({
     pending: 'pending',
@@ -41,7 +43,6 @@ export class StateStorage {
             indexName,
             recordType,
             idField: 'slice_id',
-            fullResponse: false,
             logRecord: true,
             forceRefresh: false,
             storageName: 'state',
@@ -181,7 +182,7 @@ export class StateStorage {
         const startQuery = `ex_id:"${exId}" AND slicer_id:"${slicerId}" AND state:${SliceState.completed}`;
 
         try {
-            const [slice] = await this.search(startQuery, 0, 1, 'slicer_order:desc') as any[];
+            const [slice] = await this.search(startQuery, 0, 1, 'slicer_order:desc');
             const recoveryData = {
                 slicer_id: slicerId,
                 lastSlice: undefined
@@ -189,7 +190,7 @@ export class StateStorage {
 
             if (slice) {
                 recoveryData.lastSlice = JSON.parse(slice.request);
-                this.logger.info(`last slice process for slicer_id ${slicerId}, ex_id: ${exId} is`, slice.lastSlice);
+                this.logger.info(`last slice process for slicer_id ${slicerId}, ex_id: ${exId} is`, recoveryData.lastSlice);
             }
 
             return recoveryData;
@@ -255,14 +256,15 @@ export class StateStorage {
         try {
             await this.backend.refresh(this.index);
 
-            const results = await this.search(query, 0, 5000, 'slicer_order:desc') as any[];
+            const results = await this.search(query, 0, 5000, 'slicer_order:desc');
 
-            return results.map((doc) => ({
+            return results.map((doc): Slice => ({
                 slice_id: doc.slice_id,
                 slicer_id: doc.slicer_id,
+                slicer_order: doc.slicer_order,
                 request: JSON.parse(doc.request),
                 _created: doc._created
-            })) as Slice[];
+            }));
         } catch (err) {
             throw new TSError(err, {
                 reason: 'Failure to get recovered slices'
@@ -276,8 +278,11 @@ export class StateStorage {
         size?: number,
         sort?: string,
         fields?: string | string[]
-    ) {
-        return this.backend.search(query, from, size, sort || '_updated:desc', fields);
+    ): Promise<SliceStateRecord[]> {
+        const response = await this.backend.search<SliceStateRecord>(
+            query, from, size, sort || '_updated:desc', fields
+        );
+        return getSources(response);
     }
 
     /**
@@ -286,11 +291,12 @@ export class StateStorage {
      */
     async searchWithTotal(
         search: PageSearch
-    ): Promise<RecordsWithTotal<Record<string, any>>> {
-        return this.backend.searchWithTotal({
+    ): Promise<RecordsWithTotal<SliceStateRecord>> {
+        const response = await this.backend.searchPage<SliceStateRecord>({
             ...search,
             sort: search.sort || '_updated:desc',
         });
+        return toRecordsWithTotal(response);
     }
 
     async count(

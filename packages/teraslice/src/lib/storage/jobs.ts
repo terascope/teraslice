@@ -7,6 +7,7 @@ import {
     TerasliceElasticsearchStorage, TerasliceESStorageConfig,
     RecordsWithTotal, PageSearch
 } from './backends/elasticsearch-store.js';
+import { getSources, toRecordsWithTotal } from './utils.js';
 
 export class JobsStorage {
     private backend: TerasliceElasticsearchStorage;
@@ -25,7 +26,6 @@ export class JobsStorage {
             indexName,
             recordType: 'job',
             idField: 'job_id',
-            fullResponse: false,
             logRecord: false,
             storageName: 'jobs',
             logger
@@ -53,15 +53,15 @@ export class JobsStorage {
         sort?: string,
         fields?: string | string[]
     ): Promise<JobConfig[]> {
-        const results = await this.backend.search(query, from, size, sort, fields);
-        return results as JobConfig[];
+        const response = await this.backend.search<JobConfig>(query, from, size, sort, fields);
+        return getSources(response);
     }
 
     /**
      * Returns one page of jobs and how many jobs match in total.
      */
     async searchWithTotal(search: PageSearch): Promise<RecordsWithTotal<JobConfig>> {
-        return this.backend.searchWithTotal<JobConfig>(search);
+        return toRecordsWithTotal(await this.backend.searchPage<JobConfig>(search));
     }
 
     async create(record: ValidatedJobConfig): Promise<JobConfig> {

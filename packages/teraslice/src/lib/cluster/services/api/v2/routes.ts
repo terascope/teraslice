@@ -255,14 +255,11 @@ export function createV2Registry(
         { size, from, sort, filter }: Parsed<typeof TerasliceApiV2.GetJobErrorsQuerySchema>
     ): Promise<RecordsWithTotal<TerasliceApiV2.SliceStateRecord>> {
         const errorQuery = addFilterToQuery(`state:error AND ex_id:"${exId}"`, filter ?? '');
-        // StateStorage returns the backend's untyped records, unlike
-        // JobsStorage/ExecutionStorage, which cast to their record type
-        const slices = await pagedSearch(
+        return pagedSearch(
             () => api.stateStorage.searchWithTotal({
                 query: errorQuery, from, size, sort: sortOrDefault(sort)
             })
         );
-        return slices as RecordsWithTotal<TerasliceApiV2.SliceStateRecord>;
     }
 
     /**

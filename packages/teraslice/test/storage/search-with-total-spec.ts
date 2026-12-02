@@ -11,11 +11,21 @@ describe('storage searchWithTotal', () => {
     // ExecutionStorage registers its metadata functions on construction,
     // which TestContext's executionContext doesn't have
     context.apis.executionContext.registerMetadataFns = jest.fn();
-    let backendSearchWithTotal: jest.Mock<(...args: any[]) => Promise<any>>;
+    let backendSearchPage: jest.Mock<(...args: any[]) => Promise<any>>;
+
+    /** A search response as the backend's searchPage() returns it */
+    function pageResponse(records: Record<string, any>[], total: number) {
+        return {
+            hits: {
+                total: { value: total, relation: 'eq' },
+                hits: records.map((record) => ({ _source: record })),
+            },
+        };
+    }
 
     function stubBackend(storage: JobsStorage | ExecutionStorage | StateStorage) {
-        backendSearchWithTotal = jest.fn<(...args: any[]) => Promise<any>>();
-        (storage as any).backend.searchWithTotal = backendSearchWithTotal;
+        backendSearchPage = jest.fn<(...args: any[]) => Promise<any>>();
+        (storage as any).backend.searchPage = backendSearchPage;
     }
 
     describe('JobsStorage', () => {
@@ -23,14 +33,14 @@ describe('storage searchWithTotal', () => {
             const storage = new JobsStorage(context);
             stubBackend(storage);
             const result = { records: [{ job_id: 'a' }], total: 25 };
-            backendSearchWithTotal.mockResolvedValue(result);
+            backendSearchPage.mockResolvedValue(pageResponse(result.records, result.total));
             const search = {
                 query: '_context:job', from: 20, size: 1, sort: '_created:desc', fields: ['job_id']
             };
 
             await expect(storage.searchWithTotal(search)).resolves.toEqual(result);
 
-            expect(backendSearchWithTotal).toHaveBeenCalledWith(search);
+            expect(backendSearchPage).toHaveBeenCalledWith(search);
         });
     });
 
@@ -39,12 +49,12 @@ describe('storage searchWithTotal', () => {
             const storage = new ExecutionStorage(context);
             stubBackend(storage);
             const result = { records: [{ ex_id: 'a' }], total: 3 };
-            backendSearchWithTotal.mockResolvedValue(result);
+            backendSearchPage.mockResolvedValue(pageResponse(result.records, result.total));
             const search = { query: '_context:ex', from: 2, size: 1 };
 
             await expect(storage.searchWithTotal(search)).resolves.toEqual(result);
 
-            expect(backendSearchWithTotal).toHaveBeenCalledWith(search);
+            expect(backendSearchPage).toHaveBeenCalledWith(search);
         });
     });
 
@@ -53,12 +63,12 @@ describe('storage searchWithTotal', () => {
             const storage = new StateStorage(context);
             stubBackend(storage);
             const result = { records: [{ slice_id: 'a' }], total: 12000 };
-            backendSearchWithTotal.mockResolvedValue(result);
+            backendSearchPage.mockResolvedValue(pageResponse(result.records, result.total));
 
             await expect(storage.searchWithTotal({ query: 'state:error', from: 0, size: 100 }))
                 .resolves.toEqual(result);
 
-            expect(backendSearchWithTotal).toHaveBeenCalledWith({
+            expect(backendSearchPage).toHaveBeenCalledWith({
                 query: 'state:error', from: 0, size: 100, sort: '_updated:desc'
             });
         });
@@ -66,11 +76,11 @@ describe('storage searchWithTotal', () => {
         it('should pass a given sort through', async () => {
             const storage = new StateStorage(context);
             stubBackend(storage);
-            backendSearchWithTotal.mockResolvedValue({ records: [], total: 0 });
+            backendSearchPage.mockResolvedValue(pageResponse([], 0));
 
             await storage.searchWithTotal({ query: 'state:error', sort: 'slicer_order:asc' });
 
-            expect(backendSearchWithTotal.mock.calls[0][0].sort).toBe('slicer_order:asc');
+            expect(backendSearchPage.mock.calls[0][0].sort).toBe('slicer_order:asc');
         });
     });
 });

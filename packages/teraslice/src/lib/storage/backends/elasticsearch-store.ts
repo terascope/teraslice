@@ -6,7 +6,9 @@ import {
 } from '@terascope/core-utils';
 import elasticsearchApi, { Client, BulkRecord } from '@terascope/elasticsearch-api';
 import { getClient, Context } from '@terascope/job-components';
-import { ClientParams, DataTypeConfig, ESMapping } from '@terascope/types';
+import {
+    ClientParams, ClientResponse, DataTypeConfig, ESMapping
+} from '@terascope/types';
 import { DataType } from '@terascope/data-types';
 import { makeLogger } from '../../workers/helpers/terafoundation.js';
 import { timeseriesIndex } from '../../utils/date-utils.js';
@@ -46,6 +48,7 @@ function validateIdAndRecord(
         });
     }
 }
+
 // TODO: fix types here
 function _getTimeout(timeout: number | string | undefined) {
     if (isInteger(timeout)) {
@@ -66,7 +69,6 @@ export interface TerasliceESStorageConfig {
     idField: string;
     storageName: string;
     bulkSize?: number;
-    fullResponse?: boolean;
     logRecord?: boolean;
     forceRefresh?: boolean;
     logger?: Logger;
@@ -78,7 +80,7 @@ export interface RecordsWithTotal<T> {
     total: number;
 }
 
-/** One page to search for, for `searchWithTotal()` */
+/** One page to search for, for `searchPage()` */
 export interface PageSearch {
     /** A Lucene query string (sent as `q`) or a request body */
     query: string | Record<string, any>;
@@ -98,7 +100,6 @@ export interface PageSearch {
 
 export interface TerasliceStorageOptions {
     bulkSize: number;
-    fullResponse: boolean;
     logRecord: boolean;
     forceRefresh: boolean;
 }
@@ -129,8 +130,7 @@ export class TerasliceElasticsearchStorage {
         const {
             context, indexName, recordType,
             idField, storageName, bulkSize = 1000,
-            fullResponse = false, logRecord = true,
-            forceRefresh = true, logger
+            logRecord = true, forceRefresh = true, logger
         } = backendConfig;
 
         this.context = context;
@@ -154,7 +154,6 @@ export class TerasliceElasticsearchStorage {
         this.idField = idField;
         this.options = {
             bulkSize,
-            fullResponse,
             logRecord,
             forceRefresh
         };
@@ -189,7 +188,8 @@ export class TerasliceElasticsearchStorage {
         const { connection } = config.state;
 
         const options = {
-            full_response: !!this.options.fullResponse,
+            // search() returns the whole response, so the total and _id are available
+            full_response: true,
             connection,
         };
 
@@ -251,38 +251,50 @@ export class TerasliceElasticsearchStorage {
         return this.api.get(query);
     }
 
-    async search(
+    /**
+     * Searches and returns the whole search response
+     */
+    async search<T = Record<string, any>>(
         query: string | Record<string, any>,
         from = 0,
         size = DEFAULT_SEARCH_SIZE,
         sort?: string,
         fields?: string | string[],
         index = this.defaultIndexName
-    ) {
+    ): Promise<ClientResponse.SearchResponse<T>> {
         const esQuery = this._buildSearchQuery(query, from, size, sort, fields, index);
-        return this.api.search(esQuery);
+        return this._search<T>(esQuery);
     }
 
     /**
-     * Searches for one page of records, returning them with the exact total
-     * number of matching records from the same request
-     * (`track_total_hits: true`).
+     * Searches for one page of records and returns the whole search response.
+     * The sort ends with the id field, so paging is stable, and `hits.total`
+     * is exact (`track_total_hits: true`).
      */
-    async searchWithTotal<T = Record<string, any>>({
+    async searchPage<T = Record<string, any>>({
         query,
         from = 0,
         size = DEFAULT_SEARCH_SIZE,
         sort,
         fields,
-    }: PageSearch): Promise<RecordsWithTotal<T>> {
+    }: PageSearch): Promise<ClientResponse.SearchResponse<T>> {
         const esQuery = this._buildSearchQuery(
             query, from, size, sort, fields, this.defaultIndexName
         );
         esQuery.sort = this._withIdSort(sort);
         esQuery.track_total_hits = true;
 
-        const { records, total } = await this.api.searchWithTotal<T>(esQuery);
-        return { records, total };
+        return this._search<T>(esQuery);
+    }
+
+    /**
+     * The api is created with `full_response: true`, so its `search()`
+     * always returns the whole search response
+     */
+    private async _search<T>(
+        esQuery: ClientParams.SearchParams
+    ): Promise<ClientResponse.SearchResponse<T>> {
+        return this.api.search(esQuery) as Promise<ClientResponse.SearchResponse<T>>;
     }
 
     /**

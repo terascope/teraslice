@@ -11,6 +11,7 @@ import {
     TerasliceElasticsearchStorage, TerasliceESStorageConfig,
     RecordsWithTotal, PageSearch
 } from './backends/elasticsearch-store.js';
+import { getSources, toRecordsWithTotal } from './utils.js';
 import { S3Store, TerasliceS3StorageConfig } from './backends/s3-store.js';
 import { assetDataTypeConfig } from './backends/mappings/asset.js';
 import { makeLogger } from '../workers/helpers/terafoundation.js';
@@ -100,7 +101,6 @@ export class AssetsStorage {
             indexName,
             recordType: 'asset',
             idField: 'id',
-            fullResponse: true,
             logRecord: false,
             storageName: 'assets',
             logger
@@ -350,9 +350,9 @@ export class AssetsStorage {
         sort?: string,
         fields?: string | string[]
     ): Promise<ClientResponse.SearchResponse<AssetRecord>> {
-        return this.esBackend.search(
+        return this.esBackend.search<AssetRecord>(
             query, from, size, sort, fields
-        ) as unknown as ClientResponse.SearchResponse<AssetRecord>;
+        );
     }
 
     /**
@@ -361,10 +361,11 @@ export class AssetsStorage {
      * sent back by default.
      */
     async searchWithTotal(search: PageSearch): Promise<RecordsWithTotal<StoredAssetRecord>> {
-        return this.esBackend.searchWithTotal<StoredAssetRecord>({
+        const response = await this.esBackend.searchPage<StoredAssetRecord>({
             ...search,
             fields: search.fields ?? ASSET_RECORD_FIELDS,
         });
+        return toRecordsWithTotal(response);
     }
 
     /**
@@ -394,9 +395,8 @@ export class AssetsStorage {
         return await this.s3Backend?.list() as { File: string; Size: number }[];
     }
 
-    // this should be a SearchResponse as full_response is set to true in backendConfig
-    // however for some reason the api ignores that for get and mget, and fullResponse
-    // is an argument to the call itself, which can defy the config, defaults to false
+    // the api's full_response option only applies to search(), get() returns
+    // the record's _source unless its own fullResponse argument is true
     async get(id: string): Promise<AssetRecord> {
         let record;
         if (this.s3Backend) {
@@ -431,15 +431,14 @@ export class AssetsStorage {
         const sort = '_created:desc';
         const fields = ['id', 'name', 'version', 'platform', 'arch', 'node_version'];
 
-        const response = await this.esBackend.search(
+        const response = await this.esBackend.search<AssetRecord>(
             `name:"${name}" AND ${toVersionQuery(version)}`,
             undefined,
             10000,
             sort,
             fields
-        ) as unknown as ClientResponse.SearchResponse<AssetRecord>;
-
-        const assets = response.hits.hits.map((doc) => doc._source);
+        );
+        const assets = getSources(response);
 
         if (!assets.length) {
             throw new TSError(`No assets found for "${assetIdentifier}"`, {
