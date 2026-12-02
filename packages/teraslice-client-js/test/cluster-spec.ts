@@ -313,7 +313,7 @@ describe('Teraslice Cluster', () => {
                     .reply(200, 'jobs-txt-response');
 
                 const results = await v2Cluster.txt('jobs', {
-                    fields: 'job_id,ex._status', ex: '_status', from: 100, size: 50
+                    fields: 'job_id,ex._status', from: 100, size: 50
                 });
                 expect(results).toEqual('jobs-txt-response');
             });
