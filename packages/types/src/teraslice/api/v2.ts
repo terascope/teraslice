@@ -1,8 +1,9 @@
 import { z } from 'zod';
+import { ProcessAssignment } from '../cluster.js';
 import {
-    DataEncoding, ExecutionStatusEnum, ProcessAssignment, RecoveryCleanupType,
-    type ExecutionStatus
-} from '../teraslice.js';
+    ExecutionStatusEnum, RecoveryCleanupType, type ExecutionStatus
+} from '../execution.js';
+import { DataEncoding } from '../job.js';
 
 /** ############ V2 ROUTE SCHEMAS ############ */
 

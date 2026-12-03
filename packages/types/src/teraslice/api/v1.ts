@@ -1,7 +1,8 @@
+import type { ClusterManagerType } from '../cluster.js';
 import type {
-    AggregatedExecutionAnalytics, ClusterManagerType, ExecutionAnalytics,
-    ExecutionStatusEnum, JobConfig, JobWarning, RecoveryCleanupType
-} from '../teraslice.js';
+    AggregatedExecutionAnalytics, ExecutionAnalytics, ExecutionStatusEnum, RecoveryCleanupType
+} from '../execution.js';
+import type { JobConfig, JobWarning } from '../job.js';
 
 /** ############ V1 ROUTE TYPES ############ */
 
