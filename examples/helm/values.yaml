@@ -25,7 +25,7 @@ opensearch2:
 opensearch3:
   # If false, opensearch3 will be excluded on helmfile sync
   enabled: false
-  version: 3.1.0
+  version: 3.10.1
   esJavaOpts: -Xmx512M -Xms512M
   memoryLimit: 1Gi
   memoryRequest: 512Mi

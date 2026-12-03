@@ -98,7 +98,7 @@ releases:
   - name: opensearch3
     namespace: services-dev1
     chart: opensearch/opensearch
-    version: 3.1.0
+    version: 3.11.0
     installed: {{ .Values | get "opensearch3.enabled" false }}
     values:
       - ./templates/os3.yaml.gotmpl
