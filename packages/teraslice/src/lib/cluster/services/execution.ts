@@ -18,7 +18,7 @@ import type {
 import { makeLogger } from '../../workers/helpers/terafoundation.js';
 import type { ClusterServiceType } from './cluster/index.js';
 import { SliceTapOptions, StopExecutionOptions } from './interfaces.js';
-import { HTTP_RESPONSE_MARGIN } from '../../utils/api_utils.js';
+import { HTTP_RESPONSE_MARGIN } from '../../utils/api-utils.js';
 import { POST_SHUTDOWN_BUFFER } from '../../workers/helpers/worker-shutdown.js';
 
 const MIN_SLICE_TAP_TIMEOUT = 30 * 1000;

@@ -6,7 +6,7 @@ import { createClient } from '@terascope/opensearch-client';
 import { createS3Client } from '@terascope/file-asset-apis';
 import { AssetsService } from '../../src/lib/cluster/services/assets.js';
 import { S3_CONNECTOR_CONFIG, SEARCH_TEST_HOST, TEST_INDEX_PREFIX } from '../test.config.js';
-import { findPort } from '../../src/lib/utils/port_utils.js';
+import { findPort } from '../../src/lib/utils/port-utils.js';
 
 describe('Assets Service', () => {
     const contextOptions: TestContextOptions = {

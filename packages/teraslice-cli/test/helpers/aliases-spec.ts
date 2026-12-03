@@ -41,6 +41,12 @@ describe('Aliases', () => {
                 expect(aliasesOutput.clusters.test1.apiVersion).toBe('v2');
             });
 
+            test('should throw on an invalid apiVersion', () => {
+                // @ts-expect-error
+                expect(() => aliases.add('test1', 'test1.net', 'v3')).toThrow('invalid apiVersion "v3"');
+                expect(aliases.present('test1')).toBeFalse();
+            });
+
             test('should throw an error when existing alias added', () => {
                 aliases.add('test1', 'test1.net');
                 function aliasAdd() {
@@ -119,6 +125,21 @@ describe('Aliases', () => {
             test('should write the apiVersion to the file', () => {
                 aliases.add('test1', 'test1.net');
                 aliases.setApiVersion('test1', 'v2');
+                const aliasesOutput = Aliases.readSync(aliases.aliasesFile);
+                expect(aliasesOutput.clusters.test1.apiVersion).toBe('v2');
+            });
+
+            test('should switch back to v1', () => {
+                aliases.add('test1', 'test1.net', 'v2');
+                aliases.setApiVersion('test1', 'v1');
+                const aliasesOutput = Aliases.readSync(aliases.aliasesFile);
+                expect(aliasesOutput.clusters.test1.apiVersion).toBe('v1');
+            });
+
+            test('should throw on an invalid apiVersion and leave the file unchanged', () => {
+                aliases.add('test1', 'test1.net', 'v2');
+                // @ts-expect-error
+                expect(() => aliases.setApiVersion('test1', 'v3')).toThrow('invalid apiVersion "v3"');
                 const aliasesOutput = Aliases.readSync(aliases.aliasesFile);
                 expect(aliasesOutput.clusters.test1.apiVersion).toBe('v2');
             });

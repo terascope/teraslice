@@ -4,7 +4,7 @@ import { get, isEmpty, Logger } from '@terascope/core-utils';
 import type { Context } from '@terascope/job-components';
 import { AssetsStorage } from '../../storage/index.js';
 import { makeLogger } from '../helpers/terafoundation.js';
-import { saveAsset, saveAssetFromFile } from '../../utils/file_utils.js';
+import { saveAsset, saveAssetFromFile } from '../../utils/file-utils.js';
 import { getBackendConfig } from '../../storage/assets.js';
 
 export class AssetLoader {

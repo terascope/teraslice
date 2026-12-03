@@ -10,16 +10,16 @@ import { ClientResponse, AssetRecord } from '@terascope/types';
 import {
     TerasliceElasticsearchStorage, TerasliceESStorageConfig,
     RecordsWithTotal, PageSearch
-} from './backends/elasticsearch_store.js';
-import { S3Store, TerasliceS3StorageConfig } from './backends/s3_store.js';
+} from './backends/elasticsearch-store.js';
+import { S3Store, TerasliceS3StorageConfig } from './backends/s3-store.js';
 import { assetDataTypeConfig } from './backends/mappings/asset.js';
 import { makeLogger } from '../workers/helpers/terafoundation.js';
-import { saveAsset, AssetMetadata, isZipFile, deleteDir } from '../utils/file_utils.js';
+import { saveAsset, AssetMetadata, isZipFile, deleteDir } from '../utils/file-utils.js';
 import {
     findMatchingAsset, findSimilarAssets, toVersionQuery,
     getInCompatibilityReason, addExternalStorageStatus, ExternalStorageStatus
-} from '../utils/asset_utils.js';
-import { HTTP_RESPONSE_MARGIN } from '../utils/api_utils.js';
+} from '../utils/asset-utils.js';
+import { HTTP_RESPONSE_MARGIN } from '../utils/api-utils.js';
 
 /**
  * The stored fields of an asset record, from the index mapping, without the

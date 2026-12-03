@@ -4,7 +4,7 @@ import { Parser } from '../dist/src/index.js';
 
 const filePath = process.argv[2];
 
-if (!filePath) throw new Error('A file path must be provided ie "node scripts/parse_file.js path/to/file.txt"');
+if (!filePath) throw new Error('A file path must be provided ie "node scripts/parse-file.js path/to/file.txt"');
 
 const rl = readline.createInterface({
     input: fs.createReadStream(filePath)

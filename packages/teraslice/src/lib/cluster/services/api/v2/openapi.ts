@@ -4,8 +4,8 @@ import type {
     PathsObject, ReferenceObject, ResponsesObject, SchemaObject
 } from 'openapi3-ts/oas31';
 import { isDeepEqual, isPlainObject } from '@terascope/core-utils';
-import { getPackageJSON } from '../../../../utils/file_utils.js';
-import type { AnyRouteDef, ParamsSchema, RouteTag } from '../../../../utils/v2_routes.js';
+import { getPackageJSON } from '../../../../utils/file-utils.js';
+import type { AnyRouteDef, ParamsSchema, RouteTag } from '../../../../utils/v2-routes.js';
 
 const terasliceVersion = getPackageJSON().version;
 

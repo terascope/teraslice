@@ -9,12 +9,12 @@ import type { ControllerStats } from '../../../../../interfaces.js';
 import type { RecordsWithTotal } from '../../../../storage/index.js';
 import {
     createJobActiveQuery, addDeletedToQuery, addFilterToQuery, buildConnectorList
-} from '../../../../utils/api_utils.js';
-import { getPackageJSON } from '../../../../utils/file_utils.js';
+} from '../../../../utils/api-utils.js';
+import { getPackageJSON } from '../../../../utils/file-utils.js';
 import { byKeys, pageInMemory, toPage } from '../../../../utils/pagination.js';
 import {
     createRouteRegistry, type RouteRegistry, type Parsed, type AnyRouteDef
-} from '../../../../utils/v2_routes.js';
+} from '../../../../utils/v2-routes.js';
 import { generateV2Root } from './root.js';
 import {
     txtRouteSpec, toTextTable, mapRecords, sortOrDefault, pagedSearch

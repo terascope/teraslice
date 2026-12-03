@@ -5,9 +5,9 @@ import express from 'express';
 import http from 'node:http';
 import { TestContext } from '@terascope/job-components';
 import { TSError } from '@terascope/core-utils';
-import { findPort } from '../../src/lib/utils/port_utils.js';
+import { findPort } from '../../src/lib/utils/port-utils.js';
 import { ApiService } from '../../src/lib/cluster/services/api/api.js';
-import { getPackageJSON } from '../../src/lib/utils/file_utils.js';
+import { getPackageJSON } from '../../src/lib/utils/file-utils.js';
 
 describe('HTTP API', () => {
     const { version } = getPackageJSON();

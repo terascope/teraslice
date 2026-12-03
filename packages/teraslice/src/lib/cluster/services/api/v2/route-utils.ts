@@ -3,9 +3,9 @@ import type { TerasliceRequest } from '../../../../../interfaces.js';
 import type { RecordsWithTotal } from '../../../../storage/index.js';
 import {
     explainResultWindowError, parseFields, printPagedTable
-} from '../../../../utils/api_utils.js';
+} from '../../../../utils/api-utils.js';
 import { paginationHeaders, paginationResponseHeaders } from '../../../../utils/pagination.js';
-import type { Parsed, TextResult } from '../../../../utils/v2_routes.js';
+import type { Parsed, TextResult } from '../../../../utils/v2-routes.js';
 
 /*
  * Helpers shared by the v2 registries: the master's (`routes.ts`) and the

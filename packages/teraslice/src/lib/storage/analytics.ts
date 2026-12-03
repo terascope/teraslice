@@ -2,8 +2,8 @@ import { Context, WorkerExecutionContext } from '@terascope/job-components';
 import { pMap, Logger } from '@terascope/core-utils';
 import { Slice, SliceAnalyticsData } from '@terascope/types';
 import { makeLogger } from '../workers/helpers/terafoundation.js';
-import { timeseriesIndex, TimeseriesFormat } from '../utils/date_utils.js';
-import { TerasliceElasticsearchStorage, TerasliceESStorageConfig } from './backends/elasticsearch_store.js';
+import { timeseriesIndex, TimeseriesFormat } from '../utils/date-utils.js';
+import { TerasliceElasticsearchStorage, TerasliceESStorageConfig } from './backends/elasticsearch-store.js';
 
 // Module to manager job states in Elasticsearch.
 // All functions in this module return promises that must be resolved to

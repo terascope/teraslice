@@ -6,9 +6,9 @@ import { ExecutionController as ExController } from '@terascope/teraslice-messag
 import { ExecutionConfig } from '@terascope/types';
 import { TestContext } from '../helpers/index.js';
 import { getTestCases } from '../helpers/execution-controller-helper.js';
-import { findPort } from '../../../src/lib/utils/port_utils.js';
-import { newId } from '../../../src/lib/utils/id_utils.js';
-import { getPackageJSON } from '../../../src/lib/utils/file_utils.js';
+import { findPort } from '../../../src/lib/utils/port-utils.js';
+import { newId } from '../../../src/lib/utils/id-utils.js';
+import { getPackageJSON } from '../../../src/lib/utils/file-utils.js';
 import { ExecutionController } from '../../../src/lib/workers/execution-controller/index.js';
 import { ExecutionStorage, StateStorage } from '../../../src/lib/storage/index.js';
 

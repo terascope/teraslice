@@ -5,11 +5,11 @@ import bodyParser from 'body-parser';
 import got from 'got';
 import { z } from 'zod';
 import { debugLogger, TSError } from '@terascope/core-utils';
-import { findPort } from '../../src/lib/utils/port_utils.js';
+import { findPort } from '../../src/lib/utils/port-utils.js';
 import {
     createRouteRegistry, withStatus, type ParamsSchema, type ResponseFormat,
     type RouteDef, type TextResult
-} from '../../src/lib/utils/v2_routes.js';
+} from '../../src/lib/utils/v2-routes.js';
 import { generateV2Spec } from '../../src/lib/cluster/services/api/v2/openapi.js';
 
 /**

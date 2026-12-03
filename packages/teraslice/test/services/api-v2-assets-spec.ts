@@ -5,7 +5,7 @@ import express from 'express';
 import http from 'node:http';
 import { TSError, debugLogger } from '@terascope/core-utils';
 import { TerasliceApiV2 } from '@terascope/types';
-import { findPort } from '../../src/lib/utils/port_utils.js';
+import { findPort } from '../../src/lib/utils/port-utils.js';
 import {
     createV2AssetRegistry, quotedTerm
 } from '../../src/lib/cluster/services/api/v2/asset-routes.js';

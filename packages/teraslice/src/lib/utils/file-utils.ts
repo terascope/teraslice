@@ -4,7 +4,7 @@ import fse from 'fs-extra';
 import semver from 'semver';
 import { Mutex } from 'async-mutex';
 import { TSError, Logger, unzip } from '@terascope/core-utils';
-import { getMajorVersion } from './asset_utils.js';
+import { getMajorVersion } from './asset-utils.js';
 
 const mutex = new Mutex();
 

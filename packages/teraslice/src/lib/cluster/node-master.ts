@@ -10,9 +10,9 @@ import {
 import { makeLogger } from '../workers/helpers/terafoundation.js';
 import { Messaging } from './services/cluster/backends/native/messaging.js';
 import { spawnAssetLoader } from '../workers/assets/spawn.js';
-import { safeEncode } from '../utils/encoding_utils.js';
-import { findPort, getPorts } from '../utils/port_utils.js';
-import { getPackageJSON } from '../utils/file_utils.js';
+import { safeEncode } from '../utils/encoding-utils.js';
+import { findPort, getPorts } from '../utils/port-utils.js';
+import { getPackageJSON } from '../utils/file-utils.js';
 import { ClusterMasterContext } from '../../interfaces.js';
 import { POST_SHUTDOWN_BUFFER } from '../workers/helpers/worker-shutdown.js';
 

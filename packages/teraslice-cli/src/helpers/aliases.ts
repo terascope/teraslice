@@ -8,6 +8,12 @@ const display = new Display();
 export type ApiVersion = 'v1' | 'v2';
 export const API_VERSIONS: readonly ApiVersion[] = ['v1', 'v2'];
 
+function assertApiVersion(apiVersion: unknown, source: string): asserts apiVersion is ApiVersion {
+    if (!API_VERSIONS.includes(apiVersion as ApiVersion)) {
+        throw new Error(`${source} has an invalid apiVersion "${apiVersion}", must be one of ${API_VERSIONS.join(', ')}`);
+    }
+}
+
 const defaultConfigData = {
     clusters: {
         localhost: { host: 'http://localhost:5678' }
@@ -51,6 +57,7 @@ export default class Aliases {
     //   1: a valid URL
     //   2: an actual cluster that responds
     add(newClusterAlias: string, newClusterUrl: string, apiVersion: ApiVersion = 'v1'): void {
+        assertApiVersion(apiVersion, newClusterAlias);
         if (has(this.config.clusters, newClusterAlias)) {
             throw new Error(`${newClusterAlias} already exists`);
         } else {
@@ -91,13 +98,12 @@ export default class Aliases {
      */
     getApiVersion(clusterAlias: string): ApiVersion {
         const { apiVersion = 'v1' } = this.config.clusters[clusterAlias] ?? {};
-        if (!API_VERSIONS.includes(apiVersion)) {
-            throw new Error(`${clusterAlias} has an invalid apiVersion "${apiVersion}" in ${this.aliasesFile}, must be one of ${API_VERSIONS.join(', ')}`);
-        }
+        assertApiVersion(apiVersion, `${clusterAlias} in ${this.aliasesFile}`);
         return apiVersion;
     }
 
     setApiVersion(clusterAlias: string, apiVersion: ApiVersion): void {
+        assertApiVersion(apiVersion, clusterAlias);
         if (!has(this.config.clusters, clusterAlias)) {
             throw new Error(`${clusterAlias} not in aliases list`);
         }

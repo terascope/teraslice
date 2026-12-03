@@ -1,7 +1,7 @@
 import { EventEmitter } from 'node:events';
 import { debugLogger } from '@terascope/core-utils';
 import { Server as SocketServer, Socket } from 'socket.io';
-import { nodeMaster } from '../src/lib/cluster/node_master.js';
+import { nodeMaster } from '../src/lib/cluster/node-master.js';
 
 process.env.assignment = 'node_master';
 

@@ -5,7 +5,7 @@ import { fork } from 'node:child_process';
 import { isEmpty, get, has } from '@terascope/core-utils';
 import type { Context } from '@terascope/job-components';
 import { makeLogger } from '../helpers/terafoundation.js';
-import { safeEncode } from '../../utils/encoding_utils.js';
+import { safeEncode } from '../../utils/encoding-utils.js';
 
 const filePath = fileURLToPath(new URL('.', import.meta.url));
 const loaderPath = path.join(filePath, './loader-executable.js');

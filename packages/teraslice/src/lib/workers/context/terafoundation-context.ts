@@ -1,6 +1,6 @@
 import { ProcessContext } from 'terafoundation';
 import { getTerasliceConfig } from '../../config/index.js';
-import { safeDecode } from '../../utils/encoding_utils.js';
+import { safeDecode } from '../../utils/encoding-utils.js';
 
 export async function makeTerafoundationContext({ sysconfig } = {} as any) {
     const loggerMetadataFields: Record<string, any> = {};

@@ -4,7 +4,7 @@ import { withoutNil } from '@terascope/core-utils';
 // @ts-expect-error
 import Chance from 'chance';
 import { ValidatedJobConfig } from '@terascope/types';
-import { newId } from '../../../src/lib/utils/id_utils.js';
+import { newId } from '../../../src/lib/utils/id-utils.js';
 import { SEARCH_TEST_HOST } from '../../test.config.js';
 
 const dirname = path.dirname(fileURLToPath(import.meta.url));

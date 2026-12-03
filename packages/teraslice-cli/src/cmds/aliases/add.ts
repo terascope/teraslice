@@ -29,7 +29,7 @@ export default {
 
             const { apiVersion, reason } = await detectApiVersion(newClusterUrl);
             if (reason) {
-                reply.warning(`Setting apiVersion to v1 because ${reason}. Once the cluster supports /v2, run "teraslice-cli aliases migratev2 ${newClusterAlias}" to switch.`);
+                reply.warning(`Setting apiVersion to v1 because ${reason}. Once the cluster supports /v2, run "teraslice-cli aliases version ${newClusterAlias}" to switch.`);
             }
 
             cliConfig.aliases.add(newClusterAlias, newClusterUrl, apiVersion);
