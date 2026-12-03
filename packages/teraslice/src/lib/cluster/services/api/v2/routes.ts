@@ -4,7 +4,7 @@ import {
     pDelay, parseErrorInfo
 } from '@terascope/core-utils';
 import { type Logger, type ExecutionStatus, Teraslice } from '@terascope/types';
-import type { ApiService } from '../api.js';
+import type { ApiService } from '../index.js';
 import type { ControllerStats } from '../../../../../interfaces.js';
 import type { RecordsWithTotal } from '../../../../storage/index.js';
 import {

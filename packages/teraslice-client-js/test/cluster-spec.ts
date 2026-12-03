@@ -248,7 +248,7 @@ describe('Teraslice Cluster', () => {
     });
 
     describe('when using apiVersion /v2', () => {
-        it('should reject slicers, which /v2 does not have', async () => {
+        it('should use the controllers route for slicers', async () => {
             nock('http://teraslice.example.dev/v2')
                 .get('/cluster/controllers')
                 .reply(200, v2Page([{ ex_id: 'some-ex-id' }]));

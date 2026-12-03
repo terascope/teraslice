@@ -11,7 +11,7 @@ import { TestContext, jobSchema } from '@terascope/job-components';
 import { TSError } from '@terascope/core-utils';
 import { Teraslice } from '@terascope/types';
 import { findPort } from '../../src/lib/utils/port-utils.js';
-import { ApiService } from '../../src/lib/cluster/services/api/api.js';
+import { ApiService } from '../../src/lib/cluster/services/api/index.js';
 import { createV2Registry } from '../../src/lib/cluster/services/api/v2/routes.js';
 import { createV2AssetRegistry } from '../../src/lib/cluster/services/api/v2/asset-routes.js';
 import { getPackageJSON } from '../../src/lib/utils/file-utils.js';
