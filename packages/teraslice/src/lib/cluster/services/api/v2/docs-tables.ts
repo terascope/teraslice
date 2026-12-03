@@ -92,13 +92,13 @@ function addUse(uses: Map<string, SchemaUse>, schema: z.ZodType, label: string):
 }
 
 /**
- * The schema's `Teraslice.ApiV2` export name without `Schema`, e.g.
+ * The schema's `Teraslice.Api.V2` export name without `Schema`, e.g.
  * `StopJobQuery`. Used because query and list schemas have no `.meta({ id })`.
  */
 function schemaName(schema: z.ZodType): string {
-    const entry = Object.entries(Teraslice.ApiV2).find(([, value]) => value === schema);
+    const entry = Object.entries(Teraslice.Api.V2).find(([, value]) => value === schema);
     if (!entry) {
-        throw new Error('Every v2 route schema must be exported from Teraslice.ApiV2');
+        throw new Error('Every v2 route schema must be exported from Teraslice.Api.V2');
     }
     return entry[0].replace(/Schema$/, '');
 }

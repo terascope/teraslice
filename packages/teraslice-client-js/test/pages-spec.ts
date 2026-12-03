@@ -8,7 +8,7 @@ interface Query {
     status?: string;
 }
 
-type PageFn = (query?: Query) => Promise<Teraslice.ApiV2.Page<number>>;
+type PageFn = (query?: Query) => Promise<Teraslice.Api.V2.Page<number>>;
 
 /** Wraps a page method, recording the query of each call */
 function recorded(fn: PageFn) {

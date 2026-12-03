@@ -103,7 +103,7 @@ describe('HTTP API v2 assets', () => {
         const {
             AssetRecordSchema, AssetRecordPageSchema, AssetIDResponseSchema, AssetIdParams,
             GetAssetsQuerySchema, GetTxtAssetsQuerySchema, UploadAssetQuerySchema,
-        } = Teraslice.ApiV2;
+        } = Teraslice.Api.V2;
 
         it('should accept the asset fixtures and a page of them', () => {
             expect(AssetRecordSchema.safeParse(asset).error).toBeUndefined();

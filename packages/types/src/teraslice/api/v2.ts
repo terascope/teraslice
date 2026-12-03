@@ -2,7 +2,7 @@ import { z } from 'zod';
 import {
     DataEncoding, ExecutionStatusEnum, ProcessAssignment, RecoveryCleanupType,
     type ExecutionStatus
-} from './teraslice.js';
+} from '../teraslice.js';
 
 /** ############ V2 ROUTE SCHEMAS ############ */
 

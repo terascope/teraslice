@@ -6,8 +6,8 @@ import type { Teraslice } from '@terascope/types';
  */
 export function v2Page<T>(
     data: T[],
-    pagination: Partial<Teraslice.ApiV2.Pagination> = {}
-): Teraslice.ApiV2.Page<T> {
+    pagination: Partial<Teraslice.Api.V2.Pagination> = {}
+): Teraslice.Api.V2.Page<T> {
     return {
         data,
         pagination: {

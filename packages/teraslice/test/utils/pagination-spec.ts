@@ -46,7 +46,7 @@ describe('pagination', () => {
 
         it('should match the Pagination response schema', () => {
             const page = toPage({ records: [], total: 10000 }, 0, 100);
-            expect(Teraslice.ApiV2.PaginationSchema.parse(page.pagination))
+            expect(Teraslice.Api.V2.PaginationSchema.parse(page.pagination))
                 .toEqual(page.pagination);
         });
     });
@@ -126,17 +126,17 @@ describe('pagination', () => {
 
         it('should accept a page of the item schema', () => {
             const page = { data: [sliceError], pagination };
-            expect(Teraslice.ApiV2.SliceErrorPageSchema.safeParse(page).error).toBeUndefined();
+            expect(Teraslice.Api.V2.SliceErrorPageSchema.safeParse(page).error).toBeUndefined();
         });
 
         it('should check the items against the item schema', () => {
             const page = { data: [{ ...sliceError, state: 'unknown' }], pagination };
-            expect(Teraslice.ApiV2.SliceErrorPageSchema.safeParse(page).success).toBeFalse();
+            expect(Teraslice.Api.V2.SliceErrorPageSchema.safeParse(page).success).toBeFalse();
         });
 
         it('should reject a negative total', () => {
             const page = { data: [], pagination: { ...pagination, total: -1 } };
-            expect(Teraslice.ApiV2.SliceErrorPageSchema.safeParse(page).success).toBeFalse();
+            expect(Teraslice.Api.V2.SliceErrorPageSchema.safeParse(page).success).toBeFalse();
         });
     });
 });

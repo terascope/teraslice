@@ -98,7 +98,7 @@ describe('txt api', () => {
         describe('paging through every record', () => {
             type ListPage = (
                 query: Record<string, any>
-            ) => Promise<Teraslice.ApiV2.Page<Record<string, any>>>;
+            ) => Promise<Teraslice.Api.V2.Page<Record<string, any>>>;
 
             const listPages: Record<string, ListPage> = {
                 '/jobs': (query) => v2.jobs.listPage(query),

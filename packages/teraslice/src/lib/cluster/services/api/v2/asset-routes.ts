@@ -54,9 +54,9 @@ export function createV2AssetRegistry(getStorage: () => AssetsStorage): RouteReg
      * when assets are stored in S3.
      */
     async function listAssets(
-        query: Parsed<typeof Teraslice.ApiV2.GetAssetsQuerySchema>,
+        query: Parsed<typeof Teraslice.Api.V2.GetAssetsQuerySchema>,
         { name, version }: AssetMatch = {}
-    ): Promise<Teraslice.ApiV2.AssetRecordPage> {
+    ): Promise<Teraslice.Api.V2.AssetRecordPage> {
         const { size, from, filter } = query;
         const sort = sortOrDefault(query.sort, '_created:desc');
 
@@ -84,7 +84,7 @@ export function createV2AssetRegistry(getStorage: () => AssetsStorage): RouteReg
      * other tables; v1 printed it blank.
      */
     async function assetsTable(
-        query: Parsed<typeof Teraslice.ApiV2.GetTxtAssetsQuerySchema>,
+        query: Parsed<typeof Teraslice.Api.V2.GetTxtAssetsQuerySchema>,
         req: TerasliceRequest,
         match?: AssetMatch
     ): Promise<TextResult> {
@@ -106,9 +106,9 @@ export function createV2AssetRegistry(getStorage: () => AssetsStorage): RouteReg
         operationId: 'uploadAsset',
         summary: 'Upload an asset bundle (a zip)',
         tags: ['Assets'],
-        query: Teraslice.ApiV2.UploadAssetQuerySchema,
+        query: Teraslice.Api.V2.UploadAssetQuerySchema,
         bodyFormat: 'binary',
-        response: Teraslice.ApiV2.AssetIDResponseSchema,
+        response: Teraslice.Api.V2.AssetIDResponseSchema,
         successStatuses: {
             200: 'The asset already exists',
             201: 'The asset was stored',
@@ -122,8 +122,8 @@ export function createV2AssetRegistry(getStorage: () => AssetsStorage): RouteReg
         operationId: 'deleteAsset',
         summary: 'Delete an asset',
         tags: ['Assets'],
-        params: Teraslice.ApiV2.AssetIdParams,
-        response: Teraslice.ApiV2.AssetIDResponseSchema,
+        params: Teraslice.Api.V2.AssetIdParams,
+        response: Teraslice.Api.V2.AssetIDResponseSchema,
     }, async ({ params: { assetId } }) => {
         await getStorage().remove(assetId);
         return { asset_id: assetId };
@@ -133,26 +133,26 @@ export function createV2AssetRegistry(getStorage: () => AssetsStorage): RouteReg
         operationId: 'getAssets',
         summary: 'List assets',
         tags: ['Assets'],
-        query: Teraslice.ApiV2.GetAssetsQuerySchema,
-        response: Teraslice.ApiV2.AssetRecordPageSchema,
+        query: Teraslice.Api.V2.GetAssetsQuerySchema,
+        response: Teraslice.Api.V2.AssetRecordPageSchema,
     }, ({ query }) => listAssets(query), { errorMessage: 'Could not get assets' });
 
     registry.get('/assets/:name', {
         operationId: 'getAssetsByName',
         summary: 'List the versions of an asset',
         tags: ['Assets'],
-        params: Teraslice.ApiV2.AssetNameParams,
-        query: Teraslice.ApiV2.GetAssetsQuerySchema,
-        response: Teraslice.ApiV2.AssetRecordPageSchema,
+        params: Teraslice.Api.V2.AssetNameParams,
+        query: Teraslice.Api.V2.GetAssetsQuerySchema,
+        response: Teraslice.Api.V2.AssetRecordPageSchema,
     }, ({ params, query }) => listAssets(query, params), { errorMessage: 'Could not get assets' });
 
     registry.get('/assets/:name/:version', {
         operationId: 'getAssetsByNameAndVersion',
         summary: 'List the builds of one version of an asset, e.g. one per platform',
         tags: ['Assets'],
-        params: Teraslice.ApiV2.AssetNameVersionParams,
-        query: Teraslice.ApiV2.GetAssetsQuerySchema,
-        response: Teraslice.ApiV2.AssetRecordPageSchema,
+        params: Teraslice.Api.V2.AssetNameVersionParams,
+        query: Teraslice.Api.V2.GetAssetsQuerySchema,
+        response: Teraslice.Api.V2.AssetRecordPageSchema,
     }, ({ params, query }) => listAssets(query, params), { errorMessage: 'Could not get assets' });
 
     // Text tables
@@ -161,15 +161,15 @@ export function createV2AssetRegistry(getStorage: () => AssetsStorage): RouteReg
         ...txtRouteSpec,
         operationId: 'getAssetsTxtTable',
         summary: 'List assets as a text table',
-        query: Teraslice.ApiV2.GetTxtAssetsQuerySchema,
+        query: Teraslice.Api.V2.GetTxtAssetsQuerySchema,
     }, ({ query }, req) => assetsTable(query, req), { errorMessage: 'Could not get assets' });
 
     registry.get('/txt/assets/:name', {
         ...txtRouteSpec,
         operationId: 'getAssetsByNameTxtTable',
         summary: 'List the versions of an asset as a text table',
-        params: Teraslice.ApiV2.AssetNameParams,
-        query: Teraslice.ApiV2.GetTxtAssetsQuerySchema,
+        params: Teraslice.Api.V2.AssetNameParams,
+        query: Teraslice.Api.V2.GetTxtAssetsQuerySchema,
     }, ({ params, query }, req) => assetsTable(query, req, params), {
         errorMessage: 'Could not get assets'
     });
@@ -178,8 +178,8 @@ export function createV2AssetRegistry(getStorage: () => AssetsStorage): RouteReg
         ...txtRouteSpec,
         operationId: 'getAssetsByNameAndVersionTxtTable',
         summary: 'List the builds of one version of an asset as a text table',
-        params: Teraslice.ApiV2.AssetNameVersionParams,
-        query: Teraslice.ApiV2.GetTxtAssetsQuerySchema,
+        params: Teraslice.Api.V2.AssetNameVersionParams,
+        query: Teraslice.Api.V2.GetTxtAssetsQuerySchema,
     }, ({ params, query }, req) => assetsTable(query, req, params), {
         errorMessage: 'Could not get assets'
     });

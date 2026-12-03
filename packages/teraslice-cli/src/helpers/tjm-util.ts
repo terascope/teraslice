@@ -223,7 +223,7 @@ function hasMetadata(jobConfig: Record<string, any>): boolean {
 }
 
 export async function saveJobConfigToFile(
-    jobConfig: Teraslice.ApiV2.JobWithExecution,
+    jobConfig: Teraslice.Api.V2.JobWithExecution,
     filePath: string,
     clusterUrl: string
 ) {

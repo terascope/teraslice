@@ -18,11 +18,11 @@ export type RequestOptions = OptionsInit;
  * the list route's own params (e.g. `deleted` for jobs). /v2 rejects a
  * param the route doesn't take, or a field its rows don't have.
  */
-export type TxtQuery = Teraslice.ApiV2.GetTxtJobsQuery
-    | Teraslice.ApiV2.GetTxtExecutionsQuery
-    | Teraslice.ApiV2.GetTxtWorkersQuery
-    | Teraslice.ApiV2.GetTxtNodesQuery
-    | Teraslice.ApiV2.GetTxtControllersQuery
-    | Teraslice.ApiV2.GetTxtAssetsQuery;
+export type TxtQuery = Teraslice.Api.V2.GetTxtJobsQuery
+    | Teraslice.Api.V2.GetTxtExecutionsQuery
+    | Teraslice.Api.V2.GetTxtWorkersQuery
+    | Teraslice.Api.V2.GetTxtNodesQuery
+    | Teraslice.Api.V2.GetTxtControllersQuery
+    | Teraslice.Api.V2.GetTxtAssetsQuery;
 
 export type PostData = string | NodeJS.ReadableStream | Buffer;

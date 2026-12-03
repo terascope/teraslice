@@ -6,7 +6,7 @@ import Client from './client.js';
 import { pages } from './pages.js';
 import { RequestOptions, TxtQuery } from './interfaces.js';
 
-function _deprecateSlicerName(fn: () => Promise<Teraslice.ApiV1.ExecutionList>) {
+function _deprecateSlicerName(fn: () => Promise<Teraslice.Api.V1.ExecutionList>) {
     const msg = 'api endpoints with /slicers are being deprecated in favor of the semantically correct term of /controllers';
     return util.deprecate(fn, msg);
 }
@@ -24,7 +24,7 @@ export default class Cluster extends Client {
         autoBind(this);
     }
 
-    async info(): Promise<Teraslice.ApiV1.ApiRootResponse> {
+    async info(): Promise<Teraslice.Api.V1.ApiRootResponse> {
         const response = await this.get('/');
         // v2 nests the cluster info in the root document's meta
         return this.isV2 ? (response?.meta?.cluster ?? response) : response;
@@ -34,11 +34,11 @@ export default class Cluster extends Client {
         return this.get('/cluster/state');
     }
 
-    async stats(): Promise<Teraslice.ApiV1.ClusterStats> {
+    async stats(): Promise<Teraslice.Api.V1.ClusterStats> {
         return this.get('/cluster/stats');
     }
 
-    async slicers(): Promise<Teraslice.ApiV1.ExecutionList> {
+    async slicers(): Promise<Teraslice.Api.V1.ExecutionList> {
         // TODO: Teraslice v4 deletes /v1, remove slicers() in favor of controllers()
         // https://github.com/terascope/teraslice/issues/4584#issuecomment-6636093239
         // This endpoint does not exist in /v2, so will throw a 405 Method Not Allowed error
@@ -49,14 +49,14 @@ export default class Cluster extends Client {
      * Every controller. On /v2 this fetches every page of
      * `controllersPage()` and joins them, so it matches v1's full list.
      */
-    async controllers(): Promise<Teraslice.ApiV1.ExecutionList> {
+    async controllers(): Promise<Teraslice.Api.V1.ExecutionList> {
         if (!this.isV2) return this.get('/cluster/controllers');
 
-        const controllers: Teraslice.ApiV2.ControllerStatsPage['data'] = [];
+        const controllers: Teraslice.Api.V2.ControllerStatsPage['data'] = [];
         for await (const page of pages(this.controllersPage)) {
             controllers.push(...page.data);
         }
-        return controllers as unknown as Teraslice.ApiV1.ExecutionList;
+        return controllers as unknown as Teraslice.Api.V1.ExecutionList;
     }
 
     /**
@@ -65,23 +65,23 @@ export default class Cluster extends Client {
      * continue while `pagination.has_more` is true. /v2 only.
      */
     async controllersPage(
-        query: Teraslice.ApiV2.GetClusterControllersQuery = {},
+        query: Teraslice.Api.V2.GetClusterControllersQuery = {},
         searchOptions: RequestOptions = {}
-    ): Promise<Teraslice.ApiV2.ControllerStatsPage> {
+    ): Promise<Teraslice.Api.V2.ControllerStatsPage> {
         return this.getPage('/cluster/controllers', this.makeOptions(query, searchOptions));
     }
 
     async connectors(
-        query: Teraslice.ApiV1.ConnectorQueryOptions = {},
+        query: Teraslice.Api.V1.ConnectorQueryOptions = {},
         searchOptions: RequestOptions = {}
-    ): Promise<Teraslice.ApiV1.ConnectorListResponse> {
+    ): Promise<Teraslice.Api.V1.ConnectorListResponse> {
         const options = { ...searchOptions, searchParams: query as Record<string, any> };
         return this.get('/cluster/connectors', options);
     }
 
     async jobSchema(
         searchOptions: RequestOptions = {}
-    ): Promise<Teraslice.ApiV1.JobSchemaResponse> {
+    ): Promise<Teraslice.Api.V1.JobSchemaResponse> {
         return this.get('/cluster/job-schema', searchOptions);
     }
 

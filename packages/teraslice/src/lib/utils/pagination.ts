@@ -9,7 +9,7 @@ export function toPage<T>(
     { records, total }: RecordsWithTotal<T>,
     from: number,
     size: number
-): Teraslice.ApiV2.Page<T> {
+): Teraslice.Api.V2.Page<T> {
     return {
         data: records,
         pagination: {
@@ -34,7 +34,7 @@ export const paginationResponseHeaders = {
 
 /** The `paginationResponseHeaders` values for one page */
 export function paginationHeaders(
-    pagination: Teraslice.ApiV2.Pagination
+    pagination: Teraslice.Api.V2.Pagination
 ): Record<keyof typeof paginationResponseHeaders, string> {
     return {
         'X-Total-Count': String(pagination.total),

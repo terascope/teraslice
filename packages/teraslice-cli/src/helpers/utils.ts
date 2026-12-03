@@ -78,7 +78,7 @@ export async function detectApiVersion(host: string): Promise<ApiVersionResult> 
         return { apiVersion: 'v1', reason: `unable to reach the cluster at ${host}: ${err.message}` };
     }
 
-    if (Teraslice.ApiV2.ClusterInfoSchema.safeParse(info).success) {
+    if (Teraslice.Api.V2.ClusterInfoSchema.safeParse(info).success) {
         return { apiVersion: 'v2' };
     }
     if (isPlainObject(info) && (info as Record<string, unknown>).error === 'api is not available') {

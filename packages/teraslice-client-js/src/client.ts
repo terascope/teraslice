@@ -54,7 +54,7 @@ export default class Client {
     protected async getList<T = any>(endpoint: string, options?: RequestOptions): Promise<T[]> {
         if (!this.isV2) return this.get<T[]>(endpoint, options);
 
-        const page = await this.get<Teraslice.ApiV2.Page<T>>(endpoint, options);
+        const page = await this.get<Teraslice.Api.V2.Page<T>>(endpoint, options);
         return page.data;
     }
 
@@ -62,7 +62,7 @@ export default class Client {
      * GET one page of a /v2 list route, `{ data, pagination }`. v1 list
      * routes return only an array, so this is a 400 on v1.
      */
-    protected async getPage<P extends Teraslice.ApiV2.Page<unknown>>(
+    protected async getPage<P extends Teraslice.Api.V2.Page<unknown>>(
         endpoint: string,
         options?: RequestOptions
     ): Promise<P> {

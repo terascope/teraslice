@@ -14,7 +14,7 @@ path. Routes and response shapes may still change before v2 is stable.
 - The [asset routes](#assets) are under `/v2/assets` and `/v2/txt/assets`.
 
 TypeScript clients can use the request and response schemas directly. They're Zod schemas
-exported from `@terascope/types` (e.g. `Teraslice.ApiV2.JobWithExecutionSchema`), each with a type
+exported from `@terascope/types` (e.g. `Teraslice.Api.V2.JobWithExecutionSchema`), each with a type
 alias for its input or output (e.g. `GetJobsQuery`, `JobWithExecution`).
 
 ## Conventions

@@ -70,7 +70,7 @@ export function printTable({
 
 export interface PrintPagedTableOptions<T extends Record<string, any>> extends Omit<PrintTableOptions, 'data'> {
     /** One page of a /v2 list */
-    page: Teraslice.ApiV2.Page<T>;
+    page: Teraslice.Api.V2.Page<T>;
     /**
      * The request's query string, without the `?`, for the footer's `next`
      * line (see `nextPageQuery()`)
@@ -123,7 +123,7 @@ function decodeQueryKey(key: string): string {
 }
 
 function pageFooter(
-    { data, pagination }: Teraslice.ApiV2.Page<unknown>,
+    { data, pagination }: Teraslice.Api.V2.Page<unknown>,
     requestQuery: string
 ): string {
     const {

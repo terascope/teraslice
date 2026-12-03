@@ -166,8 +166,8 @@ describe('apiUtils', () => {
 
         function page(
             records: Record<string, any>[],
-            pagination: Partial<Teraslice.ApiV2.Pagination> = {}
-        ): Teraslice.ApiV2.Page<Record<string, any>> {
+            pagination: Partial<Teraslice.Api.V2.Pagination> = {}
+        ): Teraslice.Api.V2.Page<Record<string, any>> {
             return {
                 data: records,
                 pagination: {

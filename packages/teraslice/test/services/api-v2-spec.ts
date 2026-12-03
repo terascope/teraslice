@@ -468,7 +468,7 @@ describe('HTTP API v2', () => {
             const response = await request('GET', '/v2/cluster/job-schema');
 
             // responses aren't parsed at runtime, so check the envelope here
-            const result = Teraslice.ApiV2.JobSchemaResponseSchema.safeParse(response.body);
+            const result = Teraslice.Api.V2.JobSchemaResponseSchema.safeParse(response.body);
             expect(result.error).toBeUndefined();
         });
     });
@@ -2180,24 +2180,24 @@ describe('HTTP API v2', () => {
     // routes above return are realistic
     describe('response fixtures', () => {
         it('should match the response schemas', () => {
-            expect(Teraslice.ApiV2.JobWithExecutionSchema.safeParse(job).error).toBeUndefined();
+            expect(Teraslice.Api.V2.JobWithExecutionSchema.safeParse(job).error).toBeUndefined();
             expect(
-                Teraslice.ApiV2.ExecutionRecordSchema.safeParse(execution).error
+                Teraslice.Api.V2.ExecutionRecordSchema.safeParse(execution).error
             ).toBeUndefined();
-            expect(Teraslice.ApiV2.SliceErrorPageSchema.safeParse(
+            expect(Teraslice.Api.V2.SliceErrorPageSchema.safeParse(
                 { data: sliceErrors, pagination: pagination() }
             ).error).toBeUndefined();
-            expect(Teraslice.ApiV2.SliceTapResultSchema.safeParse(tapResult).error).toBeUndefined();
-            expect(Teraslice.ApiV2.NewExecutionSchema.safeParse(
+            expect(Teraslice.Api.V2.SliceTapResultSchema.safeParse(tapResult).error).toBeUndefined();
+            expect(Teraslice.Api.V2.NewExecutionSchema.safeParse(
                 { ...newExecution, warnings: [warning] }
             ).error).toBeUndefined();
-            expect(Teraslice.ApiV2.UpdatedJobSchema.safeParse(
+            expect(Teraslice.Api.V2.UpdatedJobSchema.safeParse(
                 { ...job, warnings: [warning] }
             ).error).toBeUndefined();
-            expect(Teraslice.ApiV2.SubmitJobResultSchema.safeParse(
+            expect(Teraslice.Api.V2.SubmitJobResultSchema.safeParse(
                 { ...newExecution, warnings: [warning] }
             ).error).toBeUndefined();
-            expect(Teraslice.ApiV2.SubmitJobResultSchema.safeParse({ job_id: 'job-1' }).error)
+            expect(Teraslice.Api.V2.SubmitJobResultSchema.safeParse({ job_id: 'job-1' }).error)
                 .toBeUndefined();
         });
 
@@ -2205,7 +2205,7 @@ describe('HTTP API v2', () => {
             // the job schema defaults name, and jobs are stored as submitted
             const { name: _name, ...noName } = job;
 
-            expect(Teraslice.ApiV2.JobRecordSchema.safeParse(noName).error).toBeUndefined();
+            expect(Teraslice.Api.V2.JobRecordSchema.safeParse(noName).error).toBeUndefined();
         });
 
         it('should accept a job stored as submitted, without defaults and with extra keys', () => {
@@ -2220,7 +2220,7 @@ describe('HTTP API v2', () => {
                 _updated: '2026-11-05T00:00:00.000Z',
             };
 
-            const result = Teraslice.ApiV2.JobWithExecutionSchema.safeParse(submitted);
+            const result = Teraslice.Api.V2.JobWithExecutionSchema.safeParse(submitted);
             expect(result.error).toBeUndefined();
             expect(result.data).toHaveProperty('__metadata');
         });
@@ -2385,7 +2385,7 @@ describe('HTTP API v2', () => {
         const recordOnlyKeys = ['job_id', '_context', '_created', '_updated', '_deleted', '_deleted_on'];
         // config fields teraslice sets itself, so the job schema doesn't accept them
         const systemSetKeys = ['relocatable'];
-        const zodKeys = Object.keys(Teraslice.ApiV2.JobRecordSchema.shape)
+        const zodKeys = Object.keys(Teraslice.Api.V2.JobRecordSchema.shape)
             .filter((key) => !recordOnlyKeys.includes(key) && !systemSetKeys.includes(key));
 
         it.each(['native', 'kubernetesV2'])('should match the %s job schema', (clusteringType) => {
@@ -2436,7 +2436,7 @@ describe('HTTP API v2', () => {
         // write their own copy that can drift.
         it('should all be named exports of @terascope/types', () => {
             const routes = allV2Routes();
-            const exported = new Set<unknown>(Object.values(Teraslice.ApiV2));
+            const exported = new Set<unknown>(Object.values(Teraslice.Api.V2));
 
             const inline: string[] = [];
             for (const route of routes) {

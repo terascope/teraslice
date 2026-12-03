@@ -225,7 +225,7 @@ describe('cluster api', () => {
         it('GET /jobs/<jobId>/tap should return the records each operation produced, matching SliceTapResultSchema', async () => {
             const result = await job.tap({ size: '5' });
 
-            const { records } = Teraslice.ApiV2.SliceTapResultSchema.parse(result);
+            const { records } = Teraslice.Api.V2.SliceTapResultSchema.parse(result);
 
             // one entry per operation: data_generator, then noop
             expect(records).toBeArrayOfSize(2);

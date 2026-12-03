@@ -15,7 +15,7 @@ export interface GithubAssetConfig {
 export interface JobMetadata {
     id: string;
     api: Job;
-    config: Teraslice.ApiV2.JobWithExecution;
+    config: Teraslice.Api.V2.JobWithExecution;
     status: Teraslice.ExecutionStatus | RegisteredStatus;
 }
 

@@ -7,7 +7,7 @@ import Client from './client.js';
 import Ex from './ex.js';
 import { ClientConfig, RequestOptions } from './interfaces.js';
 
-type ListOptions = undefined | string | Teraslice.ApiV1.SearchQuery;
+type ListOptions = undefined | string | Teraslice.Api.V1.SearchQuery;
 
 export default class Executions extends Client {
     constructor(config: ClientConfig) {
@@ -24,7 +24,7 @@ export default class Executions extends Client {
                 statusCode: 400
             });
         }
-        const job: Teraslice.ApiV1.ApiJobCreateResponse = await this.post('/jobs', jobSpec, {
+        const job: Teraslice.Api.V1.ApiJobCreateResponse = await this.post('/jobs', jobSpec, {
             searchParams: { start: !shouldNotStart }
         });
         // support older version of teraslice
@@ -42,10 +42,10 @@ export default class Executions extends Client {
     }
 
     async errors(
-        exId?: string | Teraslice.ApiV1.SearchQuery,
-        opts?: Teraslice.ApiV1.SearchQuery
+        exId?: string | Teraslice.Api.V1.SearchQuery,
+        opts?: Teraslice.Api.V1.SearchQuery
     ): Promise<Teraslice.ErrorRecord[]> {
-        const options: Teraslice.ApiV1.SearchQuery = {};
+        const options: Teraslice.Api.V1.SearchQuery = {};
         if (isString(exId)) {
             if (isPlainObject(opts)) {
                 options.searchParams = opts;
@@ -75,18 +75,18 @@ export default class Executions extends Client {
      * continue while `pagination.has_more` is true. /v2 only.
      */
     async listPage(
-        query: Teraslice.ApiV2.GetExecutionsQuery = {},
+        query: Teraslice.Api.V2.GetExecutionsQuery = {},
         searchOptions: RequestOptions = {}
-    ): Promise<Teraslice.ApiV2.ExecutionRecordPage> {
+    ): Promise<Teraslice.Api.V2.ExecutionRecordPage> {
         return this.getPage('/ex', this.makeOptions(query, searchOptions));
     }
 
     /** One page of an execution's slice errors, like `listPage()`. /v2 only. */
     async errorsPage(
         exId: string,
-        query: Teraslice.ApiV2.GetExecutionErrorsQuery = {},
+        query: Teraslice.Api.V2.GetExecutionErrorsQuery = {},
         searchOptions: RequestOptions = {}
-    ): Promise<Teraslice.ApiV2.SliceErrorPage> {
+    ): Promise<Teraslice.Api.V2.SliceErrorPage> {
         return this.getPage(`/ex/${exId}/errors`, this.makeOptions(query, searchOptions));
     }
 
@@ -99,7 +99,7 @@ export default class Executions extends Client {
     }
 }
 
-function _parseListOptions(options: ListOptions): Teraslice.ApiV1.SearchQuery {
+function _parseListOptions(options: ListOptions): Teraslice.Api.V1.SearchQuery {
     // support legacy
     if (!options) return {};
     if (isString(options)) {

@@ -57,7 +57,7 @@ function fromStorage<T extends object>(record: T): FromStorage<T> {
  */
 function toControllerStatsResponse(
     stats: ControllerStats[]
-): Teraslice.ApiV2.ControllerStatsList {
+): Teraslice.Api.V2.ControllerStatsList {
     return stats.map((stat) => ({
         ...stat,
         started: stat.started as string | undefined,
@@ -209,8 +209,8 @@ export function createV2Registry(
      */
 
     async function listJobs(
-        query: Parsed<typeof Teraslice.ApiV2.GetJobsQuerySchema>
-    ): Promise<RecordsWithTotal<Teraslice.ApiV2.JobWithExecution>> {
+        query: Parsed<typeof Teraslice.Api.V2.GetJobsQuerySchema>
+    ): Promise<RecordsWithTotal<Teraslice.Api.V2.JobWithExecution>> {
         const { size, from } = query;
         const { active, deleted, ex } = query;
         const sort = sortOrDefault(query.sort);
@@ -239,8 +239,8 @@ export function createV2Registry(
     }
 
     async function listExecutions(
-        query: Parsed<typeof Teraslice.ApiV2.GetExecutionsQuerySchema>
-    ): Promise<RecordsWithTotal<Teraslice.ApiV2.ExecutionRecord>> {
+        query: Parsed<typeof Teraslice.Api.V2.GetExecutionsQuerySchema>
+    ): Promise<RecordsWithTotal<Teraslice.Api.V2.ExecutionRecord>> {
         const { size, from } = query;
         const { job_id: jobId, deleted } = query;
         const sort = sortOrDefault(query.sort);
@@ -268,8 +268,8 @@ export function createV2Registry(
 
     async function searchErrors(
         exId: string,
-        { size, from, sort, filter }: Parsed<typeof Teraslice.ApiV2.GetJobErrorsQuerySchema>
-    ): Promise<RecordsWithTotal<Teraslice.ApiV2.SliceStateRecord>> {
+        { size, from, sort, filter }: Parsed<typeof Teraslice.Api.V2.GetJobErrorsQuerySchema>
+    ): Promise<RecordsWithTotal<Teraslice.Api.V2.SliceStateRecord>> {
         const errorQuery = addFilterToQuery(`state:error AND ex_id:"${exId}"`, filter ?? '');
         return pagedSearch(
             () => api.stateStorage.searchWithTotal({
@@ -282,8 +282,8 @@ export function createV2Registry(
      * Sorted by `ex_id`, so pages are stable while the set of controllers is.
      */
     async function listControllers(
-        { from, size }: Parsed<typeof Teraslice.ApiV2.GetClusterControllersQuerySchema>
-    ): Promise<RecordsWithTotal<Teraslice.ApiV2.ControllerStats>> {
+        { from, size }: Parsed<typeof Teraslice.Api.V2.GetClusterControllersQuerySchema>
+    ): Promise<RecordsWithTotal<Teraslice.Api.V2.ControllerStats>> {
         const stats = toControllerStatsResponse(await api.executionService.getControllerStats());
         return pageInMemory(stats, byKeys('ex_id'), from, size);
     }
@@ -294,7 +294,7 @@ export function createV2Registry(
         operationId: 'getRoot',
         summary: 'Get an index of the v2 routes, plus cluster and version information',
         tags: ['Cluster'],
-        response: Teraslice.ApiV2.RootDocumentSchema,
+        response: Teraslice.Api.V2.RootDocumentSchema,
     }, () => generateV2Root([...registry.routes, ...otherRoutes], {
         arch: api.context.arch,
         clustering_type: api.context.sysconfig.teraslice.cluster_manager_type,
@@ -308,15 +308,15 @@ export function createV2Registry(
         operationId: 'getClusterState',
         summary: 'Get the state of every node in the cluster',
         tags: ['Cluster'],
-        response: Teraslice.ApiV2.ClusterStateSchema,
+        response: Teraslice.Api.V2.ClusterStateSchema,
     }, () => api.clusterService.getClusterState());
 
     registry.get('/cluster/connectors', {
         operationId: 'getClusterConnectors',
         summary: 'List the configured connectors',
         tags: ['Cluster'],
-        query: Teraslice.ApiV2.GetClusterConnectorsQuerySchema,
-        response: Teraslice.ApiV2.ConnectorListResponseSchema,
+        query: Teraslice.Api.V2.GetClusterConnectorsQuerySchema,
+        response: Teraslice.Api.V2.ConnectorListResponseSchema,
     }, ({ query }) => ({
         connectors: buildConnectorList(api.context.sysconfig, query)
     }));
@@ -325,7 +325,7 @@ export function createV2Registry(
         operationId: 'getClusterJobSchema',
         summary: 'Get the JSON Schema for job configs on this cluster',
         tags: ['Cluster'],
-        response: Teraslice.ApiV2.JobSchemaResponseSchema,
+        response: Teraslice.Api.V2.JobSchemaResponseSchema,
     }, () => ({
         version: terasliceVersion,
         job_schema: generateJobJSONSchema(api.context)
@@ -335,7 +335,7 @@ export function createV2Registry(
         operationId: 'getClusterStats',
         summary: 'Get slice and worker stats across all executions',
         tags: ['Cluster'],
-        response: Teraslice.ApiV2.ClusterStatsSchema,
+        response: Teraslice.Api.V2.ClusterStatsSchema,
     }, () => api.executionService.getClusterAnalytics(), {
         errorMessage: 'Could not get cluster statistics'
     });
@@ -344,8 +344,8 @@ export function createV2Registry(
         operationId: 'getClusterControllers',
         summary: 'Get statistics for every running execution controller',
         tags: ['Cluster'],
-        query: Teraslice.ApiV2.GetClusterControllersQuerySchema,
-        response: Teraslice.ApiV2.ControllerStatsPageSchema,
+        query: Teraslice.Api.V2.GetClusterControllersQuerySchema,
+        response: Teraslice.Api.V2.ControllerStatsPageSchema,
     }, async ({ query }) => toPage(await listControllers(query), query.from, query.size), {
         errorMessage: 'Could not get execution statistics'
     });
@@ -356,8 +356,8 @@ export function createV2Registry(
         operationId: 'getJobs',
         summary: 'List jobs',
         tags: ['Jobs'],
-        query: Teraslice.ApiV2.GetJobsQuerySchema,
-        response: Teraslice.ApiV2.JobWithExecutionPageSchema,
+        query: Teraslice.Api.V2.GetJobsQuerySchema,
+        response: Teraslice.Api.V2.JobWithExecutionPageSchema,
     }, async ({ query }) => toPage(await listJobs(query), query.from, query.size), {
         errorMessage: 'Could not retrieve list of jobs'
     });
@@ -366,9 +366,9 @@ export function createV2Registry(
         operationId: 'submitJob',
         summary: 'Submit a job, and start it unless `start` is `false`',
         tags: ['Jobs'],
-        query: Teraslice.ApiV2.SubmitJobQuerySchema,
-        body: Teraslice.ApiV2.JobConfigBodySchema,
-        response: Teraslice.ApiV2.SubmitJobResultSchema,
+        query: Teraslice.Api.V2.SubmitJobQuerySchema,
+        body: Teraslice.Api.V2.JobConfigBodySchema,
+        response: Teraslice.Api.V2.SubmitJobResultSchema,
     }, ({ query, body }) => api.jobsService.submitJob(body, query.start), {
         errorMessage: 'Job submission failed'
     });
@@ -377,9 +377,9 @@ export function createV2Registry(
         operationId: 'getJob',
         summary: 'Get a job',
         tags: ['Jobs'],
-        params: Teraslice.ApiV2.JobIdParams,
-        query: Teraslice.ApiV2.GetJobQuerySchema,
-        response: Teraslice.ApiV2.JobWithExecutionSchema,
+        params: Teraslice.Api.V2.JobIdParams,
+        query: Teraslice.Api.V2.GetJobQuerySchema,
+        response: Teraslice.Api.V2.JobWithExecutionSchema,
     }, async ({ params: { jobId }, query: { ex } }) => {
         if (ex === undefined) return fromStorage(await getJob(jobId));
 
@@ -396,9 +396,9 @@ export function createV2Registry(
         operationId: 'updateJob',
         summary: 'Replace a job\'s config',
         tags: ['Jobs'],
-        params: Teraslice.ApiV2.JobIdParams,
-        body: Teraslice.ApiV2.JobConfigBodySchema,
-        response: Teraslice.ApiV2.UpdatedJobSchema,
+        params: Teraslice.Api.V2.JobIdParams,
+        body: Teraslice.Api.V2.JobConfigBodySchema,
+        response: Teraslice.Api.V2.UpdatedJobSchema,
     }, async ({ params, body }) => fromStorage(
         await withJob(params.jobId, () => api.jobsService.updateJob(params.jobId, body))
     ), { errorMessage: 'Could not update job' });
@@ -407,8 +407,8 @@ export function createV2Registry(
         operationId: 'deleteJob',
         summary: 'Soft delete a job and its executions',
         tags: ['Jobs'],
-        params: Teraslice.ApiV2.JobIdParams,
-        response: Teraslice.ApiV2.JobRecordSchema,
+        params: Teraslice.Api.V2.JobIdParams,
+        response: Teraslice.Api.V2.JobRecordSchema,
     }, async ({ params }) => fromStorage(
         await withJob(params.jobId, () => api.jobsService.softDeleteJob(params.jobId))
     ), {
@@ -421,8 +421,8 @@ export function createV2Registry(
         operationId: 'startJob',
         summary: 'Start a job',
         tags: ['Jobs'],
-        params: Teraslice.ApiV2.JobIdParams,
-        response: Teraslice.ApiV2.NewExecutionSchema,
+        params: Teraslice.Api.V2.JobIdParams,
+        response: Teraslice.Api.V2.NewExecutionSchema,
     }, ({ params }) => withJob(params.jobId, () => api.jobsService.startJob(params.jobId)), {
         errorMessage: ({ jobId }) => `Could not start job: ${jobId}`
     });
@@ -431,9 +431,9 @@ export function createV2Registry(
         operationId: 'stopJob',
         summary: 'Stop a job',
         tags: ['Jobs'],
-        params: Teraslice.ApiV2.JobIdParams,
-        query: Teraslice.ApiV2.StopJobQuerySchema,
-        response: Teraslice.ApiV2.StopJobResultSchema,
+        params: Teraslice.Api.V2.JobIdParams,
+        query: Teraslice.Api.V2.StopJobQuerySchema,
+        response: Teraslice.Api.V2.StopJobResultSchema,
     }, async ({ params, query: { timeout, blocking, force } }) => {
         const exId = await getLatestExId(params.jobId);
 
@@ -453,8 +453,8 @@ export function createV2Registry(
         operationId: 'pauseJob',
         summary: 'Pause a job',
         tags: ['Jobs'],
-        params: Teraslice.ApiV2.JobIdParams,
-        response: Teraslice.ApiV2.PauseJobResultSchema,
+        params: Teraslice.Api.V2.JobIdParams,
+        response: Teraslice.Api.V2.PauseJobResultSchema,
     }, async ({ params }) => {
         const exId = await getLatestExId(params.jobId);
         return api.executionService.pauseExecution(exId);
@@ -464,8 +464,8 @@ export function createV2Registry(
         operationId: 'resumeJob',
         summary: 'Resume a job',
         tags: ['Jobs'],
-        params: Teraslice.ApiV2.JobIdParams,
-        response: Teraslice.ApiV2.ResumeJobResultSchema,
+        params: Teraslice.Api.V2.JobIdParams,
+        response: Teraslice.Api.V2.ResumeJobResultSchema,
     }, async ({ params }) => {
         const exId = await getLatestExId(params.jobId);
         return api.executionService.resumeExecution(exId);
@@ -475,9 +475,9 @@ export function createV2Registry(
         operationId: 'changeJobWorkers',
         summary: 'Add, remove or set the workers of a job',
         tags: ['Jobs'],
-        params: Teraslice.ApiV2.JobIdParams,
-        query: Teraslice.ApiV2.ChangeJobWorkersQuerySchema,
-        response: Teraslice.ApiV2.ChangeJobWorkersResultSchema,
+        params: Teraslice.Api.V2.JobIdParams,
+        query: Teraslice.Api.V2.ChangeJobWorkersQuerySchema,
+        response: Teraslice.Api.V2.ChangeJobWorkersResultSchema,
     }, async ({ params, query }) => {
         const exId = await getLatestExId(params.jobId);
         const { executionService } = api;
@@ -501,9 +501,9 @@ export function createV2Registry(
         operationId: 'updateJobSettings',
         summary: 'Change settings of a running job',
         tags: ['Jobs'],
-        params: Teraslice.ApiV2.JobIdParams,
-        query: Teraslice.ApiV2.UpdateJobSettingsQuerySchema,
-        response: Teraslice.ApiV2.UpdateJobSettingsResultSchema,
+        params: Teraslice.Api.V2.JobIdParams,
+        query: Teraslice.Api.V2.UpdateJobSettingsQuerySchema,
+        response: Teraslice.Api.V2.UpdateJobSettingsResultSchema,
     }, async ({ params, query: { log_level } }) => {
         const exId = await getLatestExId(params.jobId);
         await api.executionService.setLogLevel(exId, log_level);
@@ -514,8 +514,8 @@ export function createV2Registry(
         operationId: 'activateJob',
         summary: 'Mark a job as active',
         tags: ['Jobs'],
-        params: Teraslice.ApiV2.JobIdParams,
-        response: Teraslice.ApiV2.UpdatedJobSchema,
+        params: Teraslice.Api.V2.JobIdParams,
+        response: Teraslice.Api.V2.UpdatedJobSchema,
     }, async ({ params }) => fromStorage(
         await withJob(params.jobId, () => api.jobsService.setActiveState(params.jobId, true))
     ), { errorMessage: ({ jobId }) => `Could not change active to 'true' for job: ${jobId}` });
@@ -524,8 +524,8 @@ export function createV2Registry(
         operationId: 'deactivateJob',
         summary: 'Mark a job as inactive',
         tags: ['Jobs'],
-        params: Teraslice.ApiV2.JobIdParams,
-        response: Teraslice.ApiV2.UpdatedJobSchema,
+        params: Teraslice.Api.V2.JobIdParams,
+        response: Teraslice.Api.V2.UpdatedJobSchema,
     }, async ({ params }) => fromStorage(
         await withJob(params.jobId, () => api.jobsService.setActiveState(params.jobId, false))
     ), { errorMessage: ({ jobId }) => `Could not change active to 'false' for job: ${jobId}` });
@@ -534,9 +534,9 @@ export function createV2Registry(
         operationId: 'recoverJob',
         summary: 'Recover a job\'s stopped or failed execution as a new execution',
         tags: ['Jobs'],
-        params: Teraslice.ApiV2.JobIdParams,
-        query: Teraslice.ApiV2.RecoverJobQuerySchema,
-        response: Teraslice.ApiV2.NewExecutionSchema,
+        params: Teraslice.Api.V2.JobIdParams,
+        query: Teraslice.Api.V2.RecoverJobQuerySchema,
+        response: Teraslice.Api.V2.NewExecutionSchema,
     }, async ({ params: { jobId }, query: { cleanup_type: cleanupType, ex_id: exId } }) => {
         if (!exId) {
             return withJob(jobId, () => api.jobsService.recoverJob(jobId, cleanupType));
@@ -556,8 +556,8 @@ export function createV2Registry(
         operationId: 'getJobLatestExecution',
         summary: 'Get the latest execution of a job',
         tags: ['Jobs'],
-        params: Teraslice.ApiV2.JobIdParams,
-        response: Teraslice.ApiV2.ExecutionRecordSchema,
+        params: Teraslice.Api.V2.JobIdParams,
+        response: Teraslice.Api.V2.ExecutionRecordSchema,
     }, async ({ params }) => fromStorage(
         await withJob(params.jobId, () => api.jobsService.getLatestExecution(params.jobId))
     ), {
@@ -568,9 +568,9 @@ export function createV2Registry(
         operationId: 'getJobErrors',
         summary: 'List the failed slices of a job\'s latest execution',
         tags: ['Jobs'],
-        params: Teraslice.ApiV2.JobIdParams,
-        query: Teraslice.ApiV2.GetJobErrorsQuerySchema,
-        response: Teraslice.ApiV2.SliceErrorPageSchema,
+        params: Teraslice.Api.V2.JobIdParams,
+        query: Teraslice.Api.V2.GetJobErrorsQuerySchema,
+        response: Teraslice.Api.V2.SliceErrorPageSchema,
     }, async ({ params, query }) => {
         const exId = await getLatestExId(params.jobId);
         return toPage(await searchErrors(exId, query), query.from, query.size);
@@ -580,8 +580,8 @@ export function createV2Registry(
         operationId: 'getJobController',
         summary: 'Get statistics for the execution controller of a job\'s latest execution',
         tags: ['Jobs'],
-        params: Teraslice.ApiV2.JobIdParams,
-        response: Teraslice.ApiV2.JobControllerStatsSchema,
+        params: Teraslice.Api.V2.JobIdParams,
+        response: Teraslice.Api.V2.JobControllerStatsSchema,
     }, async ({ params }) => {
         const exId = await getLatestExId(params.jobId);
         return toControllerStatsResponse(await api.executionService.getControllerStats(exId));
@@ -593,9 +593,9 @@ export function createV2Registry(
         operationId: 'getJobTap',
         summary: 'Capture the records the next slice of a job\'s latest execution produces',
         tags: ['Jobs'],
-        params: Teraslice.ApiV2.JobIdParams,
-        query: Teraslice.ApiV2.GetJobTapQuerySchema,
-        response: Teraslice.ApiV2.SliceTapResultSchema,
+        params: Teraslice.Api.V2.JobIdParams,
+        query: Teraslice.Api.V2.GetJobTapQuerySchema,
+        response: Teraslice.Api.V2.SliceTapResultSchema,
         format: 'raw',
     }, async ({ params, query: { size } }) => {
         const exId = await getLatestExId(params.jobId);
@@ -609,8 +609,8 @@ export function createV2Registry(
         operationId: 'getExecutions',
         summary: 'List executions',
         tags: ['Executions'],
-        query: Teraslice.ApiV2.GetExecutionsQuerySchema,
-        response: Teraslice.ApiV2.ExecutionRecordPageSchema,
+        query: Teraslice.Api.V2.GetExecutionsQuerySchema,
+        response: Teraslice.Api.V2.ExecutionRecordPageSchema,
     }, async ({ query }) => toPage(await listExecutions(query), query.from, query.size), {
         errorMessage: 'Could not retrieve list of execution contexts'
     });
@@ -619,17 +619,17 @@ export function createV2Registry(
         operationId: 'getExecution',
         summary: 'Get an execution',
         tags: ['Executions'],
-        params: Teraslice.ApiV2.ExIdParams,
-        response: Teraslice.ApiV2.ExecutionRecordSchema,
+        params: Teraslice.Api.V2.ExIdParams,
+        response: Teraslice.Api.V2.ExecutionRecordSchema,
     }, async ({ params }) => fromStorage(await getExecution(params.exId)), { errorMessage: ({ exId }) => `Could not retrieve execution context ${exId}` });
 
     registry.get('/ex/:exId/errors', {
         operationId: 'getExecutionErrors',
         summary: 'List the failed slices of an execution',
         tags: ['Executions'],
-        params: Teraslice.ApiV2.ExIdParams,
-        query: Teraslice.ApiV2.GetExecutionErrorsQuerySchema,
-        response: Teraslice.ApiV2.SliceErrorPageSchema,
+        params: Teraslice.Api.V2.ExIdParams,
+        query: Teraslice.Api.V2.GetExecutionErrorsQuerySchema,
+        response: Teraslice.Api.V2.SliceErrorPageSchema,
     }, async ({ params, query }) => {
         // 404 for an unknown execution rather than an empty page
         await getExecution(params.exId);
@@ -644,7 +644,7 @@ export function createV2Registry(
         ...txtRouteSpec,
         operationId: 'getJobsTxtTable',
         summary: 'List jobs as a text table',
-        query: Teraslice.ApiV2.GetTxtJobsQuerySchema,
+        query: Teraslice.Api.V2.GetTxtJobsQuerySchema,
     }, async ({ query }, req) => {
         const defaults = withDeletedOn(txtJobsColumns, query.deleted);
         const ex = exFieldsForColumns(parseFields(query.fields, defaults));
@@ -657,7 +657,7 @@ export function createV2Registry(
         ...txtRouteSpec,
         operationId: 'getExecutionsTxtTable',
         summary: 'List executions as a text table',
-        query: Teraslice.ApiV2.GetTxtExecutionsQuerySchema,
+        query: Teraslice.Api.V2.GetTxtExecutionsQuerySchema,
     }, async ({ query }, req) => toTextTable(
         toPage(await listExecutions(query), query.from, query.size),
         withDeletedOn(txtExecutionsColumns, query.deleted),
@@ -670,7 +670,7 @@ export function createV2Registry(
         operationId: 'getWorkersTxtTable',
         summary: 'List the processes on every connected node as a text table, '
             + 'sorted by ex_id, assignment, then worker_id',
-        query: Teraslice.ApiV2.GetTxtWorkersQuerySchema,
+        query: Teraslice.Api.V2.GetTxtWorkersQuerySchema,
     }, ({ query }, req) => {
         const { from, size } = query;
         const workers = api.executionService.findAllWorkers();
@@ -687,7 +687,7 @@ export function createV2Registry(
         operationId: 'getNodesTxtTable',
         summary: 'List the cluster\'s nodes as a text table, sorted by node_id. '
             + '`active` is the number of processes',
-        query: Teraslice.ApiV2.GetTxtNodesQuerySchema,
+        query: Teraslice.Api.V2.GetTxtNodesQuerySchema,
     }, ({ query }, req) => {
         const { from, size } = query;
         const nodes = Object.values(api.clusterService.getClusterState());
@@ -703,7 +703,7 @@ export function createV2Registry(
         ...txtRouteSpec,
         operationId: 'getControllersTxtTable',
         summary: 'List every running execution controller as a text table, sorted by ex_id',
-        query: Teraslice.ApiV2.GetTxtControllersQuerySchema,
+        query: Teraslice.Api.V2.GetTxtControllersQuerySchema,
     }, async ({ query }, req) => toTextTable(
         toPage(await listControllers(query), query.from, query.size),
         txtControllersColumns,
