@@ -5,7 +5,7 @@ import {
     TSError, isNumber
 } from '@terascope/core-utils';
 import {
-    ConnectorInfo, GroupedConnectors, ConnectorQueryOptions, Teraslice, TerasliceApiV2
+    ConnectorInfo, GroupedConnectors, ConnectorQueryOptions, Teraslice
 } from '@terascope/types';
 import { TerasliceRequest, TerasliceResponse } from '../../interfaces.js';
 import type { SliceTapOptions } from '../cluster/services/interfaces.js';
@@ -70,7 +70,7 @@ export function printTable({
 
 export interface PrintPagedTableOptions<T extends Record<string, any>> extends Omit<PrintTableOptions, 'data'> {
     /** One page of a /v2 list */
-    page: TerasliceApiV2.Page<T>;
+    page: Teraslice.ApiV2.Page<T>;
     /**
      * The request's query string, without the `?`, for the footer's `next`
      * line (see `nextPageQuery()`)
@@ -123,7 +123,7 @@ function decodeQueryKey(key: string): string {
 }
 
 function pageFooter(
-    { data, pagination }: TerasliceApiV2.Page<unknown>,
+    { data, pagination }: Teraslice.ApiV2.Page<unknown>,
     requestQuery: string
 ): string {
     const {

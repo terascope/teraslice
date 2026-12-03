@@ -1,5 +1,5 @@
 import { startsWith } from '@terascope/core-utils';
-import { Teraslice, TerasliceApiV2 } from '@terascope/types';
+import { Teraslice } from '@terascope/types';
 import util from 'node:util';
 import autoBind from 'auto-bind';
 import Client from './client.js';
@@ -52,7 +52,7 @@ export default class Cluster extends Client {
     async controllers(): Promise<Teraslice.ExecutionList> {
         if (!this.isV2) return this.get('/cluster/controllers');
 
-        const controllers: TerasliceApiV2.ControllerStatsPage['data'] = [];
+        const controllers: Teraslice.ApiV2.ControllerStatsPage['data'] = [];
         for await (const page of pages(this.controllersPage)) {
             controllers.push(...page.data);
         }
@@ -65,9 +65,9 @@ export default class Cluster extends Client {
      * continue while `pagination.has_more` is true. /v2 only.
      */
     async controllersPage(
-        query: TerasliceApiV2.GetClusterControllersQuery = {},
+        query: Teraslice.ApiV2.GetClusterControllersQuery = {},
         searchOptions: RequestOptions = {}
-    ): Promise<TerasliceApiV2.ControllerStatsPage> {
+    ): Promise<Teraslice.ApiV2.ControllerStatsPage> {
         return this.getPage('/cluster/controllers', this.makeOptions(query, searchOptions));
     }
 

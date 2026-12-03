@@ -1,7 +1,7 @@
-import type { TerasliceApiV2 } from '@terascope/types';
+import type { Teraslice } from '@terascope/types';
 
 /** A page method, such as `jobs.listPage` */
-type PageFn = (query: any) => Promise<TerasliceApiV2.Page<unknown>>;
+type PageFn = (query: any) => Promise<Teraslice.ApiV2.Page<unknown>>;
 
 /**
  * Yields every page of a /v2 list, from `query.from` (default 0) to the last

@@ -1,5 +1,5 @@
 import { TSError, isEmpty, isString } from '@terascope/core-utils';
-import { Teraslice, TerasliceApiV2 } from '@terascope/types';
+import { Teraslice } from '@terascope/types';
 import path from 'node:path';
 import autoBind from 'auto-bind';
 import Client from './client.js';
@@ -62,9 +62,9 @@ export default class Assets extends Client {
      * continue while `pagination.has_more` is true. /v2 only.
      */
     async listPage(
-        query: TerasliceApiV2.GetAssetsQuery = {},
+        query: Teraslice.ApiV2.GetAssetsQuery = {},
         searchOptions: RequestOptions = {}
-    ): Promise<TerasliceApiV2.AssetRecordPage> {
+    ): Promise<Teraslice.ApiV2.AssetRecordPage> {
         return this.getPage('/assets', this.makeOptions(query, searchOptions));
     }
 
@@ -93,7 +93,7 @@ export default class Assets extends Client {
     async txt(
         name = '',
         version = '',
-        query: Teraslice.TxtSearchParams | TerasliceApiV2.GetTxtAssetsQuery = {},
+        query: Teraslice.TxtSearchParams | Teraslice.ApiV2.GetTxtAssetsQuery = {},
         searchOptions: RequestOptions = {}
     ): Promise<string> {
         if (name && !isString(name)) {

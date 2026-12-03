@@ -1,6 +1,6 @@
 import { z } from 'zod';
 import type { SchemaObject } from 'openapi3-ts/oas31';
-import { TerasliceApiV2 } from '@terascope/types';
+import { Teraslice } from '@terascope/types';
 import type { ApiService } from '../api.js';
 import type { AnyRouteDef, ParamsSchema } from '../../../../utils/v2-routes.js';
 import { createV2Registry } from './routes.js';
@@ -92,13 +92,13 @@ function addUse(uses: Map<string, SchemaUse>, schema: z.ZodType, label: string):
 }
 
 /**
- * The schema's `TerasliceApiV2` export name without `Schema`, e.g.
+ * The schema's `Teraslice.ApiV2` export name without `Schema`, e.g.
  * `StopJobQuery`. Used because query and list schemas have no `.meta({ id })`.
  */
 function schemaName(schema: z.ZodType): string {
-    const entry = Object.entries(TerasliceApiV2).find(([, value]) => value === schema);
+    const entry = Object.entries(Teraslice.ApiV2).find(([, value]) => value === schema);
     if (!entry) {
-        throw new Error('Every v2 route schema must be exported from TerasliceApiV2');
+        throw new Error('Every v2 route schema must be exported from Teraslice.ApiV2');
     }
     return entry[0].replace(/Schema$/, '');
 }

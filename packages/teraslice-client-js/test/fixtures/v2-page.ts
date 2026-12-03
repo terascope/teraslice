@@ -1,4 +1,4 @@
-import type { TerasliceApiV2 } from '@terascope/types';
+import type { Teraslice } from '@terascope/types';
 
 /**
  * A /v2 list response holding `data`, by default as one complete page.
@@ -6,8 +6,8 @@ import type { TerasliceApiV2 } from '@terascope/types';
  */
 export function v2Page<T>(
     data: T[],
-    pagination: Partial<TerasliceApiV2.Pagination> = {}
-): TerasliceApiV2.Page<T> {
+    pagination: Partial<Teraslice.ApiV2.Pagination> = {}
+): Teraslice.ApiV2.Page<T> {
     return {
         data,
         pagination: {

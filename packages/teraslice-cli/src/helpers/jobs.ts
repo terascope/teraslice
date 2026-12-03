@@ -3,7 +3,7 @@ import {
     has, toString, pDelay, pMap,
     pRetry, isKey
 } from '@terascope/core-utils';
-import { Teraslice, TerasliceApiV2 } from '@terascope/types';
+import { Teraslice } from '@terascope/types';
 import chalk from 'chalk';
 import * as diff from 'diff';
 import path from 'node:path';
@@ -859,7 +859,7 @@ export default class Jobs {
         reply.green(`Saved jobFile(s) to ${this.config.outdir}`);
     }
 
-    async exportOne(jobConfig: TerasliceApiV2.JobWithExecution) {
+    async exportOne(jobConfig: Teraslice.ApiV2.JobWithExecution) {
         await pRetry(() => {
             const filePath = this.createUniqueFilePath(jobConfig.name ?? 'Custom Job');
             return saveJobConfigToFile(jobConfig, filePath, this.config.clusterUrl);

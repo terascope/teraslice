@@ -1,6 +1,6 @@
 import 'jest-extended';
 import { TSError, parseErrorInfo } from '@terascope/core-utils';
-import type { TerasliceApiV2 } from '@terascope/types';
+import type { Teraslice } from '@terascope/types';
 import {
     createJobActiveQuery, addDeletedToQuery, getSliceTapOptions, makeTable,
     explainResultWindowError, printTable, printPagedTable, nextPageQuery
@@ -166,8 +166,8 @@ describe('apiUtils', () => {
 
         function page(
             records: Record<string, any>[],
-            pagination: Partial<TerasliceApiV2.Pagination> = {}
-        ): TerasliceApiV2.Page<Record<string, any>> {
+            pagination: Partial<Teraslice.ApiV2.Pagination> = {}
+        ): Teraslice.ApiV2.Page<Record<string, any>> {
             return {
                 data: records,
                 pagination: {

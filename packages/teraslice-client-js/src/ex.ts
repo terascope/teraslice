@@ -2,7 +2,7 @@ import {
     isString, TSError, toString,
     pDelay, toHumanTime
 } from '@terascope/core-utils';
-import { Teraslice, TerasliceApiV2 } from '@terascope/types';
+import { Teraslice } from '@terascope/types';
 import autoBind from 'auto-bind';
 import Client from './client.js';
 import { ClientConfig, RequestOptions } from './interfaces.js';
@@ -140,9 +140,9 @@ export default class Ex extends Client {
      * continue while `pagination.has_more` is true. /v2 only.
      */
     async errorsPage(
-        query: TerasliceApiV2.GetExecutionErrorsQuery = {},
+        query: Teraslice.ApiV2.GetExecutionErrorsQuery = {},
         searchOptions: RequestOptions = {}
-    ): Promise<TerasliceApiV2.SliceErrorPage> {
+    ): Promise<Teraslice.ApiV2.SliceErrorPage> {
         return this.getPage(`/ex/${this._exId}/errors`, this.makeOptions(query, searchOptions));
     }
 

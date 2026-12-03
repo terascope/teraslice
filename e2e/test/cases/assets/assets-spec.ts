@@ -4,7 +4,7 @@ import os from 'node:os';
 import path from 'node:path';
 import { ZipArchive } from 'archiver';
 import { createS3Client, getS3Object, S3Client } from '@terascope/file-asset-apis';
-import { Teraslice, TerasliceApiV2 } from '@terascope/types';
+import { Teraslice } from '@terascope/types';
 import { pWhile, unzip } from '@terascope/core-utils';
 import { TerasliceClient } from 'teraslice-client-js';
 import crypto from 'crypto';
@@ -253,7 +253,7 @@ describe('assets api', () => {
                 const page = await v2.assets.listPage({ sort, size, from: ids.length });
                 expect(page.pagination).toMatchObject({ total, from: ids.length, size });
                 // the routes don't parse responses, so check real records match the schema
-                expect(TerasliceApiV2.AssetRecordPageSchema.safeParse(page).error).toBeUndefined();
+                expect(Teraslice.ApiV2.AssetRecordPageSchema.safeParse(page).error).toBeUndefined();
                 ids.push(...page.data.map((asset) => asset.id));
                 hasMore = page.pagination.has_more;
                 requests++;

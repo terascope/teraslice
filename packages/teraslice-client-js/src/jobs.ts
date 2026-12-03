@@ -1,5 +1,5 @@
 import { TSError } from '@terascope/core-utils';
-import { Teraslice, TerasliceApiV2 } from '@terascope/types';
+import { Teraslice } from '@terascope/types';
 import autoBind from 'auto-bind';
 import Client from './client.js';
 import Job from './job.js';
@@ -62,9 +62,9 @@ export default class Jobs extends Client {
      * continue while `pagination.has_more` is true. /v2 only.
      */
     async listPage(
-        query: TerasliceApiV2.GetJobsQuery = {},
+        query: Teraslice.ApiV2.GetJobsQuery = {},
         searchOptions: RequestOptions = {}
-    ): Promise<TerasliceApiV2.JobWithExecutionPage> {
+    ): Promise<Teraslice.ApiV2.JobWithExecutionPage> {
         return this.getPage('/jobs', this.makeOptions(query, searchOptions));
     }
 

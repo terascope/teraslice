@@ -1,7 +1,7 @@
 import {
     isString, isPlainObject, TSError, unset
 } from '@terascope/core-utils';
-import { Teraslice, TerasliceApiV2 } from '@terascope/types';
+import { Teraslice } from '@terascope/types';
 import autoBind from 'auto-bind';
 import Client from './client.js';
 import Ex from './ex.js';
@@ -75,18 +75,18 @@ export default class Executions extends Client {
      * continue while `pagination.has_more` is true. /v2 only.
      */
     async listPage(
-        query: TerasliceApiV2.GetExecutionsQuery = {},
+        query: Teraslice.ApiV2.GetExecutionsQuery = {},
         searchOptions: RequestOptions = {}
-    ): Promise<TerasliceApiV2.ExecutionRecordPage> {
+    ): Promise<Teraslice.ApiV2.ExecutionRecordPage> {
         return this.getPage('/ex', this.makeOptions(query, searchOptions));
     }
 
     /** One page of an execution's slice errors, like `listPage()`. /v2 only. */
     async errorsPage(
         exId: string,
-        query: TerasliceApiV2.GetExecutionErrorsQuery = {},
+        query: Teraslice.ApiV2.GetExecutionErrorsQuery = {},
         searchOptions: RequestOptions = {}
-    ): Promise<TerasliceApiV2.SliceErrorPage> {
+    ): Promise<Teraslice.ApiV2.SliceErrorPage> {
         return this.getPage(`/ex/${exId}/errors`, this.makeOptions(query, searchOptions));
     }
 

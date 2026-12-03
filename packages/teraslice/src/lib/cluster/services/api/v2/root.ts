@@ -1,4 +1,4 @@
-import type { TerasliceApiV2 } from '@terascope/types';
+import type { Teraslice } from '@terascope/types';
 import type { AnyRouteDef } from '../../../../utils/v2-routes.js';
 
 /**
@@ -8,9 +8,9 @@ import type { AnyRouteDef } from '../../../../utils/v2-routes.js';
  */
 export function generateV2Root(
     routes: readonly AnyRouteDef[],
-    cluster: TerasliceApiV2.ClusterInfo
-): TerasliceApiV2.RootDocument {
-    const links: TerasliceApiV2.RootDocument['links'] = {
+    cluster: Teraslice.ApiV2.ClusterInfo
+): Teraslice.ApiV2.RootDocument {
+    const links: Teraslice.ApiV2.RootDocument['links'] = {
         self: '/v2',
         describedby: {
             href: '/v2/openapi.json',

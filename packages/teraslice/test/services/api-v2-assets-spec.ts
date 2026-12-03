@@ -4,7 +4,7 @@ import got from 'got';
 import express from 'express';
 import http from 'node:http';
 import { TSError, debugLogger } from '@terascope/core-utils';
-import { TerasliceApiV2 } from '@terascope/types';
+import { Teraslice } from '@terascope/types';
 import { findPort } from '../../src/lib/utils/port-utils.js';
 import {
     createV2AssetRegistry, quotedTerm
@@ -103,7 +103,7 @@ describe('HTTP API v2 assets', () => {
         const {
             AssetRecordSchema, AssetRecordPageSchema, AssetIDResponseSchema, AssetIdParams,
             GetAssetsQuerySchema, GetTxtAssetsQuerySchema, UploadAssetQuerySchema,
-        } = TerasliceApiV2;
+        } = Teraslice.ApiV2;
 
         it('should accept the asset fixtures and a page of them', () => {
             expect(AssetRecordSchema.safeParse(asset).error).toBeUndefined();

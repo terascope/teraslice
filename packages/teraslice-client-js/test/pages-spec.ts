@@ -1,4 +1,4 @@
-import type { TerasliceApiV2 } from '@terascope/types';
+import type { Teraslice } from '@terascope/types';
 import { pages } from '../src/pages.js';
 import { v2Page } from './fixtures/v2-page.js';
 
@@ -8,7 +8,7 @@ interface Query {
     status?: string;
 }
 
-type PageFn = (query?: Query) => Promise<TerasliceApiV2.Page<number>>;
+type PageFn = (query?: Query) => Promise<Teraslice.ApiV2.Page<number>>;
 
 /** Wraps a page method, recording the query of each call */
 function recorded(fn: PageFn) {

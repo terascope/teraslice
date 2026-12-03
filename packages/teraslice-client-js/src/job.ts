@@ -4,7 +4,7 @@ import {
     pDelay, isString, toString,
     TSError, toHumanTime
 } from '@terascope/core-utils';
-import { Teraslice, TerasliceApiV2 } from '@terascope/types';
+import { Teraslice } from '@terascope/types';
 import { ClientConfig, RequestOptions } from './interfaces.js';
 import Client from './client.js';
 
@@ -94,7 +94,7 @@ export default class Job extends Client {
     }
 
     async update(
-        jobSpec: Teraslice.JobConfig | TerasliceApiV2.JobConfigBody
+        jobSpec: Teraslice.JobConfig | Teraslice.ApiV2.JobConfigBody
     ): Promise<Teraslice.ApiJobUpdateResponse> {
         return this.put(`/jobs/${this._jobId}`, jobSpec);
     }
@@ -105,7 +105,7 @@ export default class Job extends Client {
         const current = await this.config();
         // A stored job holds only what was submitted (no defaults), so this
         // isn't a full JobConfig, but it is a valid PUT body
-        const body: TerasliceApiV2.JobConfigBody = Object.assign({}, current, jobSpec);
+        const body: Teraslice.ApiV2.JobConfigBody = Object.assign({}, current, jobSpec);
         return this.update(body);
     }
 
@@ -201,9 +201,9 @@ export default class Job extends Client {
      * limited to the listed fields (comma-separated; empty for every field).
      */
     async config(
-        query: TerasliceApiV2.GetJobQuery = {},
+        query: Teraslice.ApiV2.GetJobQuery = {},
         searchOptions: RequestOptions = {}
-    ): Promise<TerasliceApiV2.JobWithExecution> {
+    ): Promise<Teraslice.ApiV2.JobWithExecution> {
         return this.get(`/jobs/${this._jobId}`, this.makeOptions(query, searchOptions));
     }
 
@@ -221,9 +221,9 @@ export default class Job extends Client {
      * is true. /v2 only.
      */
     async errorsPage(
-        query: TerasliceApiV2.GetJobErrorsQuery = {},
+        query: Teraslice.ApiV2.GetJobErrorsQuery = {},
         searchOptions: RequestOptions = {}
-    ): Promise<TerasliceApiV2.SliceErrorPage> {
+    ): Promise<Teraslice.ApiV2.SliceErrorPage> {
         return this.getPage(`/jobs/${this._jobId}/errors`, this.makeOptions(query, searchOptions));
     }
 

@@ -1,5 +1,5 @@
 import 'jest-extended';
-import { TerasliceApiV2 } from '@terascope/types';
+import { Teraslice } from '@terascope/types';
 import { toPage, pageInMemory, byKeys } from '../../src/lib/utils/pagination.js';
 
 describe('pagination', () => {
@@ -46,7 +46,7 @@ describe('pagination', () => {
 
         it('should match the Pagination response schema', () => {
             const page = toPage({ records: [], total: 10000 }, 0, 100);
-            expect(TerasliceApiV2.PaginationSchema.parse(page.pagination))
+            expect(Teraslice.ApiV2.PaginationSchema.parse(page.pagination))
                 .toEqual(page.pagination);
         });
     });
@@ -126,17 +126,17 @@ describe('pagination', () => {
 
         it('should accept a page of the item schema', () => {
             const page = { data: [sliceError], pagination };
-            expect(TerasliceApiV2.SliceErrorPageSchema.safeParse(page).error).toBeUndefined();
+            expect(Teraslice.ApiV2.SliceErrorPageSchema.safeParse(page).error).toBeUndefined();
         });
 
         it('should check the items against the item schema', () => {
             const page = { data: [{ ...sliceError, state: 'unknown' }], pagination };
-            expect(TerasliceApiV2.SliceErrorPageSchema.safeParse(page).success).toBeFalse();
+            expect(Teraslice.ApiV2.SliceErrorPageSchema.safeParse(page).success).toBeFalse();
         });
 
         it('should reject a negative total', () => {
             const page = { data: [], pagination: { ...pagination, total: -1 } };
-            expect(TerasliceApiV2.SliceErrorPageSchema.safeParse(page).success).toBeFalse();
+            expect(Teraslice.ApiV2.SliceErrorPageSchema.safeParse(page).success).toBeFalse();
         });
     });
 });

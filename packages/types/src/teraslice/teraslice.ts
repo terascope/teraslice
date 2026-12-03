@@ -1,4 +1,4 @@
-import { SysConfig as BaseSysconfig } from './terafoundation.js';
+import { SysConfig as BaseSysconfig } from '../terafoundation.js';
 
 export type ClusterManagerType = 'native' | 'kubernetesV2';
 

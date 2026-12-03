@@ -7,7 +7,7 @@ import {
     toSnakeCase,
     toCamelCase
 } from '@terascope/core-utils';
-import { TerasliceApiV2 } from '@terascope/types';
+import { Teraslice } from '@terascope/types';
 import { TerasliceClient } from 'teraslice-client-js';
 import fs from 'node:fs';
 import path from 'node:path';
@@ -78,7 +78,7 @@ export async function detectApiVersion(host: string): Promise<ApiVersionResult> 
         return { apiVersion: 'v1', reason: `unable to reach the cluster at ${host}: ${err.message}` };
     }
 
-    if (TerasliceApiV2.ClusterInfoSchema.safeParse(info).success) {
+    if (Teraslice.ApiV2.ClusterInfoSchema.safeParse(info).success) {
         return { apiVersion: 'v2' };
     }
     if (isPlainObject(info) && (info as Record<string, unknown>).error === 'api is not available') {

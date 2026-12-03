@@ -1,4 +1,4 @@
-import { TerasliceApiV2 } from '@terascope/types';
+import { Teraslice } from '@terascope/types';
 import type { TerasliceRequest } from '../../../../../interfaces.js';
 import type { RecordsWithTotal } from '../../../../storage/index.js';
 import {
@@ -15,13 +15,13 @@ import type { Parsed, TextResult } from '../../../../utils/v2-routes.js';
 /** The spec fields every /txt route shares */
 export const txtRouteSpec = {
     tags: ['Text'],
-    response: TerasliceApiV2.TxtTableSchema,
+    response: Teraslice.ApiV2.TxtTableSchema,
     format: 'text',
     responseHeaders: paginationResponseHeaders,
 } as const;
 
 /** The table options every /txt route's query has, once parsed */
-type TxtTableQuery = Pick<Parsed<typeof TerasliceApiV2.GetTxtJobsQuerySchema>, 'fields' | 'headers'>;
+type TxtTableQuery = Pick<Parsed<typeof Teraslice.ApiV2.GetTxtJobsQuerySchema>, 'fields' | 'headers'>;
 
 /**
  * The response of a /txt route: the page as a table with its footer, and
@@ -29,7 +29,7 @@ type TxtTableQuery = Pick<Parsed<typeof TerasliceApiV2.GetTxtJobsQuerySchema>, '
  * `req` gives the query string the footer's `next` line builds on.
  */
 export function toTextTable<T extends Record<string, any>>(
-    page: TerasliceApiV2.Page<T>,
+    page: Teraslice.ApiV2.Page<T>,
     defaults: readonly string[],
     { fields, headers }: TxtTableQuery,
     req: TerasliceRequest
