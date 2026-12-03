@@ -248,17 +248,22 @@ describe('Teraslice Cluster', () => {
     });
 
     describe('when using apiVersion /v2', () => {
-        it('should use the controllers route for slicers', async () => {
+        it('should reject slicers, which /v2 does not have', async () => {
             nock('http://teraslice.example.dev/v2')
-                .get('/cluster/controllers')
-                .reply(200, v2Page([{ ex_id: 'some-ex-id' }]));
+                .get('/cluster/slicers')
+                .reply(405, {
+                    error: 405,
+                    message: 'cannot GET endpoint /v2/cluster/slicers'
+                });
 
             const v2Cluster = new Cluster({
                 baseUrl: 'http://teraslice.example.dev',
                 apiVersion: '/v2'
             });
-            const results = await v2Cluster.slicers();
-            expect(results).toEqual([{ ex_id: 'some-ex-id' }]);
+            await expect(v2Cluster.slicers()).rejects.toMatchObject({
+                statusCode: 405,
+                message: 'cannot GET endpoint /v2/cluster/slicers'
+            });
         });
 
         it('should return the controllers from the page', async () => {
@@ -329,7 +334,7 @@ describe('Teraslice Cluster', () => {
                 nock('http://teraslice.example.dev/v2')
                     .get('/txt/jobs')
                     .query({
-                        fields: 'job_id,ex._status', ex: '_status', from: '100', size: '50'
+                        fields: 'job_id,ex._status', from: '100', size: '50'
                     })
                     .reply(200, 'jobs-txt-response');
 
