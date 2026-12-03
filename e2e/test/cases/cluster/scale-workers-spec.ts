@@ -1,5 +1,5 @@
 import { Ex } from 'teraslice-client-js';
-import { WorkerNode } from '@terascope/types/dist/src/teraslice.js';
+import { WorkerNode } from '@terascope/types';
 import { pDelay } from '@terascope/core-utils';
 import { TerasliceHarness } from '../../teraslice-harness.js';
 import { config } from '../../config.js';
