@@ -2195,7 +2195,8 @@ describe('HTTP API v2', () => {
             expect(Teraslice.Api.V2.SliceErrorPageSchema.safeParse(
                 { data: sliceErrors, pagination: pagination() }
             ).error).toBeUndefined();
-            expect(Teraslice.Api.V2.SliceTapResultSchema.safeParse(tapResult).error).toBeUndefined();
+            expect(Teraslice.Api.V2.SliceTapResultSchema.safeParse(tapResult).error)
+                .toBeUndefined();
             expect(Teraslice.Api.V2.NewExecutionSchema.safeParse(
                 { ...newExecution, warnings: [warning] }
             ).error).toBeUndefined();

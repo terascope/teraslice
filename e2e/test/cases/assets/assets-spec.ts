@@ -253,7 +253,8 @@ describe('assets api', () => {
                 const page = await v2.assets.listPage({ sort, size, from: ids.length });
                 expect(page.pagination).toMatchObject({ total, from: ids.length, size });
                 // the routes don't parse responses, so check real records match the schema
-                expect(Teraslice.Api.V2.AssetRecordPageSchema.safeParse(page).error).toBeUndefined();
+                expect(Teraslice.Api.V2.AssetRecordPageSchema.safeParse(page).error)
+                    .toBeUndefined();
                 ids.push(...page.data.map((asset) => asset.id));
                 hasMore = page.pagination.has_more;
                 requests++;

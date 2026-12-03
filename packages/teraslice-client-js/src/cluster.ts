@@ -41,7 +41,7 @@ export default class Cluster extends Client {
     async slicers(): Promise<Teraslice.Api.V1.ExecutionList> {
         // TODO: Teraslice v4 deletes /v1, remove slicers() in favor of controllers()
         // https://github.com/terascope/teraslice/issues/4584#issuecomment-6636093239
-        // This endpoint does not exist in /v2, so will throw a 405 Method Not Allowed error
+        if (this.isV2) return this.controllers();
         return this.get('/cluster/slicers');
     }
 
