@@ -3,6 +3,7 @@ import { Teraslice, TerasliceApiV2 } from '@terascope/types';
 import util from 'node:util';
 import autoBind from 'auto-bind';
 import Client from './client.js';
+import { pages } from './pages.js';
 import { RequestOptions, TxtQuery } from './interfaces.js';
 
 function _deprecateSlicerName(fn: () => Promise<Teraslice.ExecutionList>) {
@@ -40,15 +41,22 @@ export default class Cluster extends Client {
     async slicers(): Promise<Teraslice.ExecutionList> {
         // TODO: Teraslice v4 deletes /v1, remove slicers() in favor of controllers()
         // https://github.com/terascope/teraslice/issues/4584#issuecomment-6636093239
-        if (this.isV2) return this.controllers();
+        // This endpoint does not exist in /v2, so will throw a 405 Method Not Allowed error
         return this.get('/cluster/slicers');
     }
 
+    /**
+     * Every controller. On /v2 this fetches every page of
+     * `controllersPage()` and joins them, so it matches v1's full list.
+     */
     async controllers(): Promise<Teraslice.ExecutionList> {
-        // TODO: on /v2 this returns only the first page (100), where v1 returns
-        // every controller. Fetch every page with `controllersPage()` when
-        // teraslice-cli moves to v2; its getActiveJobIds() needs them all.
-        return this.getList('/cluster/controllers');
+        if (!this.isV2) return this.get('/cluster/controllers');
+
+        const controllers: TerasliceApiV2.ControllerStatsPage['data'] = [];
+        for await (const page of pages(this.controllersPage)) {
+            controllers.push(...page.data);
+        }
+        return controllers as unknown as Teraslice.ExecutionList;
     }
 
     /**

@@ -273,6 +273,27 @@ describe('Teraslice Cluster', () => {
             await expect(v2Cluster.controllers()).resolves.toEqual([{ ex_id: 'some-ex-id' }]);
         });
 
+        it('should join every page of controllers', async () => {
+            nock('http://teraslice.example.dev/v2')
+                .get('/cluster/controllers')
+                .reply(200, v2Page([{ ex_id: 'ex-1' }, { ex_id: 'ex-2' }], {
+                    total: 3, from: 0, size: 2, has_more: true
+                }))
+                .get('/cluster/controllers')
+                .query({ from: 2 })
+                .reply(200, v2Page([{ ex_id: 'ex-3' }], {
+                    total: 3, from: 2, size: 2, has_more: false
+                }));
+
+            const v2Cluster = new Cluster({
+                baseUrl: 'http://teraslice.example.dev',
+                apiVersion: '/v2'
+            });
+            await expect(v2Cluster.controllers()).resolves.toEqual([
+                { ex_id: 'ex-1' }, { ex_id: 'ex-2' }, { ex_id: 'ex-3' }
+            ]);
+        });
+
         it('should return the whole page for controllersPage', async () => {
             const page = v2Page([{ ex_id: 'some-ex-id' }], {
                 total: 5, from: 2, size: 1, has_more: true
