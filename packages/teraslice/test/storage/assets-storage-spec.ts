@@ -87,9 +87,10 @@ describe('AssetsStorage using S3 backend', () => {
     });
 
     it('can search for a page of assets with the total, without the blob', async () => {
-        const { records, total } = await storage.searchWithTotal({
+        const { records, total } = await storage.search({
             query: 'name:"ex1"',
             sort: '_created:desc',
+            includeTotal: true,
         });
 
         expect(total).toBe(1);
@@ -331,8 +332,8 @@ describe('AssetsStorage using ES backend', () => {
         });
 
         it('returns one page of records with the total, without the blob', async () => {
-            const page = await storage.searchWithTotal({
-                query: 'name:"ex1"', size: 1, sort: 'version:asc',
+            const page = await storage.search({
+                query: 'name:"ex1"', size: 1, sort: 'version:asc', includeTotal: true,
             });
 
             expect(page.total).toBe(2);
@@ -340,8 +341,8 @@ describe('AssetsStorage using ES backend', () => {
             expect(page.records[0]).not.toHaveProperty('blob');
             expect(page.records[0].id).toBe(assetIds[0]);
 
-            const next = await storage.searchWithTotal({
-                query: 'name:"ex1"', from: 1, size: 1, sort: 'version:asc',
+            const next = await storage.search({
+                query: 'name:"ex1"', from: 1, size: 1, sort: 'version:asc', includeTotal: true,
             });
 
             expect(next.total).toBe(2);
@@ -349,7 +350,7 @@ describe('AssetsStorage using ES backend', () => {
         });
 
         it('returns only the given fields', async () => {
-            const { records } = await storage.searchWithTotal({
+            const records = await storage.search({
                 query: 'name:"ex1"', fields: ['id', 'version'], sort: 'version:asc',
             });
 

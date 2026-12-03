@@ -41,7 +41,7 @@ function pagination(fields: Record<string, any> = {}) {
 describe('HTTP API v2 assets', () => {
     const app = express();
     const storage = {
-        searchWithTotal: jest.fn<AssetsStorage['searchWithTotal']>(),
+        search: jest.fn<(...args: any[]) => Promise<any>>(),
         withExternalStorage: jest.fn(async (records: any[]) => records),
         hasExternalStorage: false,
         save: jest.fn<AssetsStorage['save']>(),
@@ -62,7 +62,7 @@ describe('HTTP API v2 assets', () => {
 
     /** The search the last list request ran */
     function lastSearch() {
-        return storage.searchWithTotal.mock.calls.at(-1)?.[0];
+        return storage.search.mock.calls.at(-1)?.[0];
     }
 
     beforeAll(async () => {
@@ -93,7 +93,7 @@ describe('HTTP API v2 assets', () => {
     beforeEach(() => {
         jest.clearAllMocks();
         storage.hasExternalStorage = false;
-        storage.searchWithTotal.mockResolvedValue({ records: [asset], total: 1 });
+        storage.search.mockResolvedValue({ records: [asset], total: 1 });
         storage.withExternalStorage.mockImplementation(async (records: any[]) => records);
     });
 
@@ -192,7 +192,7 @@ describe('HTTP API v2 assets', () => {
             expect(response.statusCode).toBe(200);
             expect(response.body).toEqual({ data: [asset], pagination: pagination() });
             expect(lastSearch()).toEqual({
-                query: 'id:*', from: 0, size: 100, sort: '_created:desc'
+                query: 'id:*', from: 0, size: 100, sort: '_created:desc', includeTotal: true
             });
         });
 
@@ -217,13 +217,13 @@ describe('HTTP API v2 assets', () => {
         });
 
         it('pages with from and size', async () => {
-            storage.searchWithTotal.mockResolvedValueOnce({ records: [asset], total: 2 });
+            storage.search.mockResolvedValueOnce({ records: [asset], total: 2 });
             const first = await request('GET', '/v2/assets', { searchParams: { size: '1' } });
 
             expect(first.body.pagination)
                 .toEqual(pagination({ total: 2, size: 1, has_more: true }));
 
-            storage.searchWithTotal.mockResolvedValueOnce({ records: [otherAsset], total: 2 });
+            storage.search.mockResolvedValueOnce({ records: [otherAsset], total: 2 });
             const second = await request('GET', '/v2/assets', {
                 searchParams: { size: '1', from: '1' }
             });
@@ -234,12 +234,12 @@ describe('HTTP API v2 assets', () => {
                 pagination: pagination({ total: 2, from: 1, size: 1, has_more: false }),
             });
             expect(lastSearch()).toEqual({
-                query: 'id:*', from: 1, size: 1, sort: '_created:desc'
+                query: 'id:*', from: 1, size: 1, sort: '_created:desc', includeTotal: true
             });
         });
 
         it('explains a search past max_result_window', async () => {
-            storage.searchWithTotal.mockRejectedValueOnce(makeResultWindowError());
+            storage.search.mockRejectedValueOnce(makeResultWindowError());
 
             const response = await request('GET', '/v2/assets', { searchParams: { from: '10000' } });
 
@@ -250,7 +250,7 @@ describe('HTTP API v2 assets', () => {
         it('rejects an unknown query param', async () => {
             const response = await request('GET', '/v2/assets', { searchParams: { foo: 'bar' } });
             expect(response.statusCode).toBe(400);
-            expect(storage.searchWithTotal).not.toHaveBeenCalled();
+            expect(storage.search).not.toHaveBeenCalled();
         });
     });
 
@@ -294,7 +294,7 @@ describe('HTTP API v2 assets', () => {
         // v1 printed these blank
         it('prints N/A for missing values, like the other tables', async () => {
             // otherAsset has no description, node_version, platform or arch
-            storage.searchWithTotal.mockResolvedValue({ records: [otherAsset], total: 1 });
+            storage.search.mockResolvedValue({ records: [otherAsset], total: 1 });
 
             const response = await request('GET', '/v2/txt/assets', {
                 responseType: 'text',

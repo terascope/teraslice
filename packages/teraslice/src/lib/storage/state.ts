@@ -9,7 +9,7 @@ import { timeseriesIndex, TimeseriesFormat } from '../utils/date-utils.js';
 import { makeLogger } from '../workers/helpers/terafoundation.js';
 import {
     TerasliceElasticsearchStorage, TerasliceESStorageConfig,
-    RecordsWithTotal, PageSearch
+    RecordsWithTotal, SearchQuery, buildSearchQuery
 } from './backends/elasticsearch-store.js';
 import { getSources, toRecordsWithTotal } from './utils.js';
 
@@ -182,7 +182,9 @@ export class StateStorage {
         const startQuery = `ex_id:"${exId}" AND slicer_id:"${slicerId}" AND state:${SliceState.completed}`;
 
         try {
-            const [slice] = await this.search(startQuery, 0, 1, 'slicer_order:desc');
+            const [slice] = await this.search({
+                query: startQuery, from: 0, size: 1, sort: 'slicer_order:desc'
+            });
             const recoveryData = {
                 slicer_id: slicerId,
                 lastSlice: undefined
@@ -256,7 +258,9 @@ export class StateStorage {
         try {
             await this.backend.refresh(this.index);
 
-            const results = await this.search(query, 0, 5000, 'slicer_order:desc');
+            const results = await this.search({
+                query, from: 0, size: 5000, sort: 'slicer_order:desc'
+            });
 
             return results.map((doc): Slice => ({
                 slice_id: doc.slice_id,
@@ -272,31 +276,25 @@ export class StateStorage {
         }
     }
 
-    async search(
-        query: string | Record<string, any>,
-        from?: number,
-        size?: number,
-        sort?: string,
-        fields?: string | string[]
-    ): Promise<SliceStateRecord[]> {
-        const response = await this.backend.search<SliceStateRecord>(
-            query, from, size, sort || '_updated:desc', fields
-        );
-        return getSources(response);
-    }
-
     /**
-     * Returns one page of slice states and how many slice states match in
-     * total. Sorted by `_updated:desc` unless `sort` is given.
+     * Returns the matching slice states, and how many slice states match in
+     * total with `includeTotal`. Sorted by `_updated:desc` unless `sort` is
+     * given.
      */
-    async searchWithTotal(
-        search: PageSearch
-    ): Promise<RecordsWithTotal<SliceStateRecord>> {
-        const response = await this.backend.searchPage<SliceStateRecord>({
-            ...search,
-            sort: search.sort || '_updated:desc',
-        });
-        return toRecordsWithTotal(response);
+    async search(
+        search: SearchQuery & { includeTotal: true }
+    ): Promise<RecordsWithTotal<SliceStateRecord>>;
+    async search(search: SearchQuery & { includeTotal?: false }): Promise<SliceStateRecord[]>;
+    async search(
+        search: SearchQuery
+    ): Promise<SliceStateRecord[] | RecordsWithTotal<SliceStateRecord>> {
+        const response = await this.backend.search<SliceStateRecord>(
+            buildSearchQuery({
+                ...search,
+                sort: search.sort || '_updated:desc',
+            })
+        );
+        return search.includeTotal ? toRecordsWithTotal(response) : getSources(response);
     }
 
     async count(

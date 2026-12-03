@@ -66,8 +66,8 @@ export function createV2AssetRegistry(getStorage: () => AssetsStorage): RouteReg
         const searchQuery = addFilterToQuery(partialQuery, filter ?? '');
 
         const storage = getStorage();
-        const assets = await pagedSearch(() => storage.searchWithTotal({
-            query: searchQuery, from, size, sort
+        const assets = await pagedSearch(() => storage.search({
+            query: searchQuery, from, size, sort, includeTotal: true
         }));
 
         return toPage(

@@ -29,7 +29,7 @@ describe('JobsService', () => {
 
         // `_getActiveExecution` searches with a NOT (terminal statuses) query,
         // `getLatestExecution` without one
-        const search = jest.fn(async (query: string) => {
+        const search = jest.fn(async ({ query }: { query: string }) => {
             if (query.includes('NOT')) return activeExecution ? [activeExecution] : [];
             return [latestEx];
         });
@@ -155,18 +155,18 @@ describe('JobsService', () => {
 
     describe('->getJobsWithExInfoAndTotal', () => {
         let jobsService: JobsService;
-        let searchWithTotal: jest.Mock<(...args: any[]) => Promise<any>>;
+        let search: jest.Mock<(...args: any[]) => Promise<any>>;
         let get: jest.Mock<(...args: any[]) => Promise<any>>;
         let exSearch: jest.Mock<(...args: any[]) => Promise<any>>;
 
         beforeEach(async () => {
             const context = new TestContext('jobs-service') as any;
-            searchWithTotal = jest.fn<(...args: any[]) => Promise<any>>();
+            search = jest.fn<(...args: any[]) => Promise<any>>();
             get = jest.fn<(...args: any[]) => Promise<any>>();
             exSearch = jest.fn<(...args: any[]) => Promise<any>>();
 
             context.stores = {
-                jobsStorage: { searchWithTotal, get },
+                jobsStorage: { search, get },
                 executionStorage: { search: exSearch },
             };
             context.services = { executionService: {} };
@@ -176,12 +176,12 @@ describe('JobsService', () => {
         });
 
         it('should add each job\'s latest ex and keep the total', async () => {
-            searchWithTotal.mockResolvedValue({
+            search.mockResolvedValue({
                 records: [{ job_id: 'job-1' }, { job_id: 'job-2' }],
                 total: 42,
             });
             get.mockImplementation(async (jobId2: string) => ({ job_id: jobId2 }));
-            exSearch.mockImplementation(async (query: string) => (
+            exSearch.mockImplementation(async ({ query }: { query: string }) => (
                 query.includes('job-1') ? [{ ex_id: 'ex-1', _status: 'running' }] : []
             ));
 
@@ -200,16 +200,16 @@ describe('JobsService', () => {
                 ],
                 total: 42,
             });
-            expect(searchWithTotal).toHaveBeenCalledWith({
-                query: 'job_id:*', from: 10, size: 2, sort: '_created:desc'
+            expect(search).toHaveBeenCalledWith({
+                query: 'job_id:*', from: 10, size: 2, sort: '_created:desc', includeTotal: true
             });
-            expect(exSearch).toHaveBeenCalledWith(
-                'job_id: "job-1"', undefined, 1, '_created:desc', ['ex_id', '_status']
-            );
+            expect(exSearch).toHaveBeenCalledWith({
+                query: 'job_id: "job-1"', size: 1, sort: '_created:desc', fields: ['ex_id', '_status']
+            });
         });
 
         it('should return the total for an empty page', async () => {
-            searchWithTotal.mockResolvedValue({ records: [], total: 5 });
+            search.mockResolvedValue({ records: [], total: 5 });
 
             await expect(jobsService.getJobsWithExInfoAndTotal({ query: '*', from: 100, size: 10 }))
                 .resolves.toEqual({ records: [], total: 5 });

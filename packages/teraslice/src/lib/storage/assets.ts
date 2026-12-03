@@ -6,10 +6,10 @@ import {
     filterObject, Logger, pDelay
 } from '@terascope/core-utils';
 import { Context } from '@terascope/job-components';
-import { ClientResponse, AssetRecord } from '@terascope/types';
+import { AssetRecord } from '@terascope/types';
 import {
     TerasliceElasticsearchStorage, TerasliceESStorageConfig,
-    RecordsWithTotal, PageSearch
+    RecordsWithTotal, SearchQuery, buildSearchQuery
 } from './backends/elasticsearch-store.js';
 import { getSources, toRecordsWithTotal } from './utils.js';
 import { S3Store, TerasliceS3StorageConfig } from './backends/s3-store.js';
@@ -31,7 +31,7 @@ export const ASSET_RECORD_FIELDS = Object.keys(assetDataTypeConfig.fields)
     .filter((field) => field !== 'blob');
 
 /**
- * An asset record as `searchWithTotal()` returns it with the default
+ * An asset record as `search()` returns it with the default
  * fields: no `blob`, and `_created` as the ISO string stored in the index.
  */
 export type StoredAssetRecord = Omit<AssetRecord, 'blob' | '_created' | 'external_storage'> & {
@@ -343,29 +343,25 @@ export class AssetsStorage {
         };
     }
 
-    async search(
-        query: string | Record<string, any>,
-        from?: number,
-        size?: number,
-        sort?: string,
-        fields?: string | string[]
-    ): Promise<ClientResponse.SearchResponse<AssetRecord>> {
-        return this.esBackend.search<AssetRecord>(
-            query, from, size, sort, fields
-        );
-    }
-
     /**
-     * Returns one page of asset records and how many match in total. Returns
-     * `ASSET_RECORD_FIELDS` unless `fields` is given, so the `blob` isn't
-     * sent back by default.
+     * Returns the matching asset records, and how many match in total with
+     * `includeTotal`. Returns `ASSET_RECORD_FIELDS` unless `fields` is given,
+     * so the `blob` isn't sent back by default.
      */
-    async searchWithTotal(search: PageSearch): Promise<RecordsWithTotal<StoredAssetRecord>> {
-        const response = await this.esBackend.searchPage<StoredAssetRecord>({
-            ...search,
-            fields: search.fields ?? ASSET_RECORD_FIELDS,
-        });
-        return toRecordsWithTotal(response);
+    async search(
+        search: SearchQuery & { includeTotal: true }
+    ): Promise<RecordsWithTotal<StoredAssetRecord>>;
+    async search(search: SearchQuery & { includeTotal?: false }): Promise<StoredAssetRecord[]>;
+    async search(
+        search: SearchQuery
+    ): Promise<StoredAssetRecord[] | RecordsWithTotal<StoredAssetRecord>> {
+        const response = await this.esBackend.search<StoredAssetRecord>(
+            buildSearchQuery({
+                ...search,
+                fields: search.fields ?? ASSET_RECORD_FIELDS,
+            })
+        );
+        return search.includeTotal ? toRecordsWithTotal(response) : getSources(response);
     }
 
     /**
@@ -432,11 +428,12 @@ export class AssetsStorage {
         const fields = ['id', 'name', 'version', 'platform', 'arch', 'node_version'];
 
         const response = await this.esBackend.search<AssetRecord>(
-            `name:"${name}" AND ${toVersionQuery(version)}`,
-            undefined,
-            10000,
-            sort,
-            fields
+            buildSearchQuery({
+                query: `name:"${name}" AND ${toVersionQuery(version)}`,
+                size: 10000,
+                sort,
+                fields,
+            })
         );
         const assets = getSources(response);
 

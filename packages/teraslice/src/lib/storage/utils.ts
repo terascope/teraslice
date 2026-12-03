@@ -9,7 +9,8 @@ export function getSources<T>(response: ClientResponse.SearchResponse<T>): T[] {
 
 /**
  * The records in a search response and the total number of matching records.
- * The search must count the total (`track_total_hits`), as `searchPage()` does.
+ * The search must count the total (`track_total_hits`), as `buildSearchQuery()`
+ * makes it do with `includeTotal`.
  */
 export function toRecordsWithTotal<T>(
     response: ClientResponse.SearchResponse<T>

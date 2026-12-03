@@ -5,7 +5,7 @@ import { JobConfig } from '@terascope/types';
 import { makeLogger } from '../workers/helpers/terafoundation.js';
 import {
     TerasliceElasticsearchStorage, TerasliceESStorageConfig,
-    RecordsWithTotal, PageSearch
+    RecordsWithTotal, SearchQuery, buildSearchQuery
 } from './backends/elasticsearch-store.js';
 import { getSources, toRecordsWithTotal } from './utils.js';
 
@@ -46,22 +46,21 @@ export class JobsStorage {
         return doc as JobConfig;
     }
 
-    async search(
-        query: string | Record<string, any>,
-        from?: number,
-        size?: number,
-        sort?: string,
-        fields?: string | string[]
-    ): Promise<JobConfig[]> {
-        const response = await this.backend.search<JobConfig>(query, from, size, sort, fields);
-        return getSources(response);
-    }
-
     /**
-     * Returns one page of jobs and how many jobs match in total.
+     * Returns the matching jobs, and how many jobs match in total
+     * with `includeTotal`.
      */
-    async searchWithTotal(search: PageSearch): Promise<RecordsWithTotal<JobConfig>> {
-        return toRecordsWithTotal(await this.backend.searchPage<JobConfig>(search));
+    async search(
+        search: SearchQuery & { includeTotal: true }
+    ): Promise<RecordsWithTotal<JobConfig>>;
+    async search(search: SearchQuery & { includeTotal?: false }): Promise<JobConfig[]>;
+    async search(
+        search: SearchQuery
+    ): Promise<JobConfig[] | RecordsWithTotal<JobConfig>> {
+        const response = await this.backend.search<JobConfig>(
+            buildSearchQuery(search)
+        );
+        return search.includeTotal ? toRecordsWithTotal(response) : getSources(response);
     }
 
     async create(record: ValidatedJobConfig): Promise<JobConfig> {

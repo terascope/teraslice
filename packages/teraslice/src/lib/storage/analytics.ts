@@ -3,7 +3,9 @@ import { pMap, Logger } from '@terascope/core-utils';
 import { Slice, SliceAnalyticsData } from '@terascope/types';
 import { makeLogger } from '../workers/helpers/terafoundation.js';
 import { timeseriesIndex, TimeseriesFormat } from '../utils/date-utils.js';
-import { TerasliceElasticsearchStorage, TerasliceESStorageConfig } from './backends/elasticsearch-store.js';
+import {
+    TerasliceElasticsearchStorage, TerasliceESStorageConfig, buildSearchQuery
+} from './backends/elasticsearch-store.js';
 import { getSources } from './utils.js';
 
 // Module to manager job states in Elasticsearch.
@@ -81,7 +83,11 @@ export class AnalyticsStorage {
         sort?: string,
         fields?: string | string[]
     ) {
-        const response = await this.backend.search(query, from, size, sort, fields);
+        const response = await this.backend.search(
+            buildSearchQuery({
+                query, from, size, sort, fields
+            })
+        );
         return getSources(response);
     }
 

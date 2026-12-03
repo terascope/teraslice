@@ -191,14 +191,8 @@ export class AssetsService {
 
         const requestHandler = handleTerasliceRequest(req, res, 'Could not get assets');
         requestHandler(async () => {
-            const results = await this.assetsStorage.search(
-                query, from, size, sort as string, defaults
-            ) as any;
-
-            const assets = results.hits.hits.map((asset: any) => {
-                const record = asset._source;
-                record.id = asset._id;
-                return record;
+            const assets = await this.assetsStorage.search({
+                query, from, size, sort: sort as string, fields: defaults
             });
 
             const { assetConnectionType } = getBackendConfig(this.context, this.logger);
@@ -216,18 +210,12 @@ export class AssetsService {
         const requestHandler = handleTerasliceRequest(req, res, 'Could not get assets');
 
         requestHandler(async () => {
-            const fields = ['_created', 'name', 'version', 'description', 'node_version', 'platform', 'arch'];
-            const results = await this.assetsStorage.search(
-                query, from, size, sort as string, fields
-            ) as Record<string, any>;
-
-            const mappedRecords = results.hits.hits.map((asset: any) => {
-                const record = asset._source;
-                record.id = asset._id;
-                return record;
+            const fields = ['id', '_created', 'name', 'version', 'description', 'node_version', 'platform', 'arch'];
+            const assets = await this.assetsStorage.search({
+                query, from, size, sort: sort as string, fields
             });
 
-            return this.assetsStorage.withExternalStorage(mappedRecords);
+            return this.assetsStorage.withExternalStorage(assets);
         });
     }
 

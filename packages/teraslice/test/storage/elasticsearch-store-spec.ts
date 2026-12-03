@@ -1,7 +1,9 @@
 import { jest } from '@jest/globals';
 import 'jest-extended';
 import { debugLogger } from '@terascope/core-utils';
-import { TerasliceElasticsearchStorage } from '../../src/lib/storage/backends/elasticsearch-store.js';
+import {
+    TerasliceElasticsearchStorage, buildSearchQuery
+} from '../../src/lib/storage/backends/elasticsearch-store.js';
 
 describe('TerasliceElasticsearchStorage', () => {
     describe('searching', () => {
@@ -30,9 +32,12 @@ describe('TerasliceElasticsearchStorage', () => {
         });
 
         describe('->search', () => {
-            it('should build the query and return the whole response', async () => {
-                await expect(store.search('job_id:*', 0, 2, '_created:desc', ['job_id']))
-                    .resolves.toBe(response);
+            it('should search the store\'s index and return the whole response', async () => {
+                const params = buildSearchQuery({
+                    query: 'job_id:*', from: 0, size: 2, sort: '_created:desc', fields: ['job_id']
+                });
+
+                await expect(store.search(params)).resolves.toBe(response);
 
                 expect(search).toHaveBeenCalledWith({
                     index: 'test__jobs',
@@ -43,46 +48,16 @@ describe('TerasliceElasticsearchStorage', () => {
                     _source_includes: ['job_id'],
                 });
             });
-        });
 
-        describe('->searchPage', () => {
-            it('should ask for an exact total and return the whole response', async () => {
-                await expect(store.searchPage({
-                    query: 'job_id:*', from: 10, size: 2, sort: '_created:desc', fields: ['job_id']
-                })).resolves.toBe(response);
-
-                expect(search).toHaveBeenCalledWith({
-                    index: 'test__jobs',
-                    from: 10,
-                    size: 2,
-                    sort: '_created:desc,job_id:asc',
-                    q: 'job_id:*',
-                    _source_includes: ['job_id'],
-                    track_total_hits: true,
-                });
-            });
-
-            it('should build the same query as search(), plus track_total_hits', async () => {
-                const body = { query: { match_all: {} } };
-
-                await store.searchPage({ query: body, from: 0, size: 100, sort: 'job_id:asc' });
-                await store.search(body, 0, 100, 'job_id:asc');
-
-                expect(search.mock.calls[0][0]).toEqual({
-                    ...search.mock.calls[1][0],
-                    track_total_hits: true,
-                });
-            });
-
-            describe('sort', () => {
+            describe('when counting the total', () => {
                 async function sortFor(sort: string | undefined) {
-                    await store.searchPage({ query: '*', sort });
+                    search.mockClear();
+                    await store.search(buildSearchQuery({ query: '*', sort, includeTotal: true }));
                     return search.mock.calls[0][0].sort;
                 }
 
                 it('should sort by the id field with no sort', async () => {
                     await expect(sortFor(undefined)).resolves.toBe('job_id:asc');
-                    search.mockClear();
                     await expect(sortFor('')).resolves.toBe('job_id:asc');
                 });
 
@@ -93,7 +68,6 @@ describe('TerasliceElasticsearchStorage', () => {
 
                 it('should keep a sort that already sorts by the id field', async () => {
                     await expect(sortFor('job_id:desc')).resolves.toBe('job_id:desc');
-                    search.mockClear();
                     await expect(sortFor('_updated:desc, job_id')).resolves.toBe('_updated:desc, job_id');
                 });
 
@@ -101,16 +75,51 @@ describe('TerasliceElasticsearchStorage', () => {
                     await expect(sortFor('job_id_old:asc')).resolves.toBe('job_id_old:asc,job_id:asc');
                 });
             });
+        });
+    });
 
-            it('should check from, size and sort like search()', async () => {
-                await expect(store.searchPage({ query: '*', from: 1.5 }))
-                    .rejects.toThrow('from parameter must be a integer, got 1.5');
-                await expect(store.searchPage({ query: '*', size: 'ten' as any }))
-                    .rejects.toThrow('size parameter must be a integer, got ten');
-                await expect(store.searchPage({ query: '*', sort: 5 as any }))
-                    .rejects.toThrow('sort parameter must be a string, got 5');
-                expect(search).not.toHaveBeenCalled();
+    describe('buildSearchQuery', () => {
+        it('should build a search with a query string', () => {
+            expect(buildSearchQuery({
+                query: 'job_id:*', from: 10, size: 2, sort: '_created:desc', fields: ['job_id']
+            })).toEqual({
+                from: 10,
+                size: 2,
+                sort: '_created:desc',
+                q: 'job_id:*',
+                _source_includes: ['job_id'],
             });
+        });
+
+        it('should build a search with a request body and default from and size', () => {
+            const body = { query: { match_all: {} } };
+
+            expect(buildSearchQuery({ query: body })).toEqual({
+                from: 0,
+                size: 10000,
+                sort: undefined,
+                body,
+            });
+        });
+
+        it('should ask for an exact total with includeTotal', () => {
+            const search = {
+                query: 'job_id:*', from: 10, size: 2, sort: '_created:desc', fields: ['job_id']
+            };
+
+            expect(buildSearchQuery({ ...search, includeTotal: true })).toEqual({
+                ...buildSearchQuery(search),
+                track_total_hits: true,
+            });
+        });
+
+        it('should check from, size and sort', () => {
+            expect(() => buildSearchQuery({ query: '*', from: 1.5 }))
+                .toThrow('from parameter must be a integer, got 1.5');
+            expect(() => buildSearchQuery({ query: '*', size: 'ten' as any }))
+                .toThrow('size parameter must be a integer, got ten');
+            expect(() => buildSearchQuery({ query: '*', sort: 5 as any }))
+                .toThrow('sort parameter must be a string, got 5');
         });
     });
 

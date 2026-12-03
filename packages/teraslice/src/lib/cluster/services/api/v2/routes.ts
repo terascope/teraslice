@@ -221,7 +221,9 @@ export function createV2Registry(
 
         if (ex === undefined) {
             const jobs = await pagedSearch(
-                () => api.jobsStorage.searchWithTotal({ query: searchQuery, from, size, sort })
+                () => api.jobsStorage.search({
+                    query: searchQuery, from, size, sort, includeTotal: true
+                })
             );
             return mapRecords(jobs, fromStorage);
         }
@@ -261,7 +263,9 @@ export function createV2Registry(
         const searchQuery = addFilterToQuery(partialQuery, query.filter ?? '');
 
         const executions = await pagedSearch(
-            () => api.executionStorage.searchWithTotal({ query: searchQuery, from, size, sort })
+            () => api.executionStorage.search({
+                query: searchQuery, from, size, sort, includeTotal: true
+            })
         );
         return mapRecords(executions, fromStorage);
     }
@@ -272,8 +276,8 @@ export function createV2Registry(
     ): Promise<RecordsWithTotal<Teraslice.Api.V2.SliceStateRecord>> {
         const errorQuery = addFilterToQuery(`state:error AND ex_id:"${exId}"`, filter ?? '');
         return pagedSearch(
-            () => api.stateStorage.searchWithTotal({
-                query: errorQuery, from, size, sort: sortOrDefault(sort)
+            () => api.stateStorage.search({
+                query: errorQuery, from, size, sort: sortOrDefault(sort), includeTotal: true
             })
         );
     }

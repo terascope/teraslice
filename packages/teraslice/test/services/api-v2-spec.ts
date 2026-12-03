@@ -70,7 +70,7 @@ const sliceErrors = [{
     _updated: '2026-11-05T00:00:01.000Z',
     error: 'Error: boom\n    at ...',
 }];
-/** A storage `searchWithTotal()` result */
+/** A storage `search({ includeTotal: true })` result */
 function withTotal<T>(records: T[], total = records.length) {
     return { records, total };
 }
@@ -474,7 +474,7 @@ describe('HTTP API v2', () => {
     });
 
     describe('/v2/jobs', () => {
-        const searchWithTotal = jest.fn<(...args: any[]) => Promise<any>>();
+        const storageSearch = jest.fn<(...args: any[]) => Promise<any>>();
         const get = jest.fn<(...args: any[]) => Promise<any>>();
         const submitJob = jest.fn<(...args: any[]) => Promise<any>>();
         const updateJob = jest.fn<(...args: any[]) => Promise<any>>();
@@ -486,7 +486,7 @@ describe('HTTP API v2', () => {
         const getJobsWithExInfoAndTotal = jest.fn<(...args: any[]) => Promise<any>>();
 
         beforeAll(() => {
-            context.stores.jobsStorage.searchWithTotal = searchWithTotal;
+            context.stores.jobsStorage.search = storageSearch;
             context.stores.jobsStorage.get = get;
             context.services.jobsService.submitJob = submitJob;
             context.services.jobsService.updateJob = updateJob;
@@ -499,7 +499,7 @@ describe('HTTP API v2', () => {
         });
 
         beforeEach(() => {
-            searchWithTotal.mockReset().mockResolvedValue(withTotal([job]));
+            storageSearch.mockReset().mockResolvedValue(withTotal([job]));
             get.mockReset().mockResolvedValue({ job_id: 'job-1' });
             submitJob.mockReset().mockResolvedValue({ job_id: 'job-1' });
             updateJob.mockReset().mockResolvedValue({ job_id: 'job-1' });
@@ -517,8 +517,9 @@ describe('HTTP API v2', () => {
 
                 expect(response.statusCode).toEqual(200);
                 expect(response.body).toEqual({ data: [job], pagination: pagination() });
-                expect(searchWithTotal).toHaveBeenCalledWith({
-                    query: `job_id:* AND ${notDeleted}`, from: 0, size: 100, sort: '_updated:desc'
+                expect(storageSearch).toHaveBeenCalledWith({
+                    query: `job_id:* AND ${notDeleted}`, from: 0, size: 100, sort: '_updated:desc',
+                    includeTotal: true,
                 });
             });
 
@@ -528,11 +529,12 @@ describe('HTTP API v2', () => {
                 });
 
                 expect(response.statusCode).toEqual(200);
-                expect(searchWithTotal).toHaveBeenCalledWith({
+                expect(storageSearch).toHaveBeenCalledWith({
                     query: `job_id:* AND !active:false AND ${notDeleted}`,
                     from: 0,
                     size: 100,
                     sort: '_updated:desc',
+                    includeTotal: true,
                 });
             });
 
@@ -545,11 +547,12 @@ describe('HTTP API v2', () => {
                 });
 
                 expect(response.statusCode).toEqual(200);
-                expect(searchWithTotal).toHaveBeenCalledWith({
+                expect(storageSearch).toHaveBeenCalledWith({
                     query: '(job_id:* AND active:false AND _deleted:true) AND (name:foo)',
                     from: 10,
                     size: 5,
                     sort: 'name:asc',
+                    includeTotal: true,
                 });
             });
 
@@ -605,11 +608,11 @@ describe('HTTP API v2', () => {
                 const response = await request('GET', '/v2/jobs', { searchParams: { size: '50000' } });
 
                 expect(response.statusCode).toEqual(200);
-                expect(searchWithTotal.mock.calls[0][0].size).toBe(50000);
+                expect(storageSearch.mock.calls[0][0].size).toBe(50000);
             });
 
             it('should explain a page past max_result_window', async () => {
-                searchWithTotal.mockRejectedValue(makeResultWindowError(10000, 10100));
+                storageSearch.mockRejectedValue(makeResultWindowError(10000, 10100));
 
                 const response = await request('GET', '/v2/jobs', { searchParams: { from: '10000' } });
 
@@ -629,7 +632,7 @@ describe('HTTP API v2', () => {
             });
 
             it('should report the total and whether there are more pages', async () => {
-                searchWithTotal.mockResolvedValue(withTotal([job, job], 5));
+                storageSearch.mockResolvedValue(withTotal([job, job], 5));
 
                 const first = await request('GET', '/v2/jobs', { searchParams: { size: '2' } });
                 const last = await request('GET', '/v2/jobs', {
@@ -657,7 +660,7 @@ describe('HTTP API v2', () => {
             });
 
             it('should return just the total for size=0', async () => {
-                searchWithTotal.mockResolvedValue(withTotal([], 12));
+                storageSearch.mockResolvedValue(withTotal([], 12));
 
                 const response = await request('GET', '/v2/jobs', { searchParams: { size: '0' } });
 
@@ -666,13 +669,13 @@ describe('HTTP API v2', () => {
                     data: [],
                     pagination: pagination({ total: 12, size: 0, has_more: true }),
                 });
-                expect(searchWithTotal.mock.calls[0][0].size).toBe(0);
+                expect(storageSearch.mock.calls[0][0].size).toBe(0);
             });
 
             it('should use the default sort for an empty ?sort, like v1', async () => {
                 await request('GET', '/v2/jobs', { searchParams: { sort: '' } });
 
-                expect(searchWithTotal.mock.calls[0][0].sort).toBe('_updated:desc');
+                expect(storageSearch.mock.calls[0][0].sort).toBe('_updated:desc');
             });
 
             it.each([
@@ -683,7 +686,7 @@ describe('HTTP API v2', () => {
                 const response = await request('GET', '/v2/jobs', { searchParams: { sort } });
 
                 expect(response.statusCode).toEqual(200);
-                expect(searchWithTotal.mock.calls[0][0].sort).toBe(sort);
+                expect(storageSearch.mock.calls[0][0].sort).toBe(sort);
             });
 
             it.each([
@@ -710,7 +713,7 @@ describe('HTTP API v2', () => {
                 expect(response.statusCode).toEqual(400);
                 expect(response.body.message).toContain('Invalid request query');
                 expect(response.body.message).toContain(key);
-                expect(searchWithTotal).not.toHaveBeenCalled();
+                expect(storageSearch).not.toHaveBeenCalled();
             });
         });
 
@@ -1041,7 +1044,7 @@ describe('HTTP API v2', () => {
         const setLogLevel = jest.fn<(...args: any[]) => Promise<any>>();
         const getControllerStats = jest.fn<(...args: any[]) => Promise<any>>();
         const getSliceTap = jest.fn<(...args: any[]) => Promise<any>>();
-        const searchWithTotal = jest.fn<(...args: any[]) => Promise<any>>();
+        const storageSearch = jest.fn<(...args: any[]) => Promise<any>>();
         const jobsGet = jest.fn<(...args: any[]) => Promise<any>>();
 
         const workerMocks = { add: addWorkers, remove: removeWorkers, total: setWorkers };
@@ -1060,7 +1063,7 @@ describe('HTTP API v2', () => {
             context.services.executionService.setLogLevel = setLogLevel;
             context.services.executionService.getControllerStats = getControllerStats;
             context.services.executionService.getSliceTap = getSliceTap;
-            context.stores.stateStorage.searchWithTotal = searchWithTotal;
+            context.stores.stateStorage.search = storageSearch;
             context.stores.jobsStorage.get = jobsGet;
         });
 
@@ -1080,7 +1083,7 @@ describe('HTTP API v2', () => {
             setLogLevel.mockReset();
             getControllerStats.mockReset().mockResolvedValue([{ ex_id: exId }]);
             getSliceTap.mockReset().mockResolvedValue(Buffer.from(JSON.stringify(tapResult)));
-            searchWithTotal.mockReset().mockResolvedValue(withTotal(sliceErrors));
+            storageSearch.mockReset().mockResolvedValue(withTotal(sliceErrors));
         });
 
         const latestExRoutes = [
@@ -1105,7 +1108,7 @@ describe('HTTP API v2', () => {
             expect(pauseExecution).not.toHaveBeenCalled();
             expect(stopExecution).not.toHaveBeenCalled();
             expect(getControllerStats).not.toHaveBeenCalled();
-            expect(searchWithTotal).not.toHaveBeenCalled();
+            expect(storageSearch).not.toHaveBeenCalled();
             expect(getSliceTap).not.toHaveBeenCalled();
         });
 
@@ -1281,8 +1284,9 @@ describe('HTTP API v2', () => {
 
             expect(response.statusCode).toEqual(200);
             expect(response.body).toEqual({ data: sliceErrors, pagination: pagination() });
-            expect(searchWithTotal).toHaveBeenCalledWith({
-                query: `state:error AND ex_id:"${exId}"`, from: 0, size: 100, sort: '_updated:desc'
+            expect(storageSearch).toHaveBeenCalledWith({
+                query: `state:error AND ex_id:"${exId}"`, from: 0, size: 100, sort: '_updated:desc',
+                includeTotal: true,
             });
         });
 
@@ -1469,21 +1473,21 @@ describe('HTTP API v2', () => {
     });
 
     describe('GET /v2/ex', () => {
-        const searchWithTotal = jest.fn<(...args: any[]) => Promise<any>>();
-        const stateSearchWithTotal = jest.fn<(...args: any[]) => Promise<any>>();
+        const storageSearch = jest.fn<(...args: any[]) => Promise<any>>();
+        const stateSearch = jest.fn<(...args: any[]) => Promise<any>>();
         const getExecutionContext = jest.fn<(...args: any[]) => Promise<any>>();
         const getLatestExecutionId = jest.fn<(...args: any[]) => Promise<any>>();
 
         beforeAll(() => {
-            context.stores.executionStorage.searchWithTotal = searchWithTotal;
-            context.stores.stateStorage.searchWithTotal = stateSearchWithTotal;
+            context.stores.executionStorage.search = storageSearch;
+            context.stores.stateStorage.search = stateSearch;
             context.services.executionService.getExecutionContext = getExecutionContext;
             context.services.jobsService.getLatestExecutionId = getLatestExecutionId;
         });
 
         beforeEach(() => {
-            searchWithTotal.mockReset().mockResolvedValue(withTotal([execution]));
-            stateSearchWithTotal.mockReset().mockResolvedValue(withTotal(sliceErrors));
+            storageSearch.mockReset().mockResolvedValue(withTotal([execution]));
+            stateSearch.mockReset().mockResolvedValue(withTotal(sliceErrors));
             getExecutionContext.mockReset().mockResolvedValue(execution);
             getLatestExecutionId.mockReset();
         });
@@ -1493,8 +1497,9 @@ describe('HTTP API v2', () => {
 
             expect(response.statusCode).toEqual(200);
             expect(response.body).toEqual({ data: [execution], pagination: pagination() });
-            expect(searchWithTotal).toHaveBeenCalledWith({
-                query: `ex_id:* AND ${notDeleted}`, from: 0, size: 100, sort: '_updated:desc'
+            expect(storageSearch).toHaveBeenCalledWith({
+                query: `ex_id:* AND ${notDeleted}`, from: 0, size: 100, sort: '_updated:desc',
+                includeTotal: true,
             });
         });
 
@@ -1504,11 +1509,12 @@ describe('HTTP API v2', () => {
             });
 
             expect(response.statusCode).toEqual(200);
-            expect(searchWithTotal).toHaveBeenCalledWith({
+            expect(storageSearch).toHaveBeenCalledWith({
                 query: `ex_id:* AND job_id:"job-1" AND (_status:"running" OR _status:"failing") AND ${notDeleted}`,
                 from: 0,
                 size: 100,
                 sort: '_updated:desc',
+                includeTotal: true,
             });
         });
 
@@ -1517,7 +1523,7 @@ describe('HTTP API v2', () => {
 
             expect(response.statusCode).toEqual(400);
             expect(response.body.message).toContain(param);
-            expect(searchWithTotal).not.toHaveBeenCalled();
+            expect(storageSearch).not.toHaveBeenCalled();
         });
 
         it.each(['/v2/ex', '/v2/txt/ex'])('%s should respond with a 400 for an unknown status', async (path) => {
@@ -1525,11 +1531,11 @@ describe('HTTP API v2', () => {
 
             expect(response.statusCode).toEqual(400);
             expect(response.body.message).toInclude('Unknown status "borked". Expected:');
-            expect(searchWithTotal).not.toHaveBeenCalled();
+            expect(storageSearch).not.toHaveBeenCalled();
         });
 
         it('should report the total and whether there are more pages', async () => {
-            searchWithTotal.mockResolvedValue(withTotal([execution], 3));
+            storageSearch.mockResolvedValue(withTotal([execution], 3));
 
             const response = await request('GET', '/v2/ex', {
                 searchParams: { from: '1', size: '1' }
@@ -1541,7 +1547,7 @@ describe('HTTP API v2', () => {
         });
 
         it('should explain a page past max_result_window', async () => {
-            searchWithTotal.mockRejectedValue(makeResultWindowError(10000, 10100));
+            storageSearch.mockRejectedValue(makeResultWindowError(10000, 10100));
 
             const response = await request('GET', '/v2/ex', { searchParams: { from: '10000' } });
 
@@ -1597,11 +1603,12 @@ describe('HTTP API v2', () => {
                     data: sliceErrors,
                     pagination: pagination({ size: 10 }),
                 });
-                expect(stateSearchWithTotal).toHaveBeenCalledWith({
+                expect(stateSearch).toHaveBeenCalledWith({
                     query: '(state:error AND ex_id:"ex-2") AND (slicer_id:1)',
                     from: 0,
                     size: 10,
                     sort: '_updated:desc',
+                    includeTotal: true,
                 });
                 expect(getLatestExecutionId).not.toHaveBeenCalled();
                 expect(getExecutionContext).toHaveBeenCalledWith('ex-2');
@@ -1614,11 +1621,11 @@ describe('HTTP API v2', () => {
 
                 expect(response.statusCode).toEqual(404);
                 expect(response.body.message).toContain('Execution "nope" was not found');
-                expect(stateSearchWithTotal).not.toHaveBeenCalled();
+                expect(stateSearch).not.toHaveBeenCalled();
             });
 
             it('should return an empty page for an execution with no errors', async () => {
-                stateSearchWithTotal.mockResolvedValue(withTotal([]));
+                stateSearch.mockResolvedValue(withTotal([]));
 
                 const response = await request('GET', '/v2/ex/ex-2/errors');
 
@@ -1627,7 +1634,7 @@ describe('HTTP API v2', () => {
             });
 
             it('should pass a total past 10,000 through', async () => {
-                stateSearchWithTotal.mockResolvedValue(withTotal(sliceErrors, 12000));
+                stateSearch.mockResolvedValue(withTotal(sliceErrors, 12000));
 
                 const response = await request('GET', '/v2/ex/ex-2/errors', {
                     searchParams: { size: '1' }
@@ -1644,11 +1651,11 @@ describe('HTTP API v2', () => {
                 });
 
                 expect(response.statusCode).toEqual(400);
-                expect(stateSearchWithTotal).not.toHaveBeenCalled();
+                expect(stateSearch).not.toHaveBeenCalled();
             });
 
             it('should explain a page past max_result_window', async () => {
-                stateSearchWithTotal.mockRejectedValue(makeResultWindowError(10000, 10100));
+                stateSearch.mockRejectedValue(makeResultWindowError(10000, 10100));
 
                 const response = await request('GET', '/v2/ex/ex-2/errors', {
                     searchParams: { from: '10000' }
@@ -1661,9 +1668,9 @@ describe('HTTP API v2', () => {
     });
 
     describe('GET /v2/txt/*', () => {
-        const jobsSearchWithTotal = jest.fn<(...args: any[]) => Promise<any>>();
+        const jobsSearch = jest.fn<(...args: any[]) => Promise<any>>();
         const getJobsWithExInfoAndTotal = jest.fn<(...args: any[]) => Promise<any>>();
-        const exSearchWithTotal = jest.fn<(...args: any[]) => Promise<any>>();
+        const exSearch = jest.fn<(...args: any[]) => Promise<any>>();
         const findAllWorkers = jest.fn<(...args: any[]) => any>();
         const getClusterState = jest.fn<(...args: any[]) => any>();
         const getControllerStats = jest.fn<(...args: any[]) => Promise<any>>();
@@ -1702,19 +1709,19 @@ describe('HTTP API v2', () => {
         };
 
         beforeAll(() => {
-            context.stores.jobsStorage.searchWithTotal = jobsSearchWithTotal;
+            context.stores.jobsStorage.search = jobsSearch;
             context.services.jobsService.getJobsWithExInfoAndTotal = getJobsWithExInfoAndTotal;
-            context.stores.executionStorage.searchWithTotal = exSearchWithTotal;
+            context.stores.executionStorage.search = exSearch;
             context.services.executionService.findAllWorkers = findAllWorkers;
             context.services.clusterService.getClusterState = getClusterState;
             context.services.executionService.getControllerStats = getControllerStats;
         });
 
         beforeEach(() => {
-            jobsSearchWithTotal.mockReset().mockResolvedValue(withTotal([job]));
+            jobsSearch.mockReset().mockResolvedValue(withTotal([job]));
             getJobsWithExInfoAndTotal.mockReset()
                 .mockResolvedValue(withTotal([{ ...job, ex: { _status: 'running' } }]));
-            exSearchWithTotal.mockReset().mockResolvedValue(withTotal([execution]));
+            exSearch.mockReset().mockResolvedValue(withTotal([execution]));
             findAllWorkers.mockReset().mockReturnValue(workers);
             getClusterState.mockReset().mockReturnValue({
                 'node-b': { ...node, node_id: 'node-b', active: [{}, {}] },
@@ -1751,7 +1758,7 @@ describe('HTTP API v2', () => {
 
         describe('GET /v2/txt/jobs', () => {
             it('should print v1\'s default columns, the footer and the paging headers', async () => {
-                jobsSearchWithTotal.mockResolvedValue(withTotal([job], 3));
+                jobsSearch.mockResolvedValue(withTotal([job], 3));
 
                 const response = await requestText('/txt/jobs', { size: '1' });
                 const { rows, footer } = parseTable(response.body);
@@ -1774,11 +1781,12 @@ describe('HTTP API v2', () => {
                     active: 'true', from: '5', size: '5', sort: 'name:asc', filter: 'name:"a"'
                 });
 
-                expect(jobsSearchWithTotal).toHaveBeenCalledWith({
+                expect(jobsSearch).toHaveBeenCalledWith({
                     query: `(job_id:* AND !active:false AND ${notDeleted}) AND (name:"a")`,
                     from: 5,
                     size: 5,
                     sort: 'name:asc',
+                    includeTotal: true,
                 });
             });
 
@@ -1789,7 +1797,7 @@ describe('HTTP API v2', () => {
             });
 
             it('should print only the rows of the fields asked for with headers=false', async () => {
-                jobsSearchWithTotal.mockResolvedValue(withTotal([job], 3));
+                jobsSearch.mockResolvedValue(withTotal([job], 3));
 
                 const response = await requestText('/txt/jobs', { fields: 'name,job_id', headers: 'false' });
 
@@ -1805,7 +1813,7 @@ describe('HTTP API v2', () => {
                 expect(response.statusCode).toEqual(200);
                 expect(parseTable(response.body).rows[2]).toEqual(['job-1', 'running', 'N/A']);
                 expect(getJobsWithExInfoAndTotal.mock.calls[0][0].exFields).toEqual(['_status', 'metadata.foo']);
-                expect(jobsSearchWithTotal).not.toHaveBeenCalled();
+                expect(jobsSearch).not.toHaveBeenCalled();
             });
 
             it('should fetch every execution field for an ex column, and print it as JSON', async () => {
@@ -1823,7 +1831,7 @@ describe('HTTP API v2', () => {
 
                 expect(response.statusCode).toEqual(200);
                 expect(getJobsWithExInfoAndTotal).not.toHaveBeenCalled();
-                expect(jobsSearchWithTotal).toHaveBeenCalled();
+                expect(jobsSearch).toHaveBeenCalled();
             });
 
             it('should reject ?ex, since the columns pick the execution fields', async () => {
@@ -1855,7 +1863,7 @@ describe('HTTP API v2', () => {
                 const response = await requestText('/txt/ex', { job_id: 'job-1', deleted: 'true' });
 
                 expect(parseTable(response.body).rows[0].at(-1)).toBe('_deleted_on');
-                expect(exSearchWithTotal.mock.calls[0][0].query).toBe('ex_id:* AND job_id:"job-1" AND _deleted:true');
+                expect(exSearch.mock.calls[0][0].query).toBe('ex_id:* AND job_id:"job-1" AND _deleted:true');
             });
         });
 

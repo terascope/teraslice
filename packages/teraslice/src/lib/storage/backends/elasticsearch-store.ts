@@ -80,22 +80,82 @@ export interface RecordsWithTotal<T> {
     total: number;
 }
 
-/** One page to search for, for `searchPage()` */
-export interface PageSearch {
+/** What to search for, for `buildSearchQuery()` */
+export interface SearchQuery {
     /** A Lucene query string (sent as `q`) or a request body */
     query: string | Record<string, any>;
     /** Number of matching records to skip */
     from?: number;
     /** Number of records to return. `DEFAULT_SEARCH_SIZE` by default */
     size?: number;
-    /**
-     * `field:asc` or `field:desc`, comma-separated. The store's id field is
-     * added at the end, if it isn't in it, so the order is the same on every
-     * search.
-     */
+    /** `field:asc` or `field:desc`, comma-separated */
     sort?: string;
     /** The fields of each record to return. All of them by default */
     fields?: string | string[];
+    /**
+     * Count every matching record (`track_total_hits: true`), so `hits.total`
+     * is exact. `search()` then also sorts by the store's id field last.
+     */
+    includeTotal?: boolean;
+}
+
+/**
+ * Builds the params for `TerasliceElasticsearchStorage.search()`
+ */
+export function buildSearchQuery({
+    query,
+    from = 0,
+    size = DEFAULT_SEARCH_SIZE,
+    sort,
+    fields,
+    includeTotal,
+}: SearchQuery): ClientParams.SearchParams {
+    if (from != null && !isInteger(from)) {
+        throw new Error(`from parameter must be a integer, got ${from}`);
+    }
+    if (size != null && !isInteger(size)) {
+        throw new Error(`size parameter must be a integer, got ${size}`);
+    }
+    if (sort != null && !isString(sort)) {
+        throw new Error(`sort parameter must be a string, got ${sort}`);
+    }
+
+    const esQuery: ClientParams.SearchParams = {
+        from,
+        size,
+        sort,
+    };
+
+    if (typeof query === 'string') {
+        esQuery.q = query;
+    } else {
+        esQuery.body = query;
+    }
+
+    if (fields) {
+        esQuery._source_includes = fields;
+    }
+
+    if (includeTotal) {
+        esQuery.track_total_hits = true;
+    }
+
+    return esQuery;
+}
+
+/**
+ * Adds `<idField>:asc` to the end of the sort, unless it already sorts by
+ * the id field. The id is unique, so no two records tie, and every search
+ * returns them in the same order, so paging with `from` doesn't skip or
+ * repeat records that tie on `sort`.
+ */
+function withIdSort(sort: string | undefined, idField: string): string {
+    if (!sort) return `${idField}:asc`;
+
+    const sortsById = sort.split(',')
+        .some((entry) => entry.split(':')[0].trim() === idField);
+
+    return sortsById ? sort : `${sort},${idField}:asc`;
 }
 
 export interface TerasliceStorageOptions {
@@ -252,102 +312,21 @@ export class TerasliceElasticsearchStorage {
     }
 
     /**
-     * Searches and returns the whole search response
+     * Searches the store's index and returns the whole search response.
+     * Build `params` with `buildSearchQuery()`. A search that counts the total
+     * (`track_total_hits`) is for one page, so its sort ends with the id field
+     * to keep the order the same from page to page.
      */
     async search<T = Record<string, any>>(
-        query: string | Record<string, any>,
-        from = 0,
-        size = DEFAULT_SEARCH_SIZE,
-        sort?: string,
-        fields?: string | string[],
-        index = this.defaultIndexName
+        params: ClientParams.SearchParams
     ): Promise<ClientResponse.SearchResponse<T>> {
-        const esQuery = this._buildSearchQuery(query, from, size, sort, fields, index);
-        return this._search<T>(esQuery);
-    }
-
-    /**
-     * Searches for one page of records and returns the whole search response.
-     * The sort ends with the id field, so paging is stable, and `hits.total`
-     * is exact (`track_total_hits: true`).
-     */
-    async searchPage<T = Record<string, any>>({
-        query,
-        from = 0,
-        size = DEFAULT_SEARCH_SIZE,
-        sort,
-        fields,
-    }: PageSearch): Promise<ClientResponse.SearchResponse<T>> {
-        const esQuery = this._buildSearchQuery(
-            query, from, size, sort, fields, this.defaultIndexName
-        );
-        esQuery.sort = this._withIdSort(sort);
-        esQuery.track_total_hits = true;
-
-        return this._search<T>(esQuery);
-    }
-
-    /**
-     * The api is created with `full_response: true`, so its `search()`
-     * always returns the whole search response
-     */
-    private async _search<T>(
-        esQuery: ClientParams.SearchParams
-    ): Promise<ClientResponse.SearchResponse<T>> {
-        return this.api.search(esQuery) as Promise<ClientResponse.SearchResponse<T>>;
-    }
-
-    /**
-     * Adds `<idField>:asc` to the end of the sort, unless it already sorts by
-     * the id field. The id is unique, so no two records tie, and every search
-     * returns them in the same order, so paging with `from` doesn't skip or
-     * repeat records that tie on `sort`.
-     */
-    private _withIdSort(sort: string | undefined): string {
-        if (!sort) return `${this.idField}:asc`;
-
-        const sortsById = sort.split(',')
-            .some((entry) => entry.split(':')[0].trim() === this.idField);
-
-        return sortsById ? sort : `${sort},${this.idField}:asc`;
-    }
-
-    private _buildSearchQuery(
-        query: string | Record<string, any>,
-        from: number,
-        size: number,
-        sort: string | undefined,
-        fields: string | string[] | undefined,
-        index: string
-    ): ClientParams.SearchParams {
-        if (from != null && !isInteger(from)) {
-            throw new Error(`from parameter must be a integer, got ${from}`);
-        }
-        if (size != null && !isInteger(size)) {
-            throw new Error(`size parameter must be a integer, got ${size}`);
-        }
-        if (sort != null && !isString(sort)) {
-            throw new Error(`sort parameter must be a string, got ${sort}`);
-        }
-
-        const esQuery: ClientParams.SearchParams = {
-            index,
-            from,
-            size,
-            sort,
-        };
-
-        if (typeof query === 'string') {
-            esQuery.q = query;
-        } else {
-            esQuery.body = query;
-        }
-
-        if (fields) {
-            esQuery._source_includes = fields;
-        }
-
-        return esQuery;
+        // the api is created with `full_response: true`, so its `search()`
+        // always returns the whole search response
+        return this.api.search({
+            ...params,
+            index: this.defaultIndexName,
+            sort: params.track_total_hits ? withIdSort(params.sort, this.idField) : params.sort,
+        }) as Promise<ClientResponse.SearchResponse<T>>;
     }
 
     /*
