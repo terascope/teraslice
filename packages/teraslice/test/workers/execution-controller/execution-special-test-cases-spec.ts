@@ -6,8 +6,8 @@ import { ExecutionConfig } from '@terascope/types';
 import { TestContext } from '../helpers/index.js';
 import { makeShutdownEarlyFn, getTestCases, ShutdownFn } from '../helpers/execution-controller-helper.js';
 import { ExecutionController } from '../../../src/lib/workers/execution-controller/index.js';
-import { findPort } from '../../../src/lib/utils/port_utils.js';
-import { newId } from '../../../src/lib/utils/id_utils.js';
+import { findPort } from '../../../src/lib/utils/port-utils.js';
+import { newId } from '../../../src/lib/utils/id-utils.js';
 import { ExecutionStorage, StateStorage } from '../../../src/lib/storage/index.js';
 
 const ExecutionControllerClient = ExController.Client;

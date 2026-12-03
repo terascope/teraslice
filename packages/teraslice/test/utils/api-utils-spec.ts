@@ -4,7 +4,7 @@ import type { TerasliceApiV2 } from '@terascope/types';
 import {
     createJobActiveQuery, addDeletedToQuery, getSliceTapOptions, makeTable,
     explainResultWindowError, printTable, printPagedTable, nextPageQuery
-} from '../../src/lib/utils/api_utils.js';
+} from '../../src/lib/utils/api-utils.js';
 import { paginationHeaders, paginationResponseHeaders } from '../../src/lib/utils/pagination.js';
 import { makeResultWindowError } from './search-errors.js';
 

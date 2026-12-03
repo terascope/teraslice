@@ -2,7 +2,7 @@ import 'jest-extended';
 import { z } from 'zod';
 import { TerasliceApiV2 } from '@terascope/types';
 import { generateV2DocTables } from '../../src/lib/cluster/services/api/v2/docs-tables.js';
-import { createRouteRegistry } from '../../src/lib/utils/v2_routes.js';
+import { createRouteRegistry } from '../../src/lib/utils/v2-routes.js';
 
 describe('v2 API doc tables', () => {
     const tables = generateV2DocTables();

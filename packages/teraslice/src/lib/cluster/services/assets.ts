@@ -12,7 +12,7 @@ import { getBackendConfig } from '../../storage/assets.js';
 import {
     makeTable, handleTerasliceRequest, getSearchOptions,
     sendError,
-} from '../../utils/api_utils.js';
+} from '../../utils/api-utils.js';
 import { createV2AssetRegistry } from './api/v2/asset-routes.js';
 import { TerasliceRequest, TerasliceResponse } from '../../../interfaces.js';
 

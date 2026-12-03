@@ -2,7 +2,7 @@ import {
     logError, isEmpty, isPlainObject
 } from '@terascope/core-utils';
 import { shutdownHandler } from './dist/src/lib/workers/helpers/worker-shutdown.js';
-import { safeDecode } from './dist/src/lib/utils/encoding_utils.js';
+import { safeDecode } from './dist/src/lib/utils/encoding-utils.js';
 import { makeExecutionContext } from './dist/src/lib/workers/context/execution-context.js';
 import { makeTerafoundationContext } from './dist/src/lib/workers/context/terafoundation-context.js';
 import { ExecutionController } from './dist/src/lib/workers/execution-controller/index.js';

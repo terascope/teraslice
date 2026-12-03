@@ -1,8 +1,8 @@
 #!/usr/bin/env node
 import util from 'node:util';
 import { ClusterContext } from 'terafoundation';
-import { safeEncode, safeDecode } from './dist/src/lib/utils/encoding_utils.js';
-import { nodeMaster } from './dist/src/lib/cluster/node_master.js';
+import { safeEncode, safeDecode } from './dist/src/lib/utils/encoding-utils.js';
+import { nodeMaster } from './dist/src/lib/cluster/node-master.js';
 import { getTerasliceConfig } from './dist/src/lib/config/index.js';
 
 const assignment = process.env.assignment || process.env.NODE_TYPE;

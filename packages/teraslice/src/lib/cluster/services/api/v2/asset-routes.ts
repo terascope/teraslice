@@ -2,11 +2,11 @@ import type { Readable } from 'node:stream';
 import { TerasliceApiV2 } from '@terascope/types';
 import type { TerasliceRequest } from '../../../../../interfaces.js';
 import type { AssetsStorage } from '../../../../storage/index.js';
-import { addFilterToQuery } from '../../../../utils/api_utils.js';
+import { addFilterToQuery } from '../../../../utils/api-utils.js';
 import { toPage } from '../../../../utils/pagination.js';
 import {
     createRouteRegistry, withStatus, type RouteRegistry, type Parsed, type TextResult
-} from '../../../../utils/v2_routes.js';
+} from '../../../../utils/v2-routes.js';
 import {
     txtRouteSpec, toTextTable, sortOrDefault, pagedSearch
 } from './route-utils.js';

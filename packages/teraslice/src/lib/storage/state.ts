@@ -4,12 +4,12 @@ import {
     isRetryableError, parseErrorInfo, isTest,
     times, getFullErrorStack, Logger, isKey
 } from '@terascope/core-utils';
-import { timeseriesIndex, TimeseriesFormat } from '../utils/date_utils.js';
+import { timeseriesIndex, TimeseriesFormat } from '../utils/date-utils.js';
 import { makeLogger } from '../workers/helpers/terafoundation.js';
 import {
     TerasliceElasticsearchStorage, TerasliceESStorageConfig,
     RecordsWithTotal, PageSearch
-} from './backends/elasticsearch_store.js';
+} from './backends/elasticsearch-store.js';
 
 export const SliceState = Object.freeze({
     pending: 'pending',

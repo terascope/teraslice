@@ -6,7 +6,7 @@ import { makeLogger } from '../workers/helpers/terafoundation.js';
 import {
     TerasliceElasticsearchStorage, TerasliceESStorageConfig,
     RecordsWithTotal, PageSearch
-} from './backends/elasticsearch_store.js';
+} from './backends/elasticsearch-store.js';
 
 export class JobsStorage {
     private backend: TerasliceElasticsearchStorage;

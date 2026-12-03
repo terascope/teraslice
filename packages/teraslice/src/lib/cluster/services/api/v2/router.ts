@@ -3,7 +3,7 @@ import { createRequire } from 'node:module';
 import { readFileSync } from 'node:fs';
 import type { ApiService } from '../api.js';
 import type { TerasliceRequest, TerasliceResponse } from '../../../../../interfaces.js';
-import { handleTerasliceRequest, sendError } from '../../../../utils/api_utils.js';
+import { handleTerasliceRequest, sendError } from '../../../../utils/api-utils.js';
 import { createV2Registry } from './routes.js';
 import { createV2AssetRegistry } from './asset-routes.js';
 import { generateV2Spec } from './openapi.js';

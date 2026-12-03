@@ -1,7 +1,7 @@
 import { jest } from '@jest/globals';
 import 'jest-extended';
 import { debugLogger } from '@terascope/core-utils';
-import { TerasliceElasticsearchStorage } from '../../src/lib/storage/backends/elasticsearch_store.js';
+import { TerasliceElasticsearchStorage } from '../../src/lib/storage/backends/elasticsearch-store.js';
 
 describe('TerasliceElasticsearchStorage', () => {
     describe('->searchWithTotal', () => {

@@ -20,7 +20,7 @@ import { ExecutionAnalytics } from './execution-analytics.js';
 import { SliceAnalytics } from './slice-analytics.js';
 import { Scheduler } from './scheduler.js';
 import { SliceTap } from './slice-tap.js';
-import { getPackageJSON } from '../../utils/file_utils.js';
+import { getPackageJSON } from '../../utils/file-utils.js';
 
 type RaceResult<T> = { timedOut: true } | { timedOut: false; value: T };
 

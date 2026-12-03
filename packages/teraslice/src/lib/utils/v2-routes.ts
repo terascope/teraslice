@@ -2,7 +2,7 @@ import { Router } from 'express';
 import { z } from 'zod';
 import { TSError, isEmpty, isPlainObject } from '@terascope/core-utils';
 import type { TerasliceRequest, TerasliceResponse } from '../../interfaces.js';
-import { handleTerasliceRequest } from './api_utils.js';
+import { handleTerasliceRequest } from './api-utils.js';
 
 /**
  * HTTP methods supported by /v2 routes. Lowercase so they can be used

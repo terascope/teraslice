@@ -10,11 +10,11 @@ import { z } from 'zod';
 import { TestContext, jobSchema } from '@terascope/job-components';
 import { TSError } from '@terascope/core-utils';
 import { TerasliceApiV2 } from '@terascope/types';
-import { findPort } from '../../src/lib/utils/port_utils.js';
+import { findPort } from '../../src/lib/utils/port-utils.js';
 import { ApiService } from '../../src/lib/cluster/services/api/api.js';
 import { createV2Registry } from '../../src/lib/cluster/services/api/v2/routes.js';
 import { createV2AssetRegistry } from '../../src/lib/cluster/services/api/v2/asset-routes.js';
-import { getPackageJSON } from '../../src/lib/utils/file_utils.js';
+import { getPackageJSON } from '../../src/lib/utils/file-utils.js';
 import { makeResultWindowError } from '../utils/search-errors.js';
 
 const dirname = nodePath.dirname(fileURLToPath(import.meta.url));

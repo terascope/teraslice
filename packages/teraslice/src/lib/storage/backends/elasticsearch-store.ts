@@ -9,7 +9,7 @@ import { getClient, Context } from '@terascope/job-components';
 import { ClientParams, DataTypeConfig, ESMapping } from '@terascope/types';
 import { DataType } from '@terascope/data-types';
 import { makeLogger } from '../../workers/helpers/terafoundation.js';
-import { timeseriesIndex } from '../../utils/date_utils.js';
+import { timeseriesIndex } from '../../utils/date-utils.js';
 import { analyticsDataTypeConfig, analyticsTemplate } from './mappings/analytics.js';
 import { assetDataTypeConfig } from './mappings/asset.js';
 import { executionDataTypeConfig } from './mappings/ex.js';

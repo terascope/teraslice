@@ -4,7 +4,7 @@ import {
     has, isEmpty, merge
 } from '@terascope/core-utils';
 import type { Config, ExecutionConfig } from '@terascope/types';
-import { safeEncode } from '../../../../../utils/encoding_utils.js';
+import { safeEncode } from '../../../../../utils/encoding-utils.js';
 import { POST_SHUTDOWN_BUFFER } from '../../../../../workers/helpers/worker-shutdown.js';
 import { setMaxOldSpaceViaEnv } from './utils.js';
 import {

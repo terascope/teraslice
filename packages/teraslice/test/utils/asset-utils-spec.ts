@@ -5,7 +5,7 @@ import {
     getMajorVersion, toVersionQuery,
     findSimilarAssets, getInCompatibilityReason,
     addExternalStorageStatus,
-} from '../../src/lib/utils/asset_utils.js';
+} from '../../src/lib/utils/asset-utils.js';
 
 describe('Asset Utils', () => {
     describe('->addExternalStorageStatus', () => {

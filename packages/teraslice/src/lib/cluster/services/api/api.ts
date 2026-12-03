@@ -17,8 +17,8 @@ import {
     makeTable, sendError, handleTerasliceRequest,
     getSearchOptions, createJobActiveQuery, addDeletedToQuery,
     addFilterToQuery, buildConnectorList, getSliceTapOptions
-} from '../../../utils/api_utils.js';
-import { getPackageJSON } from '../../../utils/file_utils.js';
+} from '../../../utils/api-utils.js';
+import { getPackageJSON } from '../../../utils/file-utils.js';
 
 const terasliceVersion = getPackageJSON().version;
 

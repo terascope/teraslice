@@ -83,7 +83,7 @@ export class TerasliceHarness {
             // version, so use them instead of writing api paths by hand.
             // TODO: Teraslice v4 deletes /v1, remove this line so the client uses /v2
             // https://github.com/terascope/teraslice/issues/4584#issuecomment-6636093239
-            apiVersion: `/${TEST_API_VERSION}`,
+            apiVersion: TEST_API_VERSION,
             timeout: 2 * 60 * 1000
         });
     }

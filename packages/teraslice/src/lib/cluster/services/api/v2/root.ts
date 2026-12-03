@@ -1,5 +1,5 @@
 import type { TerasliceApiV2 } from '@terascope/types';
-import type { AnyRouteDef } from '../../../../utils/v2_routes.js';
+import type { AnyRouteDef } from '../../../../utils/v2-routes.js';
 
 /**
  * Builds the `GET /v2` document: a JSON:API document with no `data`, whose

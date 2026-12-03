@@ -9,8 +9,8 @@ import { makeLogger } from '../workers/helpers/terafoundation.js';
 import {
     TerasliceElasticsearchStorage, TerasliceESStorageConfig,
     RecordsWithTotal, PageSearch
-} from './backends/elasticsearch_store.js';
-import { getPackageJSON } from '../utils/file_utils.js';
+} from './backends/elasticsearch-store.js';
+import { getPackageJSON } from '../utils/file-utils.js';
 
 const INIT_STATUS = ['pending', 'scheduling', 'initializing'];
 const RUNNING_STATUS = ['recovering', 'running', 'failing', 'paused', 'stopping'];

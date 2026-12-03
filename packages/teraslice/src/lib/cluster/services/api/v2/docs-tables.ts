@@ -2,7 +2,7 @@ import { z } from 'zod';
 import type { SchemaObject } from 'openapi3-ts/oas31';
 import { TerasliceApiV2 } from '@terascope/types';
 import type { ApiService } from '../api.js';
-import type { AnyRouteDef, ParamsSchema } from '../../../../utils/v2_routes.js';
+import type { AnyRouteDef, ParamsSchema } from '../../../../utils/v2-routes.js';
 import { createV2Registry } from './routes.js';
 import { createV2AssetRegistry } from './asset-routes.js';
 import {
