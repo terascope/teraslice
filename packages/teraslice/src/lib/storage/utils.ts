@@ -1,6 +1,6 @@
 import { TSError } from '@terascope/core-utils';
 import { ClientResponse } from '@terascope/types';
-import { RecordsWithTotal } from './backends/elasticsearch_store.js';
+import { RecordsWithTotal } from './backends/elasticsearch-store.js';
 
 /** The `_source` of each record in a search response */
 export function getSources<T>(response: ClientResponse.SearchResponse<T>): T[] {
