@@ -263,7 +263,7 @@ export default class Jobs {
 
     private async getJobState(
         job: JobMetadata
-    ): Promise<[Teraslice.ExecutionConfig, Teraslice.ExecutionList]> {
+    ): Promise<[Teraslice.ExecutionConfig, Teraslice.ApiV1.ExecutionList]> {
         try {
             return Promise.all([job.api.execution(), job.api.controller()]);
         } catch (e) {
@@ -318,7 +318,7 @@ export default class Jobs {
             try {
                 const result = await job.api[action]();
                 if (action === 'start') {
-                    const startResult = result as Teraslice.ApiJobCreateResponse;
+                    const startResult = result as Teraslice.ApiV1.ApiJobCreateResponse;
                     for (const warning of startResult.warnings ?? []) {
                         const { kind, reason } = warning.reason;
                         reply.warning(`Warning: (${kind}) ${reason.description}`);

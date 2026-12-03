@@ -15,7 +15,7 @@ export default class TerasliceUtil {
         });
     }
 
-    async info(): Promise<Teraslice.ApiRootResponse> {
+    async info(): Promise<Teraslice.ApiV1.ApiRootResponse> {
         return this.client.cluster.info();
     }
 

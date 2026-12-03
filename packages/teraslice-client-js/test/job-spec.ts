@@ -239,7 +239,7 @@ describe('Teraslice Job', () => {
                 },
             };
 
-            const response: Teraslice.ApiJobCreateResponse = {
+            const response: Teraslice.ApiV1.ApiJobCreateResponse = {
                 job_id: 'some-job-id',
                 warnings: [deprecationWarning],
             };
@@ -326,7 +326,7 @@ describe('Teraslice Job', () => {
                 },
             };
 
-            const response: Teraslice.ApiJobCreateResponse = {
+            const response: Teraslice.ApiV1.ApiJobCreateResponse = {
                 job_id: 'some-other-job-id',
                 warnings: [deprecationWarning],
             };

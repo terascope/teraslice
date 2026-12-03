@@ -68,35 +68,9 @@ export interface AssetRecord {
     external_storage?: string;
 }
 
-export interface AssetStatusResponse {
-    available: boolean;
-}
-
 export type AssetIDResponse = {
     asset_id: string;
 };
-
-// On asset upload
-export interface AssetUploadQuery {
-    blocking?: boolean;
-}
-
-export interface JobSearchParams extends APISearchParams {
-    deleted?: boolean;
-    active?: boolean;
-}
-
-export type SearchQuery = APISearchParams & Record<string, any>;
-
-export interface APISearchParams {
-    size?: number;
-    from?: number;
-    sort?: string;
-}
-
-export interface TxtSearchParams extends APISearchParams {
-    fields?: string | string[];
-}
 
 export interface AnalyticsRecord {
     ex_id: string;
@@ -191,14 +165,6 @@ export interface ExecutionAnalytics extends AggregatedExecutionAnalytics {
     queuing_complete: undefined | string | number | Date;
 }
 
-export interface ExecutionAnalyticsResponse extends ExecutionAnalytics {
-    ex_id: string;
-    job_id: string;
-    name: string;
-}
-
-export type ExecutionList = ExecutionAnalyticsResponse[];
-
 // TODO: better description here of what this is
 export interface AggregatedExecutionAnalytics {
     processed: number;
@@ -208,15 +174,6 @@ export interface AggregatedExecutionAnalytics {
     workers_joined: number;
     workers_reconnected: number;
     workers_disconnected: number;
-}
-
-export interface ClusterStats {
-    controllers: AggregatedExecutionAnalytics;
-    slicer: AggregatedExecutionAnalytics;
-}
-
-export interface ExecutionIDResponse {
-    ex_id: string;
 }
 
 /**
@@ -454,54 +411,6 @@ export interface APIConfig {
     [prop: string]: any;
 }
 
-export interface StopQuery {
-    timeout?: number;
-    blocking?: boolean;
-}
-
-export interface ApiRootResponse {
-    arch: string;
-    clustering_type: ClusterManagerType;
-    name: string;
-    node_version: string;
-    platform: string;
-    teraslice_version: string;
-}
-
-export interface ApiJobCreateResponse {
-    job_id: string;
-    ex_id?: string;
-    warnings?: JobWarning[];
-}
-
-export interface ApiJobUpdateResponse extends JobConfig {
-    warnings?: JobWarning[];
-}
-
-export interface ApiPausedResponse {
-    status: ExecutionStatusEnum.paused;
-}
-
-export interface ApiResumeResponse {
-    status: ExecutionStatusEnum.running;
-}
-
-export interface ApiStoppedResponse {
-    status: ExecutionStatusEnum.stopped | ExecutionStatusEnum.stopping;
-}
-
-export interface ApiChangeWorkerResponse {
-    message: string;
-}
-
-export interface ApiAssetStatusResponse {
-    available: boolean;
-}
-
-export interface RecoverQuery {
-    cleanup?: RecoveryCleanupType;
-}
-
 /*
     Execution Context
 */
@@ -684,34 +593,4 @@ export interface WorkProcessNode extends BaseWorkerNode {
 
 export interface ClusterState {
     [nodeId: string]: NodeState;
-}
-
-export type ChangeWorkerQueryParams = 'add' | 'remove' | 'total';
-
-export interface ChangeWorkerResponse {
-    message: string;
-}
-
-export interface ConnectorInfo {
-    type: string;
-    name: string;
-    is_state_cluster?: boolean;
-    is_asset_store?: boolean;
-}
-
-export type GroupedConnectors = Record<string, string[]>;
-
-export interface ConnectorQueryOptions {
-    type?: string;
-    name?: string;
-    groupBy?: string;
-}
-
-export interface ConnectorListResponse {
-    connectors: ConnectorInfo[] | GroupedConnectors;
-}
-
-export interface JobSchemaResponse {
-    version: string;
-    job_schema: Record<string, any>;
 }

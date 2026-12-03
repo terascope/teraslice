@@ -29,7 +29,7 @@ export default {
         return yargs;
     },
     async handler(argv: any) {
-        let response: Teraslice.ConnectorListResponse;
+        let response: Teraslice.ApiV1.ConnectorListResponse;
         const active = false;
         const parse = true;
         const cliConfig = new Config(argv);

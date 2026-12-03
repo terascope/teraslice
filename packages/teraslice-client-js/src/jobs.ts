@@ -18,7 +18,7 @@ export default class Jobs extends Client {
             });
         }
 
-        const job: Teraslice.ApiJobCreateResponse = await this.post('/jobs', jobSpec, {
+        const job: Teraslice.ApiV1.ApiJobCreateResponse = await this.post('/jobs', jobSpec, {
             searchParams: { start: !shouldNotStart }
         });
 
@@ -39,7 +39,7 @@ export default class Jobs extends Client {
             });
         }
 
-        const response: Teraslice.ApiJobCreateResponse = await this.post('/jobs', jobSpec, {
+        const response: Teraslice.ApiV1.ApiJobCreateResponse = await this.post('/jobs', jobSpec, {
             searchParams: { start: !shouldNotStart }
         });
 
@@ -50,7 +50,7 @@ export default class Jobs extends Client {
     }
 
     async list(
-        query?: Teraslice.JobSearchParams,
+        query?: Teraslice.ApiV1.JobSearchParams,
         searchOptions: RequestOptions = {}
     ): Promise<Teraslice.JobConfig[]> {
         return this.getList('/jobs', this.makeOptions(query, searchOptions));

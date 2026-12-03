@@ -7,7 +7,7 @@ import Client from './client.js';
 import Ex from './ex.js';
 import { ClientConfig, RequestOptions } from './interfaces.js';
 
-type ListOptions = undefined | string | Teraslice.SearchQuery;
+type ListOptions = undefined | string | Teraslice.ApiV1.SearchQuery;
 
 export default class Executions extends Client {
     constructor(config: ClientConfig) {
@@ -24,7 +24,7 @@ export default class Executions extends Client {
                 statusCode: 400
             });
         }
-        const job: Teraslice.ApiJobCreateResponse = await this.post('/jobs', jobSpec, {
+        const job: Teraslice.ApiV1.ApiJobCreateResponse = await this.post('/jobs', jobSpec, {
             searchParams: { start: !shouldNotStart }
         });
         // support older version of teraslice
@@ -42,10 +42,10 @@ export default class Executions extends Client {
     }
 
     async errors(
-        exId?: string | Teraslice.SearchQuery,
-        opts?: Teraslice.SearchQuery
+        exId?: string | Teraslice.ApiV1.SearchQuery,
+        opts?: Teraslice.ApiV1.SearchQuery
     ): Promise<Teraslice.ErrorRecord[]> {
-        const options: Teraslice.SearchQuery = {};
+        const options: Teraslice.ApiV1.SearchQuery = {};
         if (isString(exId)) {
             if (isPlainObject(opts)) {
                 options.searchParams = opts;
@@ -99,7 +99,7 @@ export default class Executions extends Client {
     }
 }
 
-function _parseListOptions(options: ListOptions): Teraslice.SearchQuery {
+function _parseListOptions(options: ListOptions): Teraslice.ApiV1.SearchQuery {
     // support legacy
     if (!options) return {};
     if (isString(options)) {

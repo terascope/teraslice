@@ -13,7 +13,7 @@ export default class Assets extends Client {
 
     async upload(
         data: PostData,
-        query: Teraslice.AssetUploadQuery = {}
+        query: Teraslice.ApiV1.AssetUploadQuery = {}
     ): Promise<Teraslice.AssetIDResponse> {
         if (isEmpty(data)) {
             throw new TSError('Asset stream must not be empty', {
@@ -50,7 +50,7 @@ export default class Assets extends Client {
      * `listPage()` returns the pagination to fetch the rest.
      */
     async list(
-        query: Teraslice.SearchQuery = {},
+        query: Teraslice.ApiV1.SearchQuery = {},
         searchOptions: RequestOptions = {}
     ): Promise<Teraslice.AssetRecord[]> {
         return this.getList('/assets', this.makeOptions(query, searchOptions));
@@ -93,7 +93,7 @@ export default class Assets extends Client {
     async txt(
         name = '',
         version = '',
-        query: Teraslice.TxtSearchParams | Teraslice.ApiV2.GetTxtAssetsQuery = {},
+        query: Teraslice.ApiV1.TxtSearchParams | Teraslice.ApiV2.GetTxtAssetsQuery = {},
         searchOptions: RequestOptions = {}
     ): Promise<string> {
         if (name && !isString(name)) {

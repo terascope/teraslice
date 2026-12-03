@@ -318,7 +318,7 @@ describe('s3 asset storage', () => {
     if (ASSET_STORAGE_CONNECTION_TYPE === 's3') {
         /// keep 'largeAssetPath' in outer scope so afterAll can cleanup even on failure
         const largeAssetPath = fs.mkdtempSync(path.join(os.tmpdir(), 'example_large_asset_top'));
-        let terasliceInfo: Teraslice.ApiRootResponse;
+        let terasliceInfo: Teraslice.ApiV1.ApiRootResponse;
         let terasliceHarness: TerasliceHarness;
         let s3client: S3Client;
         let assetId: string;

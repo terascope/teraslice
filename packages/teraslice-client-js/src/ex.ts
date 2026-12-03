@@ -44,34 +44,34 @@ export default class Ex extends Client {
     }
 
     async stop(
-        query?: Teraslice.StopQuery,
+        query?: Teraslice.ApiV1.StopQuery,
         searchOptions: RequestOptions = {}
-    ): Promise<Teraslice.ApiStoppedResponse> {
+    ): Promise<Teraslice.ApiV1.ApiStoppedResponse> {
         const options = this.makeOptions(query, searchOptions);
         return this.post(`${await this._actionPath()}/_stop`, null, options);
     }
 
     async pause(
-        query?: Teraslice.SearchQuery,
+        query?: Teraslice.ApiV1.SearchQuery,
         searchOptions: RequestOptions = {}
-    ): Promise<Teraslice.ApiPausedResponse> {
+    ): Promise<Teraslice.ApiV1.ApiPausedResponse> {
         const options = this.makeOptions(query, searchOptions);
         return this.post(`${await this._actionPath()}/_pause`, null, options);
     }
 
     async resume(
-        query?: Teraslice.SearchQuery,
+        query?: Teraslice.ApiV1.SearchQuery,
         searchOptions: RequestOptions = {}
-    ): Promise<Teraslice.ApiResumeResponse> {
+    ): Promise<Teraslice.ApiV1.ApiResumeResponse> {
         const options = this.makeOptions(query, searchOptions);
         return this.post(`${await this._actionPath()}/_resume`, null, options);
     }
 
     async recover(
-        query: Teraslice.RecoverQuery = {},
+        query: Teraslice.ApiV1.RecoverQuery = {},
         searchOptions: RequestOptions = {}
     ): Promise<Ex> {
-        let result: Teraslice.ApiJobCreateResponse;
+        let result: Teraslice.ApiV1.ApiJobCreateResponse;
 
         // TODO: Teraslice v4 deletes /v1, keep only the v2 branch
         // https://github.com/terascope/teraslice/issues/4584#issuecomment-6636093239
@@ -101,14 +101,14 @@ export default class Ex extends Client {
         return status;
     }
 
-    async slicer(requestOptions: RequestOptions = {}): Promise<Teraslice.ExecutionList> {
+    async slicer(requestOptions: RequestOptions = {}): Promise<Teraslice.ApiV1.ExecutionList> {
         // TODO: Teraslice v4 deletes /v1, remove slicer() and use controller()
         // https://github.com/terascope/teraslice/issues/4584#issuecomment-6636093239
         if (this.isV2) return this.controller(requestOptions);
         return this.get(`/ex/${this._exId}/slicer`, requestOptions);
     }
 
-    async controller(requestOptions: RequestOptions = {}): Promise<Teraslice.ExecutionList> {
+    async controller(requestOptions: RequestOptions = {}): Promise<Teraslice.ApiV1.ExecutionList> {
         return this.get(`${await this._actionPath()}/controller`, requestOptions);
     }
 
@@ -128,7 +128,7 @@ export default class Ex extends Client {
         return filterProcesses<Teraslice.WorkerNode>(state, this._exId, 'worker');
     }
 
-    async errors(options?: Teraslice.SearchQuery): Promise<Teraslice.ErrorRecord[]> {
+    async errors(options?: Teraslice.ApiV1.SearchQuery): Promise<Teraslice.ErrorRecord[]> {
         return this.getList(`/ex/${this._exId}/errors`, {
             searchParams: options,
         });
@@ -147,10 +147,10 @@ export default class Ex extends Client {
     }
 
     async changeWorkers(
-        action: Teraslice.ChangeWorkerQueryParams,
+        action: Teraslice.ApiV1.ChangeWorkerQueryParams,
         workerNum: number,
         requestOptions: RequestOptions = {}
-    ): Promise<Teraslice.ChangeWorkerResponse | string> {
+    ): Promise<Teraslice.ApiV1.ChangeWorkerResponse | string> {
         if (action == null || workerNum == null) {
             throw new TSError('Change workers requires action and count', {
                 statusCode: 400
