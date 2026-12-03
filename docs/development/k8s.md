@@ -88,7 +88,7 @@ TEST_OPENSEARCH='true' OPENSEARCH_PORT='9200' pnpm run ts-scripts k8s-env
 ```bash
 # launch with a specific OPENSEARCH_VERSION or OPENSEARCH_VERSION; defaults to Opensearch 2.15.0
 # from the teraslice root directory:
-OPENSEARCH_VERSION='3.0.0' pnpm k8s
+OPENSEARCH_VERSION='3.10.1' pnpm k8s
 
 # from any other directory:
 OPENSEARCH_VERSION=2.15.0 TEST_OPENSEARCH=true OPENSEARCH_PORT=9200 pnpm run ts-scripts k8s-env
