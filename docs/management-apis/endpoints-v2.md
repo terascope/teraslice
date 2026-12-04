@@ -14,7 +14,7 @@ path. Routes and response shapes may still change before v2 is stable.
 - The [asset routes](#assets) are under `/v2/assets` and `/v2/txt/assets`.
 
 TypeScript clients can use the request and response schemas directly. They're Zod schemas
-exported from `@terascope/types` (e.g. `TerasliceApiV2.JobWithExecutionSchema`), each with a type
+exported from `@terascope/types` (e.g. `Teraslice.Api.V2.JobWithExecutionSchema`), each with a type
 alias for its input or output (e.g. `GetJobsQuery`, `JobWithExecution`).
 
 ## Conventions
@@ -132,14 +132,16 @@ pages, as with search routes.
 
 The `/v2/txt` routes are plain-text versions of the lists, for people and scripts. Each has the
 same paging and filters as its JSON list, plus `fields` and `headers`; see the
-[Text](#text) routes and their query tables.
+[Text](#text) routes and their query tables. `jobs` has no `ex`: an `ex.*` column, such as
+`ex._status`, adds each job's latest execution, with only the fields the columns name.
 
 The default columns are the same as v1's [TXT APIs](./endpoints-txt.md). `jobs` and `ex` add
 `_deleted_on` when `deleted=true`. `workers` depends on the cluster type: `pid` on native,
 `pod_name` and `image` on kubernetesV2. `assets` adds `external_storage` when assets are stored
 in S3, and cuts `description` to 30 characters.
 
-A missing value prints as `N/A`, in every table.
+A missing value prints as `N/A`, in every table. An object, or a list holding objects (such as
+`env_vars`, `operations` or a whole `ex`), prints as compact JSON; v1 prints it as `[object Object]`.
 
 The response is the table, a blank line, and a footer with the rows shown and the total. When
 there are more rows, the footer has a `next` line with the whole query of the next page's
@@ -147,20 +149,20 @@ request: your request's params as you sent them, with `from` set to the next pag
 place of your request's query to get the next page:
 
 ```sh
-$ curl 'localhost:5678/v2/txt/jobs?fields=job_id,name,ex._status&ex=_status&size=2'
+$ curl 'localhost:5678/v2/txt/jobs?fields=job_id,name,ex._status&size=2'
 job_id                                name         ex._status
 ------------------------------------  -----------  ----------
 5a50580c-4a50-48d9-80f8-ac70a00f3dbd  my-job       running
 d2a1a0b2-0ad3-4d4e-a7e2-8f5d2c3b4a11  another-job  completed
 
 Showing 1-2 of 1,523
-next: ?fields=job_id,name,ex._status&ex=_status&size=2&from=2
+next: ?fields=job_id,name,ex._status&size=2&from=2
 ```
 
 So the next page is:
 
 ```sh
-curl 'localhost:5678/v2/txt/jobs?fields=job_id,name,ex._status&ex=_status&size=2&from=2'
+curl 'localhost:5678/v2/txt/jobs?fields=job_id,name,ex._status&size=2&from=2'
 ```
 
 An empty page shows `Showing 0 of N`.
@@ -279,7 +281,7 @@ $ curl -s 'localhost:5678/v2' | jq .meta.cluster
 
 | Method | Path | Query and body | Description |
 | ------ | ---- | -------------- | ----------- |
-| GET | `/v2/txt/jobs` | `size`, `from`, `sort`, `filter`, `active`, `deleted`, `ex`, `fields`, `headers` | List jobs as a text table |
+| GET | `/v2/txt/jobs` | `size`, `from`, `sort`, `filter`, `active`, `deleted`, `fields`, `headers` | List jobs as a text table |
 | GET | `/v2/txt/ex` | `size`, `from`, `sort`, `filter`, `status`, `job_id`, `deleted`, `fields`, `headers` | List executions as a text table |
 | GET | `/v2/txt/workers` | `size`, `from`, `fields`, `headers` | List the processes on every connected node as a text table, sorted by ex_id, assignment, then worker_id |
 | GET | `/v2/txt/nodes` | `size`, `from`, `fields`, `headers` | List the cluster's nodes as a text table, sorted by node_id. `active` is the number of processes |
@@ -327,7 +329,7 @@ Used by `GET /v2/jobs`.
 | `filter` | string | | Lucene query string, ANDed with the route's own query, e.g. `name:"my-job"` |
 | `active` | boolean | | `true` returns only active jobs, `false` only inactive ones; if left out it returns both |
 | `deleted` | boolean | `false` | `true` returns only soft-deleted records; `false` (the default) only records that aren't |
-| `ex` | string | | Comma-separated execution fields, e.g. `_status,ex_id`. Adds each job's latest execution as `ex`, with only these fields. Empty (`?ex=`) includes every field. |
+| `ex` | string | | Comma-separated execution fields, e.g. `_status,ex_id`. Adds each job's latest execution as `ex`, with only these fields. An unknown field is rejected. Empty (`?ex=`) includes every field. |
 <!-- END GENERATED V2 SCHEMA GetJobsQuery -->
 
 ### Job submit query
@@ -366,7 +368,7 @@ Used by `GET /v2/jobs/{jobId}`.
 
 | Field | Type | Default | Description |
 | ----- | ---- | ------- | ----------- |
-| `ex` | string | | Comma-separated execution fields, e.g. `_status,ex_id`. Adds the latest execution as `ex`, with only these fields. Empty (`?ex=`) includes every field. |
+| `ex` | string | | Comma-separated execution fields, e.g. `_status,ex_id`. Adds the latest execution as `ex`, with only these fields. An unknown field is rejected. Empty (`?ex=`) includes every field. |
 <!-- END GENERATED V2 SCHEMA GetJobQuery -->
 
 ### Stop query
@@ -452,7 +454,7 @@ Used by `GET /v2/ex`.
 | `from` | integer | `0` | Number of matching records to skip, for paging |
 | `sort` | string | `"_updated:desc"` | Sort order as `field`, `field:asc` or `field:desc`, comma-separated for more than one; any other order is rejected. Empty uses the default |
 | `filter` | string | | Lucene query string, ANDed with the route's own query, e.g. `name:"my-job"` |
-| `status` | string | | Comma-separated execution statuses, e.g. `running,failed`; returns executions in any status listed. Not validated: an unknown status matches nothing. Cannot be empty. |
+| `status` | string | | Comma-separated execution statuses, e.g. `running,failed`; returns executions in any status listed. An unknown status is rejected. Cannot be empty. |
 | `job_id` | string | | Only return executions of this job. Cannot be empty. |
 | `deleted` | boolean | `false` | `true` returns only soft-deleted records; `false` (the default) only records that aren't |
 <!-- END GENERATED V2 SCHEMA GetExecutionsQuery -->
@@ -530,8 +532,7 @@ Used by `GET /v2/txt/jobs`.
 | `filter` | string | | Lucene query string, ANDed with the route's own query, e.g. `name:"my-job"` |
 | `active` | boolean | | `true` returns only active jobs, `false` only inactive ones; if left out it returns both |
 | `deleted` | boolean | `false` | `true` returns only soft-deleted records; `false` (the default) only records that aren't |
-| `ex` | string | | Comma-separated execution fields, e.g. `_status,ex_id`. Adds each job's latest execution as `ex`, with only these fields. Empty (`?ex=`) includes every field. |
-| `fields` | string | | Comma-separated columns, in order: fields of JobWithExecution. A dotted path reads a nested field, e.g. `ex._status` with `?ex`. An unknown field is rejected. Empty or left out uses the route's default columns |
+| `fields` | string | | Comma-separated columns, in order: fields of JobWithExecution. A dotted path reads a nested field. An unknown field is rejected. An `ex` or `ex.*` column, e.g. `ex._status`, adds each job's latest execution, with only the fields the columns name; `ex` alone adds every field. Empty or left out uses the route's default columns |
 | `headers` | boolean | `true` | `false` leaves out the column names and the paging footer, so the response is only rows |
 <!-- END GENERATED V2 SCHEMA GetTxtJobsQuery -->
 
@@ -546,10 +547,10 @@ Used by `GET /v2/txt/ex`.
 | `from` | integer | `0` | Number of matching records to skip, for paging |
 | `sort` | string | `"_updated:desc"` | Sort order as `field`, `field:asc` or `field:desc`, comma-separated for more than one; any other order is rejected. Empty uses the default |
 | `filter` | string | | Lucene query string, ANDed with the route's own query, e.g. `name:"my-job"` |
-| `status` | string | | Comma-separated execution statuses, e.g. `running,failed`; returns executions in any status listed. Not validated: an unknown status matches nothing. Cannot be empty. |
+| `status` | string | | Comma-separated execution statuses, e.g. `running,failed`; returns executions in any status listed. An unknown status is rejected. Cannot be empty. |
 | `job_id` | string | | Only return executions of this job. Cannot be empty. |
 | `deleted` | boolean | `false` | `true` returns only soft-deleted records; `false` (the default) only records that aren't |
-| `fields` | string | | Comma-separated columns, in order: fields of ExecutionRecord. A dotted path reads a nested field, e.g. `ex._status` with `?ex`. An unknown field is rejected. Empty or left out uses the route's default columns |
+| `fields` | string | | Comma-separated columns, in order: fields of ExecutionRecord. A dotted path reads a nested field. An unknown field is rejected. Empty or left out uses the route's default columns |
 | `headers` | boolean | `true` | `false` leaves out the column names and the paging footer, so the response is only rows |
 <!-- END GENERATED V2 SCHEMA GetTxtExecutionsQuery -->
 
@@ -562,7 +563,7 @@ Used by `GET /v2/txt/workers`.
 | ----- | ---- | ------- | ----------- |
 | `size` | integer | `100` | Maximum number of items to return |
 | `from` | integer | `0` | Number of items to skip, for paging |
-| `fields` | string | | Comma-separated columns, in order: fields of ExecutionNodeWorker. A dotted path reads a nested field, e.g. `ex._status` with `?ex`. An unknown field is rejected. Empty or left out uses the route's default columns |
+| `fields` | string | | Comma-separated columns, in order: fields of ExecutionNodeWorker. A dotted path reads a nested field. An unknown field is rejected. Empty or left out uses the route's default columns |
 | `headers` | boolean | `true` | `false` leaves out the column names and the paging footer, so the response is only rows |
 <!-- END GENERATED V2 SCHEMA GetTxtWorkersQuery -->
 
@@ -575,7 +576,7 @@ Used by `GET /v2/txt/nodes`.
 | ----- | ---- | ------- | ----------- |
 | `size` | integer | `100` | Maximum number of items to return |
 | `from` | integer | `0` | Number of items to skip, for paging |
-| `fields` | string | | Comma-separated columns, in order: fields of NodeState. A dotted path reads a nested field, e.g. `ex._status` with `?ex`. An unknown field is rejected. Empty or left out uses the route's default columns |
+| `fields` | string | | Comma-separated columns, in order: fields of NodeState. A dotted path reads a nested field. An unknown field is rejected. Empty or left out uses the route's default columns |
 | `headers` | boolean | `true` | `false` leaves out the column names and the paging footer, so the response is only rows |
 <!-- END GENERATED V2 SCHEMA GetTxtNodesQuery -->
 
@@ -588,7 +589,7 @@ Used by `GET /v2/txt/controllers`.
 | ----- | ---- | ------- | ----------- |
 | `size` | integer | `100` | Maximum number of items to return |
 | `from` | integer | `0` | Number of items to skip, for paging |
-| `fields` | string | | Comma-separated columns, in order: fields of ControllerStats. A dotted path reads a nested field, e.g. `ex._status` with `?ex`. An unknown field is rejected. Empty or left out uses the route's default columns |
+| `fields` | string | | Comma-separated columns, in order: fields of ControllerStats. A dotted path reads a nested field. An unknown field is rejected. Empty or left out uses the route's default columns |
 | `headers` | boolean | `true` | `false` leaves out the column names and the paging footer, so the response is only rows |
 <!-- END GENERATED V2 SCHEMA GetTxtControllersQuery -->
 
@@ -603,7 +604,7 @@ Used by `GET /v2/txt/assets`, `GET /v2/txt/assets/{name}` and `GET /v2/txt/asset
 | `from` | integer | `0` | Number of matching records to skip, for paging |
 | `sort` | string | `"_created:desc"` | Sort order as `field`, `field:asc` or `field:desc`, comma-separated for more than one; any other order is rejected. Empty uses the default |
 | `filter` | string | | Lucene query string, ANDed with the route's own query, e.g. `name:"my-job"` |
-| `fields` | string | | Comma-separated columns, in order: fields of AssetRecord. A dotted path reads a nested field, e.g. `ex._status` with `?ex`. An unknown field is rejected. Empty or left out uses the route's default columns |
+| `fields` | string | | Comma-separated columns, in order: fields of AssetRecord. A dotted path reads a nested field. An unknown field is rejected. Empty or left out uses the route's default columns |
 | `headers` | boolean | `true` | `false` leaves out the column names and the paging footer, so the response is only rows |
 <!-- END GENERATED V2 SCHEMA GetTxtAssetsQuery -->
 

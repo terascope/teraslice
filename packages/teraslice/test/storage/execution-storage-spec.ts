@@ -26,7 +26,8 @@ describe('ExecutionStorage', () => {
                 }),
                 search: jest.fn(async () => {
                     calls.push('search');
-                    return refreshed ? results.current : results.stale;
+                    const records = refreshed ? results.current : results.stale;
+                    return { hits: { hits: records.map((record) => ({ _source: record })) } };
                 }),
             };
             (storage as any).backend = backend;

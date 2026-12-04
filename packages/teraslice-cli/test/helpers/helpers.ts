@@ -58,9 +58,9 @@ export function getJobExecution(jobId: string) {
     };
 }
 
-export function clusterControllers(jobIds: string[]): Teraslice.ExecutionList {
+export function clusterControllers(jobIds: string[]): Teraslice.Api.V1.ExecutionList {
     return jobIds.map((id) => {
-        const slicerStats: Teraslice.ExecutionAnalyticsResponse = {
+        const slicerStats: Teraslice.Api.V1.ExecutionAnalyticsResponse = {
             ex_id: `${id}-ex-id`,
             job_id: id,
             processed: Math.round(Math.random() * 100),

@@ -4,7 +4,7 @@ import {
     pDelay, isString, toString,
     TSError, toHumanTime
 } from '@terascope/core-utils';
-import { Teraslice, TerasliceApiV2 } from '@terascope/types';
+import { Teraslice } from '@terascope/types';
 import { ClientConfig, RequestOptions } from './interfaces.js';
 import Client from './client.js';
 
@@ -15,7 +15,7 @@ import Client from './client.js';
  * Depending on how usage of this API develops we may want to reconsider this.
  */
 
-function _deprecateSlicerName(fn: () => Promise<Teraslice.ExecutionList>) {
+function _deprecateSlicerName(fn: () => Promise<Teraslice.Api.V1.ExecutionList>) {
     const msg = 'api endpoints with /slicers are being deprecated in favor of the semantically correct term of /controllers';
     return util.deprecate(fn, msg);
 }
@@ -39,53 +39,53 @@ export default class Job extends Client {
         return this._jobId;
     }
 
-    async slicer(requestOptions: RequestOptions = {}): Promise<Teraslice.ExecutionList> {
+    async slicer(requestOptions: RequestOptions = {}): Promise<Teraslice.Api.V1.ExecutionList> {
         // TODO: Teraslice v4 deletes /v1, remove slicer() in favor of controller()
         // https://github.com/terascope/teraslice/issues/4584#issuecomment-6636093239
         if (this.isV2) return this.controller(requestOptions);
         return this.get(`/jobs/${this._jobId}/slicer`, requestOptions);
     }
 
-    async controller(requestOptions: RequestOptions = {}): Promise<Teraslice.ExecutionList> {
+    async controller(requestOptions: RequestOptions = {}): Promise<Teraslice.Api.V1.ExecutionList> {
         return this.get(`/jobs/${this._jobId}/controller`, requestOptions);
     }
 
     async start(
-        query?: Teraslice.SearchQuery,
+        query?: Teraslice.Api.V1.SearchQuery,
         searchOptions: RequestOptions = {}
-    ): Promise<Teraslice.ApiJobCreateResponse> {
+    ): Promise<Teraslice.Api.V1.ApiJobCreateResponse> {
         const options = this.makeOptions(query, searchOptions);
         return this.post(`/jobs/${this._jobId}/_start`, null, options);
     }
 
     async stop(
-        query?: Teraslice.StopQuery,
+        query?: Teraslice.Api.V1.StopQuery,
         searchOptions: RequestOptions = {}
-    ): Promise<Teraslice.ApiStoppedResponse> {
+    ): Promise<Teraslice.Api.V1.ApiStoppedResponse> {
         const options = this.makeOptions(query, searchOptions);
         return this.post(`/jobs/${this._jobId}/_stop`, null, options);
     }
 
     async pause(
-        query?: Teraslice.SearchQuery,
+        query?: Teraslice.Api.V1.SearchQuery,
         searchOptions: RequestOptions = {}
-    ): Promise<Teraslice.ApiPausedResponse> {
+    ): Promise<Teraslice.Api.V1.ApiPausedResponse> {
         const options = this.makeOptions(query, searchOptions);
         return this.post(`/jobs/${this._jobId}/_pause`, null, options);
     }
 
     async resume(
-        query?: Teraslice.SearchQuery,
+        query?: Teraslice.Api.V1.SearchQuery,
         searchOptions: RequestOptions = {}
-    ): Promise<Teraslice.ApiResumeResponse> {
+    ): Promise<Teraslice.Api.V1.ApiResumeResponse> {
         const options = this.makeOptions(query, searchOptions);
         return this.post(`/jobs/${this._jobId}/_resume`, null, options);
     }
 
     async recover(
-        query: Teraslice.RecoverQuery = {},
+        query: Teraslice.Api.V1.RecoverQuery = {},
         searchOptions: RequestOptions = {}
-    ): Promise<Teraslice.ApiJobCreateResponse> {
+    ): Promise<Teraslice.Api.V1.ApiJobCreateResponse> {
         // TODO: Teraslice v4 deletes /v1, send cleanup_type only
         // https://github.com/terascope/teraslice/issues/4584#issuecomment-6636093239
         const params = this.isV2 ? { cleanup_type: query.cleanup } : query;
@@ -94,18 +94,18 @@ export default class Job extends Client {
     }
 
     async update(
-        jobSpec: Teraslice.JobConfig | TerasliceApiV2.JobConfigBody
-    ): Promise<Teraslice.ApiJobUpdateResponse> {
+        jobSpec: Teraslice.JobConfig | Teraslice.Api.V2.JobConfigBody
+    ): Promise<Teraslice.Api.V1.ApiJobUpdateResponse> {
         return this.put(`/jobs/${this._jobId}`, jobSpec);
     }
 
     async updatePartial(
         jobSpec: Partial<Teraslice.JobConfig>
-    ): Promise<Teraslice.ApiJobUpdateResponse> {
+    ): Promise<Teraslice.Api.V1.ApiJobUpdateResponse> {
         const current = await this.config();
         // A stored job holds only what was submitted (no defaults), so this
         // isn't a full JobConfig, but it is a valid PUT body
-        const body: TerasliceApiV2.JobConfigBody = Object.assign({}, current, jobSpec);
+        const body: Teraslice.Api.V2.JobConfigBody = Object.assign({}, current, jobSpec);
         return this.update(body);
     }
 
@@ -117,7 +117,7 @@ export default class Job extends Client {
         return this.get(`/jobs/${this._jobId}/ex`, requestOptions);
     }
 
-    async exId(requestOptions: RequestOptions = {}): Promise<Teraslice.ExecutionIDResponse> {
+    async exId(requestOptions: RequestOptions = {}): Promise<Teraslice.Api.V1.ExecutionIDResponse> {
         const { ex_id: exId } = await this.get(`/jobs/${this._jobId}/ex`, requestOptions);
         return exId;
     }
@@ -201,14 +201,14 @@ export default class Job extends Client {
      * limited to the listed fields (comma-separated; empty for every field).
      */
     async config(
-        query: TerasliceApiV2.GetJobQuery = {},
+        query: Teraslice.Api.V2.GetJobQuery = {},
         searchOptions: RequestOptions = {}
-    ): Promise<TerasliceApiV2.JobWithExecution> {
+    ): Promise<Teraslice.Api.V2.JobWithExecution> {
         return this.get(`/jobs/${this._jobId}`, this.makeOptions(query, searchOptions));
     }
 
     async errors(
-        query: Teraslice.SearchQuery = {},
+        query: Teraslice.Api.V1.SearchQuery = {},
         searchOptions: RequestOptions = {}
     ): Promise<Teraslice.ErrorRecord[]> {
         return this.getList(`/jobs/${this._jobId}/errors`, this.makeOptions(query, searchOptions));
@@ -221,9 +221,9 @@ export default class Job extends Client {
      * is true. /v2 only.
      */
     async errorsPage(
-        query: TerasliceApiV2.GetJobErrorsQuery = {},
+        query: Teraslice.Api.V2.GetJobErrorsQuery = {},
         searchOptions: RequestOptions = {}
-    ): Promise<TerasliceApiV2.SliceErrorPage> {
+    ): Promise<Teraslice.Api.V2.SliceErrorPage> {
         return this.getPage(`/jobs/${this._jobId}/errors`, this.makeOptions(query, searchOptions));
     }
 
@@ -240,10 +240,10 @@ export default class Job extends Client {
     }
 
     async changeWorkers(
-        action: Teraslice.ChangeWorkerQueryParams,
+        action: Teraslice.Api.V1.ChangeWorkerQueryParams,
         workerNum: number,
         requestOptions: RequestOptions = {}
-    ): Promise<Teraslice.ChangeWorkerResponse | string> {
+    ): Promise<Teraslice.Api.V1.ChangeWorkerResponse | string> {
         if (action == null || workerNum == null) {
             throw new TSError('Change workers requires action and count', {
                 statusCode: 400

@@ -1,6 +1,6 @@
 import { createReadStream } from 'node:fs';
 import { cloneDeep, pDelay } from '@terascope/core-utils';
-import { JobConfig, TerasliceApiV2 } from '@terascope/types';
+import { JobConfig, Teraslice } from '@terascope/types';
 import { TerasliceHarness } from '../../teraslice-harness.js';
 import { config } from '../../config.js';
 import { baseConfig } from '../../setup-config.js';
@@ -225,7 +225,7 @@ describe('cluster api', () => {
         it('GET /jobs/<jobId>/tap should return the records each operation produced, matching SliceTapResultSchema', async () => {
             const result = await job.tap({ size: '5' });
 
-            const { records } = TerasliceApiV2.SliceTapResultSchema.parse(result);
+            const { records } = Teraslice.Api.V2.SliceTapResultSchema.parse(result);
 
             // one entry per operation: data_generator, then noop
             expect(records).toBeArrayOfSize(2);

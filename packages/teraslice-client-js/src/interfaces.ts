@@ -1,5 +1,5 @@
 import { OptionsInit } from 'got';
-import type { TerasliceApiV2 } from '@terascope/types';
+import type { Teraslice } from '@terascope/types';
 
 export type ApiVersion = 'v1' | 'v2';
 
@@ -18,11 +18,11 @@ export type RequestOptions = OptionsInit;
  * the list route's own params (e.g. `deleted` for jobs). /v2 rejects a
  * param the route doesn't take, or a field its rows don't have.
  */
-export type TxtQuery = TerasliceApiV2.GetTxtJobsQuery
-    | TerasliceApiV2.GetTxtExecutionsQuery
-    | TerasliceApiV2.GetTxtWorkersQuery
-    | TerasliceApiV2.GetTxtNodesQuery
-    | TerasliceApiV2.GetTxtControllersQuery
-    | TerasliceApiV2.GetTxtAssetsQuery;
+export type TxtQuery = Teraslice.Api.V2.GetTxtJobsQuery
+    | Teraslice.Api.V2.GetTxtExecutionsQuery
+    | Teraslice.Api.V2.GetTxtWorkersQuery
+    | Teraslice.Api.V2.GetTxtNodesQuery
+    | Teraslice.Api.V2.GetTxtControllersQuery
+    | Teraslice.Api.V2.GetTxtAssetsQuery;
 
 export type PostData = string | NodeJS.ReadableStream | Buffer;

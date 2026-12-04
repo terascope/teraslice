@@ -28,7 +28,7 @@ export default {
         const header = ['name', 'job_id', 'workers_available', 'workers_active', 'failed', 'queued', 'processed'];
         const format = `${cliConfig.args.output}Horizontal`;
 
-        // older versions of teraslice do not have contollers end point
+        // older versions of teraslice do not have controllers end point
         try {
             response = await teraslice.client.cluster.controllers();
         } catch (e) {

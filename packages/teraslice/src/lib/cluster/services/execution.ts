@@ -88,7 +88,9 @@ export class ExecutionService {
         // in the background
         await this.reapExecutions();
 
-        const pending = await executionStorage.search('_status:pending', undefined, 10000, '_created:asc') as ExecutionConfig[];
+        const pending = await executionStorage.search({
+            query: '_status:pending', size: 10000, sort: '_created:asc'
+        });
         for (const execution of pending) {
             this.logger.info(`enqueuing ${execution._status} execution: ${execution.ex_id}`);
             this.enqueue(execution);
@@ -247,7 +249,7 @@ export class ExecutionService {
 
         const query = this.executionStorage.getLivingStatuses().map((str) => `_status:${str}`)
             .join(' OR ');
-        const executions = await this.executionStorage.search(query) as ExecutionConfig[];
+        const executions = await this.executionStorage.search({ query });
 
         await Promise.all(executions.map(async (execution) => {
             this.logger.warn(`marking execution ex_id: ${execution.ex_id}, job_id: ${execution.job_id} as terminated`);
@@ -539,7 +541,7 @@ export class ExecutionService {
             query = `ex_id:"${exId}" AND (${query.trim()})`;
         }
 
-        const exs = await this.executionStorage.search(query, undefined, undefined, '_created:desc') as ExecutionConfig[];
+        const exs = await this.executionStorage.search({ query, sort: '_created:desc' });
         return exs.map((ex) => ex.ex_id);
     }
 
@@ -644,7 +646,7 @@ export class ExecutionService {
             // sometimes in development an execution gets stuck in stopping
             // status since the process gets force killed in before it
             // can be updated to stopped.
-            const stopping = await this.executionStorage.search('_status:stopping') as ExecutionConfig[];
+            const stopping = await this.executionStorage.search({ query: '_status:stopping' });
 
             for (const execution of stopping) {
                 const updatedAt = new Date(execution._updated).getTime();

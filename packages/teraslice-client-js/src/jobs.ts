@@ -1,5 +1,5 @@
 import { TSError } from '@terascope/core-utils';
-import { Teraslice, TerasliceApiV2 } from '@terascope/types';
+import { Teraslice } from '@terascope/types';
 import autoBind from 'auto-bind';
 import Client from './client.js';
 import Job from './job.js';
@@ -18,7 +18,7 @@ export default class Jobs extends Client {
             });
         }
 
-        const job: Teraslice.ApiJobCreateResponse = await this.post('/jobs', jobSpec, {
+        const job: Teraslice.Api.V1.ApiJobCreateResponse = await this.post('/jobs', jobSpec, {
             searchParams: { start: !shouldNotStart }
         });
 
@@ -39,7 +39,7 @@ export default class Jobs extends Client {
             });
         }
 
-        const response: Teraslice.ApiJobCreateResponse = await this.post('/jobs', jobSpec, {
+        const response: Teraslice.Api.V1.ApiJobCreateResponse = await this.post('/jobs', jobSpec, {
             searchParams: { start: !shouldNotStart }
         });
 
@@ -50,7 +50,7 @@ export default class Jobs extends Client {
     }
 
     async list(
-        query?: Teraslice.JobSearchParams,
+        query?: Teraslice.Api.V1.JobSearchParams,
         searchOptions: RequestOptions = {}
     ): Promise<Teraslice.JobConfig[]> {
         return this.getList('/jobs', this.makeOptions(query, searchOptions));
@@ -62,9 +62,9 @@ export default class Jobs extends Client {
      * continue while `pagination.has_more` is true. /v2 only.
      */
     async listPage(
-        query: TerasliceApiV2.GetJobsQuery = {},
+        query: Teraslice.Api.V2.GetJobsQuery = {},
         searchOptions: RequestOptions = {}
-    ): Promise<TerasliceApiV2.JobWithExecutionPage> {
+    ): Promise<Teraslice.Api.V2.JobWithExecutionPage> {
         return this.getPage('/jobs', this.makeOptions(query, searchOptions));
     }
 

@@ -8,8 +8,9 @@ import { JobConfig, ExecutionConfig } from '@terascope/types';
 import { makeLogger } from '../workers/helpers/terafoundation.js';
 import {
     TerasliceElasticsearchStorage, TerasliceESStorageConfig,
-    RecordsWithTotal, PageSearch
+    RecordsWithTotal, SearchQuery, buildSearchQuery
 } from './backends/elasticsearch-store.js';
+import { getSources, toRecordsWithTotal } from './utils.js';
 import { getPackageJSON } from '../utils/file-utils.js';
 
 const INIT_STATUS = ['pending', 'scheduling', 'initializing'];
@@ -37,7 +38,6 @@ export class ExecutionStorage {
             indexName,
             recordType: 'ex',
             idField: 'ex_id',
-            fullResponse: false,
             logRecord: false,
             storageName: 'execution',
             logger
@@ -77,7 +77,11 @@ export class ExecutionStorage {
         const str = this.getTerminalStatuses().map((state) => ` _status:${state} `)
             .join('OR');
         const query = `ex_id:"${exId}" NOT (${str.trim()})`;
-        const executions = await this.backend.search(query, undefined, 1, '_created:desc') as any[];
+        const executions = getSources(
+            await this.backend.search<ExecutionConfig>(
+                buildSearchQuery({ query, size: 1, sort: '_created:desc' })
+            )
+        );
 
         if (!executions.length) {
             throw new TSError(`no active execution context was found for ex_id: ${exId}`, {
@@ -85,25 +89,24 @@ export class ExecutionStorage {
             });
         }
 
-        return executions[0] as ExecutionConfig;
-    }
-
-    async search(
-        query: string | Record<string, any>,
-        from?: number,
-        size?: number,
-        sort?: string,
-        fields?: string | string[]
-    ): Promise<ExecutionConfig[]> {
-        const results = await this.backend.search(query, from, size, sort, fields);
-        return results as ExecutionConfig[];
+        return executions[0];
     }
 
     /**
-     * Returns one page of executions and how many executions match in total.
+     * Returns the matching executions, and how many executions match in
+     * total with `includeTotal`.
      */
-    async searchWithTotal(search: PageSearch): Promise<RecordsWithTotal<ExecutionConfig>> {
-        return this.backend.searchWithTotal<ExecutionConfig>(search);
+    async search(
+        search: SearchQuery & { includeTotal: true }
+    ): Promise<RecordsWithTotal<ExecutionConfig>>;
+    async search(search: SearchQuery & { includeTotal?: false }): Promise<ExecutionConfig[]>;
+    async search(
+        search: SearchQuery
+    ): Promise<ExecutionConfig[] | RecordsWithTotal<ExecutionConfig>> {
+        const response = await this.backend.search<ExecutionConfig>(
+            buildSearchQuery(search)
+        );
+        return search.includeTotal ? toRecordsWithTotal(response) : getSources(response);
     }
 
     async create(record: JobConfig | ExecutionConfig, status = 'pending'): Promise<ExecutionConfig> {

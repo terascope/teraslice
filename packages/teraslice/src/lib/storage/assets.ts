@@ -6,11 +6,12 @@ import {
     filterObject, Logger, pDelay
 } from '@terascope/core-utils';
 import { Context } from '@terascope/job-components';
-import { ClientResponse, AssetRecord } from '@terascope/types';
+import { AssetRecord } from '@terascope/types';
 import {
     TerasliceElasticsearchStorage, TerasliceESStorageConfig,
-    RecordsWithTotal, PageSearch
+    RecordsWithTotal, SearchQuery, buildSearchQuery
 } from './backends/elasticsearch-store.js';
+import { getSources, toRecordsWithTotal } from './utils.js';
 import { S3Store, TerasliceS3StorageConfig } from './backends/s3-store.js';
 import { assetDataTypeConfig } from './backends/mappings/asset.js';
 import { makeLogger } from '../workers/helpers/terafoundation.js';
@@ -30,7 +31,7 @@ export const ASSET_RECORD_FIELDS = Object.keys(assetDataTypeConfig.fields)
     .filter((field) => field !== 'blob');
 
 /**
- * An asset record as `searchWithTotal()` returns it with the default
+ * An asset record as `search()` returns it with the default
  * fields: no `blob`, and `_created` as the ISO string stored in the index.
  */
 export type StoredAssetRecord = Omit<AssetRecord, 'blob' | '_created' | 'external_storage'> & {
@@ -100,7 +101,6 @@ export class AssetsStorage {
             indexName,
             recordType: 'asset',
             idField: 'id',
-            fullResponse: true,
             logRecord: false,
             storageName: 'assets',
             logger
@@ -343,28 +343,25 @@ export class AssetsStorage {
         };
     }
 
-    async search(
-        query: string | Record<string, any>,
-        from?: number,
-        size?: number,
-        sort?: string,
-        fields?: string | string[]
-    ): Promise<ClientResponse.SearchResponse<AssetRecord>> {
-        return this.esBackend.search(
-            query, from, size, sort, fields
-        ) as unknown as ClientResponse.SearchResponse<AssetRecord>;
-    }
-
     /**
-     * Returns one page of asset records and how many match in total. Returns
-     * `ASSET_RECORD_FIELDS` unless `fields` is given, so the `blob` isn't
-     * sent back by default.
+     * Returns the matching asset records, and how many match in total with
+     * `includeTotal`. Returns `ASSET_RECORD_FIELDS` unless `fields` is given,
+     * so the `blob` isn't sent back by default.
      */
-    async searchWithTotal(search: PageSearch): Promise<RecordsWithTotal<StoredAssetRecord>> {
-        return this.esBackend.searchWithTotal<StoredAssetRecord>({
-            ...search,
-            fields: search.fields ?? ASSET_RECORD_FIELDS,
-        });
+    async search(
+        search: SearchQuery & { includeTotal: true }
+    ): Promise<RecordsWithTotal<StoredAssetRecord>>;
+    async search(search: SearchQuery & { includeTotal?: false }): Promise<StoredAssetRecord[]>;
+    async search(
+        search: SearchQuery
+    ): Promise<StoredAssetRecord[] | RecordsWithTotal<StoredAssetRecord>> {
+        const response = await this.esBackend.search<StoredAssetRecord>(
+            buildSearchQuery({
+                ...search,
+                fields: search.fields ?? ASSET_RECORD_FIELDS,
+            })
+        );
+        return search.includeTotal ? toRecordsWithTotal(response) : getSources(response);
     }
 
     /**
@@ -394,9 +391,8 @@ export class AssetsStorage {
         return await this.s3Backend?.list() as { File: string; Size: number }[];
     }
 
-    // this should be a SearchResponse as full_response is set to true in backendConfig
-    // however for some reason the api ignores that for get and mget, and fullResponse
-    // is an argument to the call itself, which can defy the config, defaults to false
+    // the api's full_response option only applies to search(), get() returns
+    // the record's _source unless its own fullResponse argument is true
     async get(id: string): Promise<AssetRecord> {
         let record;
         if (this.s3Backend) {
@@ -431,15 +427,15 @@ export class AssetsStorage {
         const sort = '_created:desc';
         const fields = ['id', 'name', 'version', 'platform', 'arch', 'node_version'];
 
-        const response = await this.esBackend.search(
-            `name:"${name}" AND ${toVersionQuery(version)}`,
-            undefined,
-            10000,
-            sort,
-            fields
-        ) as unknown as ClientResponse.SearchResponse<AssetRecord>;
-
-        const assets = response.hits.hits.map((doc) => doc._source);
+        const response = await this.esBackend.search<AssetRecord>(
+            buildSearchQuery({
+                query: `name:"${name}" AND ${toVersionQuery(version)}`,
+                size: 10000,
+                sort,
+                fields,
+            })
+        );
+        const assets = getSources(response);
 
         if (!assets.length) {
             throw new TSError(`No assets found for "${assetIdentifier}"`, {

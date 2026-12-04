@@ -1,4 +1,4 @@
-import type { TerasliceApiV2 } from '@terascope/types';
+import type { Teraslice } from '@terascope/types';
 import type { RecordsWithTotal } from '../storage/index.js';
 
 /**
@@ -9,7 +9,7 @@ export function toPage<T>(
     { records, total }: RecordsWithTotal<T>,
     from: number,
     size: number
-): TerasliceApiV2.Page<T> {
+): Teraslice.Api.V2.Page<T> {
     return {
         data: records,
         pagination: {
@@ -34,7 +34,7 @@ export const paginationResponseHeaders = {
 
 /** The `paginationResponseHeaders` values for one page */
 export function paginationHeaders(
-    pagination: TerasliceApiV2.Pagination
+    pagination: Teraslice.Api.V2.Pagination
 ): Record<keyof typeof paginationResponseHeaders, string> {
     return {
         'X-Total-Count': String(pagination.total),

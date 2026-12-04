@@ -1,13 +1,20 @@
 import { jest } from '@jest/globals';
 import 'jest-extended';
 import { debugLogger } from '@terascope/core-utils';
-import { TerasliceElasticsearchStorage } from '../../src/lib/storage/backends/elasticsearch-store.js';
+import {
+    TerasliceElasticsearchStorage, buildSearchQuery
+} from '../../src/lib/storage/backends/elasticsearch-store.js';
 
 describe('TerasliceElasticsearchStorage', () => {
-    describe('->searchWithTotal', () => {
+    describe('searching', () => {
         let store: TerasliceElasticsearchStorage;
-        let searchWithTotal: jest.Mock<(...args: any[]) => Promise<any>>;
         let search: jest.Mock<(...args: any[]) => Promise<any>>;
+        const response = {
+            hits: {
+                total: { value: 57, relation: 'eq' },
+                hits: [{ _index: 'test__jobs', _id: 'a', _source: { job_id: 'a' } }],
+            },
+        };
 
         beforeEach(() => {
             const context = { sysconfig: { teraslice: {} } } as any;
@@ -19,81 +26,100 @@ describe('TerasliceElasticsearchStorage', () => {
                 storageName: 'jobs',
                 logger: debugLogger('elasticsearch-store-spec'),
             });
-            searchWithTotal = jest.fn<(...args: any[]) => Promise<any>>();
             search = jest.fn<(...args: any[]) => Promise<any>>();
-            store.api = { searchWithTotal, search } as any;
+            search.mockResolvedValue(response);
+            store.api = { search } as any;
         });
 
-        it('should ask for an exact total and return the records and total', async () => {
-            const records = [{ job_id: 'a' }, { job_id: 'b' }];
-            searchWithTotal.mockResolvedValue({ records, total: 57, relation: 'eq' });
+        describe('->search', () => {
+            it('should search the store\'s index and return the whole response', async () => {
+                const params = buildSearchQuery({
+                    query: 'job_id:*', from: 0, size: 2, sort: '_created:desc', fields: ['job_id']
+                });
 
-            await expect(store.searchWithTotal({
+                await expect(store.search(params)).resolves.toBe(response);
+
+                expect(search).toHaveBeenCalledWith({
+                    index: 'test__jobs',
+                    from: 0,
+                    size: 2,
+                    sort: '_created:desc',
+                    q: 'job_id:*',
+                    _source_includes: ['job_id'],
+                });
+            });
+
+            describe('when counting the total', () => {
+                async function sortFor(sort: string | undefined) {
+                    search.mockClear();
+                    await store.search(buildSearchQuery({ query: '*', sort, includeTotal: true }));
+                    return search.mock.calls[0][0].sort;
+                }
+
+                it('should sort by the id field with no sort', async () => {
+                    await expect(sortFor(undefined)).resolves.toBe('job_id:asc');
+                    await expect(sortFor('')).resolves.toBe('job_id:asc');
+                });
+
+                it('should add the id field to the end of the sort', async () => {
+                    await expect(sortFor('_updated:desc,name:asc'))
+                        .resolves.toBe('_updated:desc,name:asc,job_id:asc');
+                });
+
+                it('should keep a sort that already sorts by the id field', async () => {
+                    await expect(sortFor('job_id:desc')).resolves.toBe('job_id:desc');
+                    await expect(sortFor('_updated:desc, job_id')).resolves.toBe('_updated:desc, job_id');
+                });
+
+                it('should not match a field that only starts with the id field', async () => {
+                    await expect(sortFor('job_id_old:asc')).resolves.toBe('job_id_old:asc,job_id:asc');
+                });
+            });
+        });
+    });
+
+    describe('buildSearchQuery', () => {
+        it('should build a search with a query string', () => {
+            expect(buildSearchQuery({
                 query: 'job_id:*', from: 10, size: 2, sort: '_created:desc', fields: ['job_id']
-            })).resolves.toEqual({ records, total: 57 });
-
-            expect(searchWithTotal).toHaveBeenCalledWith({
-                index: 'test__jobs',
+            })).toEqual({
                 from: 10,
                 size: 2,
-                sort: '_created:desc,job_id:asc',
+                sort: '_created:desc',
                 q: 'job_id:*',
                 _source_includes: ['job_id'],
-                track_total_hits: true,
             });
         });
 
-        it('should build the same query as search(), plus track_total_hits', async () => {
-            searchWithTotal.mockResolvedValue({ records: [], total: 0, relation: 'eq' });
-            search.mockResolvedValue([]);
+        it('should build a search with a request body and default from and size', () => {
             const body = { query: { match_all: {} } };
 
-            await store.searchWithTotal({ query: body, from: 0, size: 100, sort: 'job_id:asc' });
-            await store.search(body, 0, 100, 'job_id:asc');
+            expect(buildSearchQuery({ query: body })).toEqual({
+                from: 0,
+                size: 10000,
+                sort: undefined,
+                body,
+            });
+        });
 
-            expect(searchWithTotal.mock.calls[0][0]).toEqual({
-                ...search.mock.calls[0][0],
+        it('should ask for an exact total with includeTotal', () => {
+            const search = {
+                query: 'job_id:*', from: 10, size: 2, sort: '_created:desc', fields: ['job_id']
+            };
+
+            expect(buildSearchQuery({ ...search, includeTotal: true })).toEqual({
+                ...buildSearchQuery(search),
                 track_total_hits: true,
             });
         });
 
-        describe('sort', () => {
-            async function sortFor(sort: string | undefined) {
-                searchWithTotal.mockResolvedValue({ records: [], total: 0, relation: 'eq' });
-                await store.searchWithTotal({ query: '*', sort });
-                return searchWithTotal.mock.calls[0][0].sort;
-            }
-
-            it('should sort by the id field with no sort', async () => {
-                await expect(sortFor(undefined)).resolves.toBe('job_id:asc');
-                searchWithTotal.mockClear();
-                await expect(sortFor('')).resolves.toBe('job_id:asc');
-            });
-
-            it('should add the id field to the end of the sort', async () => {
-                await expect(sortFor('_updated:desc,name:asc'))
-                    .resolves.toBe('_updated:desc,name:asc,job_id:asc');
-            });
-
-            it('should keep a sort that already sorts by the id field', async () => {
-                await expect(sortFor('job_id:desc')).resolves.toBe('job_id:desc');
-                searchWithTotal.mockClear();
-                await expect(sortFor('_updated:desc, job_id')).resolves.toBe('_updated:desc, job_id');
-            });
-
-            it('should not match a field that only starts with the id field', async () => {
-                await expect(sortFor('job_id_old:asc')).resolves.toBe('job_id_old:asc,job_id:asc');
-            });
-        });
-
-        it('should check from, size and sort like search()', async () => {
-            await expect(store.searchWithTotal({ query: '*', from: 1.5 }))
-                .rejects.toThrow('from parameter must be a integer, got 1.5');
-            await expect(store.searchWithTotal({ query: '*', size: 'ten' as any }))
-                .rejects.toThrow('size parameter must be a integer, got ten');
-            await expect(store.searchWithTotal({ query: '*', sort: 5 as any }))
-                .rejects.toThrow('sort parameter must be a string, got 5');
-            expect(searchWithTotal).not.toHaveBeenCalled();
+        it('should check from, size and sort', () => {
+            expect(() => buildSearchQuery({ query: '*', from: 1.5 }))
+                .toThrow('from parameter must be a integer, got 1.5');
+            expect(() => buildSearchQuery({ query: '*', size: 'ten' as any }))
+                .toThrow('size parameter must be a integer, got ten');
+            expect(() => buildSearchQuery({ query: '*', sort: 5 as any }))
+                .toThrow('sort parameter must be a string, got 5');
         });
     });
 

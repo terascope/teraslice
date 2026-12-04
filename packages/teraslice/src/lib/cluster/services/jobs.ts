@@ -11,9 +11,7 @@ import { Teraslice, JobConfig, ExecutionConfig } from '@terascope/types';
 import { ClusterMasterContext } from '../../../interfaces.js';
 import { makeLogger } from '../../workers/helpers/terafoundation.js';
 import { spawnAssetLoader } from '../../workers/assets/spawn.js';
-import {
-    JobsStorage, ExecutionStorage, RecordsWithTotal, PageSearch
-} from '../../storage/index.js';
+import { JobsStorage, ExecutionStorage } from '../../storage/index.js';
 import type { ExecutionService } from './execution.js';
 
 /**
@@ -359,9 +357,9 @@ export class JobsService {
             throw new TSError(`Invalid job id, got ${getTypeOf(jobId)}`);
         }
 
-        const executions = await this.executionStorage.search(
-            query || `job_id: "${jobId}"`, undefined, undefined, '_created:desc'
-        ) as ExecutionConfig[];
+        const executions = await this.executionStorage.search({
+            query: query || `job_id: "${jobId}"`, sort: '_created:desc'
+        });
 
         if (!allowZeroResults && !executions.length) {
             throw new TSError(`No executions were found for job ${jobId}`, {
@@ -389,9 +387,9 @@ export class JobsService {
             throw new TSError(`Invalid job id, got ${getTypeOf(jobId)}`);
         }
 
-        const ex = await this.executionStorage.search(
-            query || `job_id: "${jobId}"`, undefined, 1, '_created:desc'
-        ) as ExecutionConfig[];
+        const ex = await this.executionStorage.search({
+            query: query || `job_id: "${jobId}"`, size: 1, sort: '_created:desc'
+        });
 
         if (!allowZeroResults && !ex.length) {
             throw new TSError(`No execution was found for job ${jobId}`, {
@@ -419,9 +417,9 @@ export class JobsService {
 
         const job = await this.jobsStorage.get(jobId);
 
-        const ex = await this.executionStorage.search(
-            `job_id: "${jobId}"`, undefined, 1, '_created:desc', fields || undefined
-        ) as ExecutionConfig[];
+        const ex = await this.executionStorage.search({
+            query: `job_id: "${jobId}"`, size: 1, sort: '_created:desc', fields: fields || undefined
+        });
 
         if (!ex.length || ex[0]._deleted === true) {
             job.ex = {};
@@ -450,26 +448,16 @@ export class JobsService {
         sort?: string,
         ex_fields?: string[]
     ): Promise<JobConfig[]> {
-        const jobList = await this.jobsStorage.search(query, from, size, sort);
-        return this._addExInfo(jobList, ex_fields);
+        const jobList = await this.jobsStorage.search({ query, from, size, sort });
+        return this.addExInfo(jobList, ex_fields);
     }
 
     /**
-     * Like `getJobsWithExInfo()`, but for one page of jobs, with the exact
-     * total number of matching jobs. `exFields` are the execution's fields
-     * to include, all of them by default.
+     * Add each job's latest execution as `ex`, `{}` for a job with none or
+     * whose latest execution is deleted. `ex_fields` are the execution's
+     * fields to include, all of them by default.
      */
-    async getJobsWithExInfoAndTotal(
-        { exFields, ...search }: PageSearch & { exFields?: string[] }
-    ): Promise<RecordsWithTotal<JobConfig>> {
-        const { records, total } = await this.jobsStorage.searchWithTotal(search);
-        return {
-            records: await this._addExInfo(records, exFields),
-            total,
-        };
-    }
-
-    private async _addExInfo(jobList: JobConfig[], ex_fields?: string[]) {
+    async addExInfo(jobList: JobConfig[], ex_fields?: string[]): Promise<JobConfig[]> {
         // TODO: this fetches each job's latest execution one at a time, so
         // `GET /v2/jobs?ex` with a large `size` (up to 10,000) makes that many
         // sequential requests. Run them with a concurrency limit, or use one

@@ -1,7 +1,7 @@
 import { Router } from 'express';
 import { createRequire } from 'node:module';
 import { readFileSync } from 'node:fs';
-import type { ApiService } from '../api.js';
+import type { ApiService } from '../index.js';
 import type { TerasliceRequest, TerasliceResponse } from '../../../../../interfaces.js';
 import { handleTerasliceRequest, sendError } from '../../../../utils/api-utils.js';
 import { createV2Registry } from './routes.js';

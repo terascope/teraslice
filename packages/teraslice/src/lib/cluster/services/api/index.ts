@@ -334,7 +334,9 @@ export class ApiService {
 
                 return typeof ex === 'string'
                     ? this.jobsService.getJobsWithExInfo(query, from, size, sort as string, ex.split(','))
-                    : this.jobsStorage.search(query, from, size, sort as string);
+                    : this.jobsStorage.search({
+                        query, from, size, sort: sort as string
+                    });
             });
         });
 
@@ -518,7 +520,9 @@ export class ApiService {
                     `state:error AND ex_id:"${exId}"`,
                     filter as string
                 );
-                return this.stateStorage.search(query, from, size, sort as string);
+                return this.stateStorage.search({
+                    query, from, size, sort: sort as string
+                });
             });
         });
 
@@ -541,7 +545,9 @@ export class ApiService {
                 partialQuery = addDeletedToQuery(deleted as string, partialQuery);
                 const query = addFilterToQuery(partialQuery, filter as string);
 
-                return this.executionStorage.search(query, from, size, sort as string);
+                return this.executionStorage.search({
+                    query, from, size, sort: sort as string
+                });
             });
         });
 
@@ -633,9 +639,9 @@ export class ApiService {
                 partialQuery = addDeletedToQuery(deleted as string, partialQuery);
                 const query = addFilterToQuery(partialQuery, filter as string);
 
-                const jobs = await this.jobsStorage.search(
-                    query, from, size, sort as string
-                ) as Record<string, any>[];
+                const jobs = await this.jobsStorage.search({
+                    query, from, size, sort: sort as string
+                }) as Record<string, any>[];
 
                 return makeTable(req, defaults, jobs);
             });
@@ -660,9 +666,9 @@ export class ApiService {
                 partialQuery = addDeletedToQuery(deleted as string, partialQuery);
                 const query = addFilterToQuery(partialQuery, filter as string);
 
-                const exs = await this.executionStorage.search(
-                    query, from, size, sort as string
-                ) as Record<string, any>[];
+                const exs = await this.executionStorage.search({
+                    query, from, size, sort: sort as string
+                }) as Record<string, any>[];
 
                 return makeTable(req, defaults, exs);
             });
@@ -867,7 +873,7 @@ export class ApiService {
                         }
                         const query = this.executionStorage.getLivingStatuses().map((str) => `_status:${str}`)
                             .join(' OR ');
-                        const exList = await this.executionStorage.search(query, undefined, 10000);
+                        const exList = await this.executionStorage.search({ query, size: 10000 });
                         for (const ex of exList) {
                             const controllerLabels = {
                                 ex_id: ex.ex_id,

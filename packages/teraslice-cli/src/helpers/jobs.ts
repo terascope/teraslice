@@ -3,7 +3,7 @@ import {
     has, toString, pDelay, pMap,
     pRetry, isKey
 } from '@terascope/core-utils';
-import { Teraslice, TerasliceApiV2 } from '@terascope/types';
+import { Teraslice } from '@terascope/types';
 import chalk from 'chalk';
 import * as diff from 'diff';
 import path from 'node:path';
@@ -263,7 +263,7 @@ export default class Jobs {
 
     private async getJobState(
         job: JobMetadata
-    ): Promise<[Teraslice.ExecutionConfig, Teraslice.ExecutionList]> {
+    ): Promise<[Teraslice.ExecutionConfig, Teraslice.Api.V1.ExecutionList]> {
         try {
             return Promise.all([job.api.execution(), job.api.controller()]);
         } catch (e) {
@@ -318,7 +318,7 @@ export default class Jobs {
             try {
                 const result = await job.api[action]();
                 if (action === 'start') {
-                    const startResult = result as Teraslice.ApiJobCreateResponse;
+                    const startResult = result as Teraslice.Api.V1.ApiJobCreateResponse;
                     for (const warning of startResult.warnings ?? []) {
                         const { kind, reason } = warning.reason;
                         reply.warning(`Warning: (${kind}) ${reason.description}`);
@@ -859,7 +859,7 @@ export default class Jobs {
         reply.green(`Saved jobFile(s) to ${this.config.outdir}`);
     }
 
-    async exportOne(jobConfig: TerasliceApiV2.JobWithExecution) {
+    async exportOne(jobConfig: Teraslice.Api.V2.JobWithExecution) {
         await pRetry(() => {
             const filePath = this.createUniqueFilePath(jobConfig.name ?? 'Custom Job');
             return saveJobConfigToFile(jobConfig, filePath, this.config.clusterUrl);

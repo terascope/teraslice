@@ -1,6 +1,6 @@
 import 'jest-extended';
 import { z } from 'zod';
-import { TerasliceApiV2 } from '@terascope/types';
+import { Teraslice } from '@terascope/types';
 import { generateV2DocTables } from '../../src/lib/cluster/services/api/v2/docs-tables.js';
 import { createRouteRegistry } from '../../src/lib/utils/v2-routes.js';
 
@@ -83,18 +83,18 @@ describe('v2 API doc tables', () => {
         expect(tables['V2 SCHEMA JobWithExecution']).toContain('`{}` when the job has no execution');
     });
 
-    it('should throw if a route schema is not exported from TerasliceApiV2', () => {
+    it('should throw if a route schema is not exported from Teraslice.Api.V2', () => {
         const registry = createRouteRegistry();
         registry.get('/hello', {
             operationId: 'hello',
             summary: 'Hello',
             tags: ['Cluster'],
             query: z.strictObject({ name: z.string() }),
-            response: TerasliceApiV2.ClusterInfoSchema,
+            response: Teraslice.Api.V2.ClusterInfoSchema,
         }, () => ({}) as any);
 
         expect(() => generateV2DocTables(registry.routes)).toThrow(
-            'Every v2 route schema must be exported from TerasliceApiV2'
+            'Every v2 route schema must be exported from Teraslice.Api.V2'
         );
     });
 });

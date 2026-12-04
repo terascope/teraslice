@@ -1,6 +1,6 @@
 import 'jest-extended';
 import { TSError, parseErrorInfo } from '@terascope/core-utils';
-import type { TerasliceApiV2 } from '@terascope/types';
+import type { Teraslice } from '@terascope/types';
 import {
     createJobActiveQuery, addDeletedToQuery, getSliceTapOptions, makeTable,
     explainResultWindowError, printTable, printPagedTable, nextPageQuery
@@ -166,8 +166,8 @@ describe('apiUtils', () => {
 
         function page(
             records: Record<string, any>[],
-            pagination: Partial<TerasliceApiV2.Pagination> = {}
-        ): TerasliceApiV2.Page<Record<string, any>> {
+            pagination: Partial<Teraslice.Api.V2.Pagination> = {}
+        ): Teraslice.Api.V2.Page<Record<string, any>> {
             return {
                 data: records,
                 pagination: {
@@ -244,6 +244,30 @@ describe('apiUtils', () => {
             });
 
             expect(output.split('\n').map((line) => line.trim())).toEqual(['a', 'b', '']);
+        });
+
+        const nested = [{
+            env_vars: { FOO: 'bar' },
+            operations: [{ _op: 'noop' }],
+            assets: ['a', 'b'],
+            name: 'x',
+        }];
+        const nestedFields = ['env_vars', 'operations', 'assets', 'name'];
+
+        it('should print objects and lists of objects as JSON, and lists of strings as they are', () => {
+            const output = printPagedTable({
+                page: page(nested), fields: nestedFields, headers: false, requestQuery: ''
+            });
+
+            expect(output.trim().split(/\s+/)).toEqual([
+                '{"FOO":"bar"}', '[{"_op":"noop"}]', 'a,b', 'x'
+            ]);
+        });
+
+        it('should leave v1\'s tables printing objects as before', () => {
+            const output = printTable({ data: nested, fields: nestedFields, headers: false });
+
+            expect(output).toInclude('[object Object]');
         });
     });
 

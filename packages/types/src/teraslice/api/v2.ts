@@ -1,8 +1,9 @@
 import { z } from 'zod';
+import { ProcessAssignment } from '../cluster.js';
 import {
-    DataEncoding, ExecutionStatusEnum, ProcessAssignment, RecoveryCleanupType,
-    type ExecutionStatus
-} from './teraslice.js';
+    ExecutionStatusEnum, RecoveryCleanupType, type ExecutionStatus
+} from '../execution.js';
+import { DataEncoding } from '../job.js';
 
 /** ############ V2 ROUTE SCHEMAS ############ */
 
@@ -582,6 +583,78 @@ export const JobRecordSchema = z.looseObject({
         + `config. ${jobConfigDocs}`,
 });
 
+/** ############# Field lists ############# */
+
+/** Strips `optional`, `nullable` and `default` wrappers */
+function unwrapSchema(schema: z.ZodType): z.ZodType {
+    let inner = schema;
+    while (
+        inner instanceof z.ZodOptional
+        || inner instanceof z.ZodNullable
+        || inner instanceof z.ZodDefault
+    ) {
+        inner = inner.unwrap() as z.ZodType;
+    }
+    return inner;
+}
+
+/**
+ * Whether `path` names a field of `schema`. Object fields are checked by
+ * name, including on loose objects, so a key the schema doesn't list is
+ * unknown. Below an array, a record or an unknown value any path is
+ * accepted, because the schema doesn't name those keys (e.g.
+ * `operations.0._op`, `env_vars.FOO`).
+ */
+function hasFieldPath(schema: z.ZodType, path: readonly string[]): boolean {
+    if (path.length === 0) return true;
+
+    const inner = unwrapSchema(schema);
+    const [key, ...rest] = path;
+
+    if (inner instanceof z.ZodObject) {
+        return Object.hasOwn(inner.shape, key) && hasFieldPath(inner.shape[key], rest);
+    }
+    if (inner instanceof z.ZodUnion) {
+        return inner.options.some((option) => hasFieldPath(option as z.ZodType, path));
+    }
+    return inner instanceof z.ZodArray
+        || inner instanceof z.ZodRecord
+        || inner instanceof z.ZodUnknown;
+}
+
+/**
+ * A comma-separated list of fields of `record`, by name or dotted path. An
+ * unknown field is rejected; empty entries are ignored.
+ */
+function fieldListQuery(record: z.ZodObject, recordName: string) {
+    return z.string().superRefine((fields, ctx) => {
+        const unknown = fields.split(',')
+            .map((field) => field.trim())
+            .filter((field) => field && !hasFieldPath(record, field.split('.')));
+        if (!unknown.length) return;
+
+        ctx.addIssue({
+            code: 'custom',
+            message: `Unknown ${unknown.length === 1 ? 'field' : 'fields'} `
+                + `${unknown.map((field) => JSON.stringify(field)).join(', ')}. `
+                + `Expected fields of ${recordName}: ${Object.keys(record.shape).join(', ')}`,
+        });
+    });
+}
+
+/**
+ * The `ex` query param of the job routes: the execution fields to include.
+ * Checked because the search silently returns nothing for an unknown field.
+ */
+function exFieldsQuery(description: string) {
+    return fieldListQuery(ExecutionRecordSchema, 'ExecutionRecord')
+        .optional()
+        .meta({
+            description: `Comma-separated execution fields, e.g. \`_status,ex_id\`. ${description} `
+                + 'An unknown field is rejected. Empty (`?ex=`) includes every field.',
+        });
+}
+
 /** ############# Search options ############# */
 
 const sortOrders = ['asc', 'desc'];
@@ -659,12 +732,7 @@ export const JobWithExecutionSchema = JobRecordSchema.extend({
 
 /** Query of `GET /jobs/:jobId` */
 export const GetJobQuerySchema = z.strictObject({
-    ex: z.string().optional()
-        .meta({
-            description: 'Comma-separated execution fields, e.g. `_status,ex_id`. Adds the '
-                + 'latest execution as `ex`, with only these fields. Empty (`?ex=`) '
-                + 'includes every field.',
-        }),
+    ex: exFieldsQuery('Adds the latest execution as `ex`, with only these fields.'),
 });
 
 export type GetJobQuery = z.input<typeof GetJobQuerySchema>;
@@ -679,12 +747,7 @@ export const GetJobsQuerySchema = z.strictObject({
                 + 'if left out it returns both',
         }),
     deleted: deletedQuery,
-    ex: z.string().optional()
-        .meta({
-            description: 'Comma-separated execution fields, e.g. `_status,ex_id`. Adds each '
-                + 'job\'s latest execution as `ex`, with only these fields. Empty (`?ex=`) '
-                + 'includes every field.',
-        }),
+    ex: exFieldsQuery('Adds each job\'s latest execution as `ex`, with only these fields.'),
 });
 
 export type GetJobsQuery = z.input<typeof GetJobsQuerySchema>;
@@ -1008,11 +1071,25 @@ export type RecoverJobQuery = z.input<typeof RecoverJobQuerySchema>;
 export const GetExecutionsQuerySchema = z.strictObject({
     ...searchQueryShape,
     status: z.string().min(1)
+        .superRefine((statuses, ctx) => {
+            const known: readonly string[] = ExecutionStatusSchema.options;
+            const unknown = statuses.split(',')
+                .map((status) => status.trim())
+                .filter((status) => status && !known.includes(status));
+            if (!unknown.length) return;
+
+            ctx.addIssue({
+                code: 'custom',
+                message: `Unknown ${unknown.length === 1 ? 'status' : 'statuses'} `
+                    + `${unknown.map((status) => JSON.stringify(status)).join(', ')}. `
+                    + `Expected: ${known.join(', ')}`,
+            });
+        })
         .optional()
         .meta({
             description: 'Comma-separated execution statuses, e.g. `running,failed`; '
-                + 'returns executions in any status listed. Not validated: an unknown status '
-                + 'matches nothing. Cannot be empty.',
+                + 'returns executions in any status listed. An unknown status is rejected. '
+                + 'Cannot be empty.',
         }),
     job_id: z.string().min(1)
         .optional()
@@ -1112,70 +1189,20 @@ export const AssetIDResponseSchema = z.object({
 
 /** ################## /txt ################## */
 
-/** Strips `optional`, `nullable` and `default` wrappers */
-function unwrapSchema(schema: z.ZodType): z.ZodType {
-    let inner = schema;
-    while (
-        inner instanceof z.ZodOptional
-        || inner instanceof z.ZodNullable
-        || inner instanceof z.ZodDefault
-    ) {
-        inner = inner.unwrap() as z.ZodType;
-    }
-    return inner;
-}
-
-/**
- * Whether `path` names a field of `schema`. Object fields are checked by
- * name, including on loose objects, so a key the schema doesn't list is
- * unknown. Below an array, a record or an unknown value any path is
- * accepted, because the schema doesn't name those keys (e.g.
- * `operations.0._op`, `env_vars.FOO`).
- */
-function hasFieldPath(schema: z.ZodType, path: readonly string[]): boolean {
-    if (path.length === 0) return true;
-
-    const inner = unwrapSchema(schema);
-    const [key, ...rest] = path;
-
-    if (inner instanceof z.ZodObject) {
-        return Object.hasOwn(inner.shape, key) && hasFieldPath(inner.shape[key], rest);
-    }
-    if (inner instanceof z.ZodUnion) {
-        return inner.options.some((option) => hasFieldPath(option as z.ZodType, path));
-    }
-    return inner instanceof z.ZodArray
-        || inner instanceof z.ZodRecord
-        || inner instanceof z.ZodUnknown;
-}
-
 /**
  * Text-table query options shared by all `/txt` routes, added to each
  * route's list query. Each name in `fields` is checked against `record`,
- * the schema for one row of that route's table.
+ * the schema for one row of that route's table. `fieldsNote` adds to the
+ * description of `fields`.
  */
-function txtQueryShape(record: z.ZodObject, recordName: string) {
+function txtQueryShape(record: z.ZodObject, recordName: string, fieldsNote = '') {
     return {
-        fields: z.string()
-            .superRefine((fields, ctx) => {
-                const unknown = fields.split(',')
-                    .map((field) => field.trim())
-                    .filter((field) => field && !hasFieldPath(record, field.split('.')));
-                if (!unknown.length) return;
-
-                ctx.addIssue({
-                    code: 'custom',
-                    message: `Unknown ${unknown.length === 1 ? 'field' : 'fields'} `
-                        + `${unknown.map((field) => JSON.stringify(field)).join(', ')}. `
-                        + `Expected fields of ${recordName}: ${Object.keys(record.shape).join(', ')}`,
-                });
-            })
+        fields: fieldListQuery(record, recordName)
             .optional()
             .meta({
                 description: `Comma-separated columns, in order: fields of ${recordName}. A `
-                    + 'dotted path reads a nested field, e.g. `ex._status` with `?ex`. An '
-                    + 'unknown field is rejected. Empty or left out uses the route\'s '
-                    + 'default columns',
+                    + 'dotted path reads a nested field. An unknown field is rejected. '
+                    + `${fieldsNote}Empty or left out uses the route's default columns`,
             }),
         headers: z.stringbool().default(true)
             .meta({
@@ -1185,9 +1212,17 @@ function txtQueryShape(record: z.ZodObject, recordName: string) {
     };
 }
 
-/** Query of `GET /txt/jobs` */
-export const GetTxtJobsQuerySchema = GetJobsQuerySchema.extend(
-    txtQueryShape(JobWithExecutionSchema, 'JobWithExecution')
+/**
+ * Query of `GET /txt/jobs`. There's no `ex`: an `ex.*` column in `fields`
+ * adds the latest execution, with only the fields the columns name.
+ */
+export const GetTxtJobsQuerySchema = GetJobsQuerySchema.omit({ ex: true }).extend(
+    txtQueryShape(
+        JobWithExecutionSchema,
+        'JobWithExecution',
+        'An `ex` or `ex.*` column, e.g. `ex._status`, adds each job\'s latest execution, '
+        + 'with only the fields the columns name; `ex` alone adds every field. '
+    )
 );
 
 /** Query of `GET /txt/ex` */
