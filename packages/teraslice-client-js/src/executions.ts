@@ -5,12 +5,14 @@ import { Teraslice } from '@terascope/types';
 import autoBind from 'auto-bind';
 import Client from './client.js';
 import Ex from './ex.js';
-import { ClientConfig, RequestOptions } from './interfaces.js';
+import {
+    ApiQuery, QueryInput, ApiResponse, ApiVersion, ClientConfig, RequestOptions
+} from './interfaces.js';
 
-type ListOptions = undefined | string | Teraslice.Api.V1.SearchQuery;
+type ListOptions = undefined | ApiQuery<ApiVersion, 'executionList'>;
 
-export default class Executions extends Client {
-    constructor(config: ClientConfig) {
+export default class Executions<V extends ApiVersion = 'v1'> extends Client<V> {
+    constructor(config: ClientConfig<V> = {}) {
         super(config);
         autoBind(this);
     }
@@ -18,7 +20,7 @@ export default class Executions extends Client {
     /**
      * Similar to jobs.submit but returns an instance of Ex not a Job
     */
-    async submit(jobSpec: Teraslice.JobConfigParams, shouldNotStart?: boolean): Promise<Ex> {
+    async submit(jobSpec: Teraslice.JobConfigParams, shouldNotStart?: boolean): Promise<Ex<V>> {
         if (!jobSpec) {
             throw new TSError('Submit requires a jobSpec', {
                 statusCode: 400
@@ -36,16 +38,18 @@ export default class Executions extends Client {
         return this.wrap(job.ex_id);
     }
 
-    async list(options?: ListOptions): Promise<Teraslice.ExecutionConfig[]> {
+    async list(
+        options?: ApiQuery<V, 'executionList'>
+    ): Promise<ApiResponse<V, 'executionList'>> {
         const query = _parseListOptions(options);
         return this.getList('/ex', { searchParams: query } as RequestOptions);
     }
 
     async errors(
-        exId?: string | Teraslice.Api.V1.SearchQuery,
-        opts?: Teraslice.Api.V1.SearchQuery
-    ): Promise<Teraslice.ErrorRecord[]> {
-        const options: Teraslice.Api.V1.SearchQuery = {};
+        exId?: ApiQuery<V, 'executionErrorsTarget'>,
+        opts?: ApiQuery<V, 'exErrors'>
+    ): Promise<ApiResponse<V, 'errors'>> {
+        const options: Record<string, any> = {};
         if (isString(exId)) {
             if (isPlainObject(opts)) {
                 options.searchParams = opts;
@@ -75,7 +79,7 @@ export default class Executions extends Client {
      * continue while `pagination.has_more` is true. /v2 only.
      */
     async listPage(
-        query: Teraslice.Api.V2.GetExecutionsQuery = {},
+        query: QueryInput<Teraslice.Api.V2.GetExecutionsQuery> = {},
         searchOptions: RequestOptions = {}
     ): Promise<Teraslice.Api.V2.ExecutionRecordPage> {
         return this.getPage('/ex', this.makeOptions(query, searchOptions));
@@ -84,7 +88,7 @@ export default class Executions extends Client {
     /** One page of an execution's slice errors, like `listPage()`. /v2 only. */
     async errorsPage(
         exId: string,
-        query: Teraslice.Api.V2.GetExecutionErrorsQuery = {},
+        query: QueryInput<Teraslice.Api.V2.GetExecutionErrorsQuery> = {},
         searchOptions: RequestOptions = {}
     ): Promise<Teraslice.Api.V2.SliceErrorPage> {
         return this.getPage(`/ex/${exId}/errors`, this.makeOptions(query, searchOptions));
@@ -94,12 +98,12 @@ export default class Executions extends Client {
      * Wraps the execution id with convenience functions for accessing
      * the state on the server.
     */
-    wrap(exId: string): Ex {
-        return new Ex(this._config, exId);
+    wrap(exId: string): Ex<V> {
+        return new Ex<V>(this._config, exId);
     }
 }
 
-function _parseListOptions(options: ListOptions): Teraslice.Api.V1.SearchQuery {
+function _parseListOptions(options: ListOptions): Record<string, any> {
     // support legacy
     if (!options) return {};
     if (isString(options)) {

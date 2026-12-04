@@ -156,6 +156,8 @@ export const ProcessNodeSchema = z.object({
     description: 'A teraslice process running on a node',
 });
 
+export type ProcessNode = z.output<typeof ProcessNodeSchema>;
+
 export const ExecutionNodeWorkerSchema = ProcessNodeSchema.extend({
     node_id: z.string().meta({ description: 'The node the process runs on' }),
     hostname: z.string().meta({ description: 'The hostname of the node' }),
@@ -193,6 +195,9 @@ export const ClusterStateSchema = z.record(z.string(), NodeStateSchema).meta({
     description: 'Node state keyed by node id',
 });
 
+export type NodeState = z.output<typeof NodeStateSchema>;
+export type ClusterState = z.output<typeof ClusterStateSchema>;
+
 /** ################# /stats ################# */
 
 /**
@@ -227,6 +232,8 @@ export const AggregatedExecutionAnalyticsSchema = z.object({
 export const ClusterStatsSchema = z.object({
     controllers: AggregatedExecutionAnalyticsSchema,
 }).meta({ id: 'ClusterStats' });
+
+export type ClusterStats = z.output<typeof ClusterStatsSchema>;
 
 /** ############## /controllers ############## */
 
@@ -313,6 +320,8 @@ export const JobSchemaResponseSchema = z.object({
     job_schema: JobJSONSchemaSchema,
 }).meta({ id: 'JobSchemaResponse' });
 
+export type JobSchemaResponse = z.output<typeof JobSchemaResponseSchema>;
+
 /** ############## /connectors ############### */
 
 export const ConnectorInfoSchema = z.object({
@@ -342,6 +351,8 @@ export const GroupedConnectorsSchema = z.record(z.string(), z.array(z.string()))
 export const ConnectorListResponseSchema = z.object({
     connectors: z.union([z.array(ConnectorInfoSchema), GroupedConnectorsSchema]),
 }).meta({ id: 'ConnectorListResponse' });
+
+export type ConnectorListResponse = z.output<typeof ConnectorListResponseSchema>;
 
 /** Query of `GET /cluster/connectors` */
 export const GetClusterConnectorsQuerySchema = z.strictObject({
@@ -583,6 +594,8 @@ export const JobRecordSchema = z.looseObject({
         + `config. ${jobConfigDocs}`,
 });
 
+export type JobRecord = z.output<typeof JobRecordSchema>;
+
 /** ############# Field lists ############# */
 
 /** Strips `optional`, `nullable` and `default` wrappers */
@@ -761,6 +774,8 @@ export type JobWithExecutionPage = z.output<typeof JobWithExecutionPageSchema>;
 /** Response of `GET /jobs/:jobId/controller` */
 export const JobControllerStatsSchema = ControllerStatsListSchema
     .meta({ description: 'Has one entry; 404 if the execution isn\'t running' });
+
+export type JobControllerStats = z.output<typeof JobControllerStatsSchema>;
 
 /** ############## Slice errors ############## */
 
@@ -1135,8 +1150,7 @@ export const AssetRecordSchema = z.object({
         }),
 }).meta({ id: 'AssetRecord' });
 
-// No `AssetRecord` / `AssetIDResponse` type aliases: `teraslice.ts` already
-// exports those names, and `index.ts` star-exports both modules.
+export type AssetRecord = z.output<typeof AssetRecordSchema>;
 
 /** Response of `GET /assets`, `GET /assets/:name` and `GET /assets/:name/:version` */
 export const AssetRecordPageSchema = paginated(AssetRecordSchema)
@@ -1186,6 +1200,8 @@ export type UploadAssetQuery = z.input<typeof UploadAssetQuerySchema>;
 export const AssetIDResponseSchema = z.object({
     asset_id: z.string(),
 }).meta({ id: 'AssetIDResponse' });
+
+export type AssetIDResponse = z.output<typeof AssetIDResponseSchema>;
 
 /** ################## /txt ################## */
 

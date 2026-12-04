@@ -265,6 +265,7 @@ describe('Teraslice Executions', () => {
                 baseUrl: 'http://teraslice.example.dev',
                 apiVersion: '/v2'
             });
+            // @ts-expect-error a v2 client takes only an exId, this checks the runtime guard
             await expect(v2Executions.errors({ size: 10 })).rejects.toThrow(
                 '/v2 requires an exId to get execution errors'
             );
