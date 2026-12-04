@@ -4,21 +4,25 @@ import Ex from './ex.js';
 import Executions from './executions.js';
 import Job from './job.js';
 import Jobs from './jobs.js';
-import * as i from './interfaces.js';
+import { ApiVersion, ClientConfig } from './interfaces.js';
 
-class TerasliceClient {
-    config?: i.ClientConfig;
-    assets: Assets;
-    cluster: Cluster;
-    jobs: Jobs;
-    executions: Executions;
+/**
+ * `V` is inferred from `config.apiVersion`: `new TerasliceClient({ apiVersion: 'v2' })`
+ * returns the v2 response types, and leaving out `apiVersion` returns v1's.
+ */
+class TerasliceClient<V extends ApiVersion = 'v1'> {
+    config?: ClientConfig<V>;
+    assets: Assets<V>;
+    cluster: Cluster<V>;
+    jobs: Jobs<V>;
+    executions: Executions<V>;
 
-    constructor(config: i.ClientConfig = {}) {
+    constructor(config: ClientConfig<V> = {}) {
         this.config = config;
-        this.assets = new Assets(config);
-        this.cluster = new Cluster(config);
-        this.jobs = new Jobs(config);
-        this.executions = new Executions(config);
+        this.assets = new Assets<V>(config);
+        this.cluster = new Cluster<V>(config);
+        this.jobs = new Jobs<V>(config);
+        this.executions = new Executions<V>(config);
     }
 
     protected get ex(): never {

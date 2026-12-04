@@ -381,7 +381,7 @@ describe('Teraslice Assets', () => {
     });
 
     describe('when using apiVersion /v2', () => {
-        let v2Assets: Assets;
+        let v2Assets: Assets<'v2'>;
         let v2Scope: nock.Scope;
 
         const pagination = {

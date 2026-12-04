@@ -4,9 +4,11 @@ import util from 'node:util';
 import autoBind from 'auto-bind';
 import Client from './client.js';
 import { pages } from './pages.js';
-import { RequestOptions, TxtQuery } from './interfaces.js';
+import {
+    ApiQuery, QueryInput, ApiResponse, ApiVersion, ClientConfig, RequestOptions, TxtQuery
+} from './interfaces.js';
 
-function _deprecateSlicerName(fn: () => Promise<Teraslice.Api.V1.ExecutionList>) {
+function _deprecateSlicerName<F extends (...args: any[]) => any>(fn: F): F {
     const msg = 'api endpoints with /slicers are being deprecated in favor of the semantically correct term of /controllers';
     return util.deprecate(fn, msg);
 }
@@ -17,28 +19,28 @@ const v1TxtTypes = ['assets', 'slicers', 'controllers', 'ex', 'jobs', 'nodes', '
 /** The text tables on /v2. `assets/<name>[/<version>]` is accepted too */
 const v2TxtTypes = ['assets', 'controllers', 'ex', 'jobs', 'nodes', 'workers'];
 
-export default class Cluster extends Client {
-    constructor(config: Record<string, any>) {
+export default class Cluster<V extends ApiVersion = 'v1'> extends Client<V> {
+    constructor(config: ClientConfig<V> = {}) {
         super(config);
         this.slicers = _deprecateSlicerName(this.slicers);
         autoBind(this);
     }
 
-    async info(): Promise<Teraslice.Api.V1.ApiRootResponse> {
+    async info(): Promise<ApiResponse<V, 'info'>> {
         const response = await this.get('/');
         // v2 nests the cluster info in the root document's meta
         return this.isV2 ? (response?.meta?.cluster ?? response) : response;
     }
 
-    async state(): Promise<Teraslice.ClusterState> {
+    async state(): Promise<ApiResponse<V, 'clusterState'>> {
         return this.get('/cluster/state');
     }
 
-    async stats(): Promise<Teraslice.Api.V1.ClusterStats> {
+    async stats(): Promise<ApiResponse<V, 'clusterStats'>> {
         return this.get('/cluster/stats');
     }
 
-    async slicers(): Promise<Teraslice.Api.V1.ExecutionList> {
+    async slicers(): Promise<ApiResponse<V, 'controllers'>> {
         // TODO: Teraslice v4 deletes /v1, remove slicers() in favor of controllers()
         // https://github.com/terascope/teraslice/issues/4584#issuecomment-6636093239
         if (this.isV2) return this.controllers();
@@ -49,14 +51,14 @@ export default class Cluster extends Client {
      * Every controller. On /v2 this fetches every page of
      * `controllersPage()` and joins them, so it matches v1's full list.
      */
-    async controllers(): Promise<Teraslice.Api.V1.ExecutionList> {
+    async controllers(): Promise<ApiResponse<V, 'controllers'>> {
         if (!this.isV2) return this.get('/cluster/controllers');
 
         const controllers: Teraslice.Api.V2.ControllerStatsPage['data'] = [];
         for await (const page of pages(this.controllersPage)) {
             controllers.push(...page.data);
         }
-        return controllers as unknown as Teraslice.Api.V1.ExecutionList;
+        return controllers as ApiResponse<V, 'controllers'>;
     }
 
     /**
@@ -65,23 +67,23 @@ export default class Cluster extends Client {
      * continue while `pagination.has_more` is true. /v2 only.
      */
     async controllersPage(
-        query: Teraslice.Api.V2.GetClusterControllersQuery = {},
+        query: QueryInput<Teraslice.Api.V2.GetClusterControllersQuery> = {},
         searchOptions: RequestOptions = {}
     ): Promise<Teraslice.Api.V2.ControllerStatsPage> {
         return this.getPage('/cluster/controllers', this.makeOptions(query, searchOptions));
     }
 
     async connectors(
-        query: Teraslice.Api.V1.ConnectorQueryOptions = {},
+        query?: ApiQuery<V, 'connectors'>,
         searchOptions: RequestOptions = {}
-    ): Promise<Teraslice.Api.V1.ConnectorListResponse> {
+    ): Promise<ApiResponse<V, 'connectors'>> {
         const options = { ...searchOptions, searchParams: query as Record<string, any> };
         return this.get('/cluster/connectors', options);
     }
 
     async jobSchema(
         searchOptions: RequestOptions = {}
-    ): Promise<Teraslice.Api.V1.JobSchemaResponse> {
+    ): Promise<ApiResponse<V, 'jobSchema'>> {
         return this.get('/cluster/job-schema', searchOptions);
     }
 

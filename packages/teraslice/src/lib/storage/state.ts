@@ -1,5 +1,5 @@
 import { Context, RecoveryCleanupType, Slice } from '@terascope/job-components';
-import { SliceStateRecord } from '@terascope/types';
+import { Teraslice } from '@terascope/types';
 import {
     TSError, pRetry, toString,
     isRetryableError, parseErrorInfo, isTest,
@@ -12,6 +12,8 @@ import {
     RecordsWithTotal, SearchQuery, buildSearchQuery
 } from './backends/elasticsearch-store.js';
 import { getSources, toRecordsWithTotal } from './utils.js';
+
+type SliceStateRecord = Teraslice.Api.V2.SliceStateRecord;
 
 export const SliceState = Object.freeze({
     pending: 'pending',

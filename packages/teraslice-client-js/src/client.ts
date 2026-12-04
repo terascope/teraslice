@@ -9,13 +9,18 @@ import got, { type Got, HTTPError } from 'got';
 import type { Teraslice } from '@terascope/types';
 import { ApiVersion, ClientConfig, RequestOptions } from './interfaces.js';
 
-export default class Client {
+/**
+ * `V` is the API version the client uses, inferred from `config.apiVersion`.
+ * It only picks the response types; the requests are made at runtime from
+ * `config.apiVersion`.
+ */
+export default class Client<V extends ApiVersion = 'v1'> {
     private readonly _apiVersion: ApiVersion;
     private readonly _request: Got;
     protected readonly isV2: boolean;
-    protected readonly _config: ClientConfig;
+    protected readonly _config: ClientConfig<V>;
 
-    constructor(config: ClientConfig = {}) {
+    constructor(config: ClientConfig<V> = {}) {
         const configUrl = new URL(config.host || config.baseUrl || 'http://localhost:5678');
         configUrl.pathname = '';
         configUrl.hash = '';
@@ -51,11 +56,14 @@ export default class Client {
      * `{ data, pagination }`; this returns just `data`, so callers get an
      * array on either version.
      */
-    protected async getList<T = any>(endpoint: string, options?: RequestOptions): Promise<T[]> {
-        if (!this.isV2) return this.get<T[]>(endpoint, options);
+    protected async getList<T extends unknown[] = any[]>(
+        endpoint: string,
+        options?: RequestOptions
+    ): Promise<T> {
+        if (!this.isV2) return this.get<T>(endpoint, options);
 
-        const page = await this.get<Teraslice.Api.V2.Page<T>>(endpoint, options);
-        return page.data;
+        const page = await this.get<Teraslice.Api.V2.Page<T[number]>>(endpoint, options);
+        return page.data as T;
     }
 
     /**

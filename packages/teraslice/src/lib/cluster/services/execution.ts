@@ -8,8 +8,7 @@ import {
 import type { RecoveryCleanupType } from '@terascope/job-components';
 import { ClusterMaster } from '@terascope/teraslice-messaging';
 import {
-    ExecutionConfig, ExecutionNodeWorker, JobConfig,
-    NodeState, SliceTapRequest
+    ExecutionConfig, JobConfig, NodeState, SliceTapRequest, Teraslice
 } from '@terascope/types';
 import type { ExecutionStorage, StateStorage } from '../../storage/index.js';
 import type {
@@ -264,7 +263,7 @@ export class ExecutionService {
         }));
     }
 
-    findAllWorkers(): ExecutionNodeWorker[] {
+    findAllWorkers(): Teraslice.Api.V2.ExecutionNodeWorker[] {
         return flatten(Object.values(this.clusterService.getClusterState())
             .filter((node: NodeState) => node.state === 'connected')
             .map((node: NodeState) => {

@@ -13,7 +13,6 @@ export * from './teraslice/cluster.js';
 export * from './teraslice/execution.js';
 export * from './teraslice/job.js';
 export * from './teraslice/api/v1.js';
-export * from './teraslice/api/v2.js';
 export * from './logger.js';
 export * from './env.js';
 export * from './opensearch-client.js';

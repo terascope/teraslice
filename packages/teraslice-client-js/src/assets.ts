@@ -3,18 +3,20 @@ import { Teraslice } from '@terascope/types';
 import path from 'node:path';
 import autoBind from 'auto-bind';
 import Client from './client.js';
-import { PostData, RequestOptions, ClientConfig } from './interfaces.js';
+import {
+    ApiQuery, QueryInput, ApiResponse, ApiVersion, PostData, RequestOptions, ClientConfig
+} from './interfaces.js';
 
-export default class Assets extends Client {
-    constructor(config: ClientConfig) {
+export default class Assets<V extends ApiVersion = 'v1'> extends Client<V> {
+    constructor(config: ClientConfig<V> = {}) {
         super(config);
         autoBind(this);
     }
 
     async upload(
         data: PostData,
-        query: Teraslice.Api.V1.AssetUploadQuery = {}
-    ): Promise<Teraslice.AssetIDResponse> {
+        query?: ApiQuery<V, 'assetUpload'>
+    ): Promise<ApiResponse<V, 'assetId'>> {
         if (isEmpty(data)) {
             throw new TSError('Asset stream must not be empty', {
                 statusCode: 400
@@ -33,14 +35,14 @@ export default class Assets extends Client {
     async remove(
         id: string,
         searchOptions: RequestOptions = {}
-    ): Promise<Teraslice.AssetIDResponse> {
+    ): Promise<ApiResponse<V, 'assetId'>> {
         if (isEmpty(id)) {
             throw new TSError('Asset delete requires a ID', {
                 statusCode: 400
             });
         }
 
-        const results = await this.delete<Teraslice.AssetIDResponse>(`/assets/${id}`, searchOptions);
+        const results = await this.delete(`/assets/${id}`, searchOptions);
 
         return this.parse(results);
     }
@@ -50,9 +52,9 @@ export default class Assets extends Client {
      * `listPage()` returns the pagination to fetch the rest.
      */
     async list(
-        query: Teraslice.Api.V1.SearchQuery = {},
+        query?: ApiQuery<V, 'assetList'>,
         searchOptions: RequestOptions = {}
-    ): Promise<Teraslice.AssetRecord[]> {
+    ): Promise<ApiResponse<V, 'assetList'>> {
         return this.getList('/assets', this.makeOptions(query, searchOptions));
     }
 
@@ -62,7 +64,7 @@ export default class Assets extends Client {
      * continue while `pagination.has_more` is true. /v2 only.
      */
     async listPage(
-        query: Teraslice.Api.V2.GetAssetsQuery = {},
+        query: QueryInput<Teraslice.Api.V2.GetAssetsQuery> = {},
         searchOptions: RequestOptions = {}
     ): Promise<Teraslice.Api.V2.AssetRecordPage> {
         return this.getPage('/assets', this.makeOptions(query, searchOptions));
@@ -72,7 +74,7 @@ export default class Assets extends Client {
         name: string,
         version = '',
         searchOptions: RequestOptions = {}
-    ): Promise<Teraslice.AssetRecord[]> {
+    ): Promise<ApiResponse<V, 'assetList'>> {
         if (!name || !isString(name)) {
             throw new TSError('Name is required, and must be of type string', {
                 statusCode: 400
@@ -93,7 +95,7 @@ export default class Assets extends Client {
     async txt(
         name = '',
         version = '',
-        query: Teraslice.Api.V1.TxtSearchParams | Teraslice.Api.V2.GetTxtAssetsQuery = {},
+        query?: ApiQuery<V, 'assetTxt'>,
         searchOptions: RequestOptions = {}
     ): Promise<string> {
         if (name && !isString(name)) {
