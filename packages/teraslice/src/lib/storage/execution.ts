@@ -6,8 +6,12 @@ import { Context, RecoveryCleanupType } from '@terascope/job-components';
 import { v4 as uuid } from 'uuid';
 import { JobConfig, ExecutionConfig } from '@terascope/types';
 import { makeLogger } from '../workers/helpers/terafoundation.js';
-import { TerasliceElasticsearchStorage, TerasliceESStorageConfig } from './backends/elasticsearch_store.js';
-import { getPackageJSON } from '../utils/file_utils.js';
+import {
+    TerasliceElasticsearchStorage, TerasliceESStorageConfig,
+    RecordsWithTotal, SearchQuery, buildSearchQuery
+} from './backends/elasticsearch-store.js';
+import { getSources, toRecordsWithTotal } from './utils.js';
+import { getPackageJSON } from '../utils/file-utils.js';
 
 const INIT_STATUS = ['pending', 'scheduling', 'initializing'];
 const RUNNING_STATUS = ['recovering', 'running', 'failing', 'paused', 'stopping'];
@@ -34,7 +38,6 @@ export class ExecutionStorage {
             indexName,
             recordType: 'ex',
             idField: 'ex_id',
-            fullResponse: false,
             logRecord: false,
             storageName: 'execution',
             logger
@@ -60,12 +63,25 @@ export class ExecutionStorage {
         return results as ExecutionConfig;
     }
 
-    // encompasses all executions in either initialization or running statuses
+    async refresh(): Promise<void> {
+        await this.backend.refresh();
+    }
+
+    /* Encompasses all executions in either initialization or running
+     * statuses. Refresh the execution index before searching, so the
+     * latest information is always received.
+     */
     async getActiveExecution(exId: string): Promise<ExecutionConfig> {
+        await this.refresh();
+
         const str = this.getTerminalStatuses().map((state) => ` _status:${state} `)
             .join('OR');
         const query = `ex_id:"${exId}" NOT (${str.trim()})`;
-        const executions = await this.backend.search(query, undefined, 1, '_created:desc') as any[];
+        const executions = getSources(
+            await this.backend.search<ExecutionConfig>(
+                buildSearchQuery({ query, size: 1, sort: '_created:desc' })
+            )
+        );
 
         if (!executions.length) {
             throw new TSError(`no active execution context was found for ex_id: ${exId}`, {
@@ -73,18 +89,24 @@ export class ExecutionStorage {
             });
         }
 
-        return executions[0] as ExecutionConfig;
+        return executions[0];
     }
 
+    /**
+     * Returns the matching executions, and how many executions match in
+     * total with `includeTotal`.
+     */
     async search(
-        query: string | Record<string, any>,
-        from?: number,
-        size?: number,
-        sort?: string,
-        fields?: string | string[]
-    ): Promise<ExecutionConfig[]> {
-        const results = await this.backend.search(query, from, size, sort, fields);
-        return results as ExecutionConfig[];
+        search: SearchQuery & { includeTotal: true }
+    ): Promise<RecordsWithTotal<ExecutionConfig>>;
+    async search(search: SearchQuery & { includeTotal?: false }): Promise<ExecutionConfig[]>;
+    async search(
+        search: SearchQuery
+    ): Promise<ExecutionConfig[] | RecordsWithTotal<ExecutionConfig>> {
+        const response = await this.backend.search<ExecutionConfig>(
+            buildSearchQuery(search)
+        );
+        return search.includeTotal ? toRecordsWithTotal(response) : getSources(response);
     }
 
     async create(record: JobConfig | ExecutionConfig, status = 'pending'): Promise<ExecutionConfig> {
@@ -141,7 +163,7 @@ export class ExecutionStorage {
      */
 
     /**
-     * Format the execution error stats, primarly used for updating the
+     * Format the execution error stats, primarily used for updating the
      * status.
      *
      * If no error message is passed, it will reset the _has_errors and _failureReason.

@@ -121,11 +121,11 @@ export default function elasticsearchApi(
             return data;
         }
 
-        if (!data.hits.hits) return [] as unknown as ClientResponse.SearchResponse;
+        if (!data.hits.hits) return [];
 
         return data.hits.hits.map(
             convertDocToDataEntity
-        ) as unknown as ClientResponse.SearchResponse;
+        );
     }
 
     function _makeRequest(

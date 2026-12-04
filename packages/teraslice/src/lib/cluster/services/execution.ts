@@ -8,17 +8,16 @@ import {
 import type { RecoveryCleanupType } from '@terascope/job-components';
 import { ClusterMaster } from '@terascope/teraslice-messaging';
 import {
-    ExecutionConfig, JobConfig, NodeState, SliceTapRequest
+    ExecutionConfig, JobConfig, NodeState, SliceTapRequest, Teraslice
 } from '@terascope/types';
 import type { ExecutionStorage, StateStorage } from '../../storage/index.js';
 import type {
-    ClusterMasterContext, ExecutionNodeWorker, ControllerStats,
-    SerializedSliceTapResults
+    ClusterMasterContext, ControllerStats, SerializedSliceTapResults
 } from '../../../interfaces.js';
 import { makeLogger } from '../../workers/helpers/terafoundation.js';
 import type { ClusterServiceType } from './cluster/index.js';
 import { SliceTapOptions, StopExecutionOptions } from './interfaces.js';
-import { HTTP_RESPONSE_MARGIN } from '../../utils/api_utils.js';
+import { HTTP_RESPONSE_MARGIN } from '../../utils/api-utils.js';
 import { POST_SHUTDOWN_BUFFER } from '../../workers/helpers/worker-shutdown.js';
 
 const MIN_SLICE_TAP_TIMEOUT = 30 * 1000;
@@ -88,7 +87,9 @@ export class ExecutionService {
         // in the background
         await this.reapExecutions();
 
-        const pending = await executionStorage.search('_status:pending', undefined, 10000, '_created:asc') as ExecutionConfig[];
+        const pending = await executionStorage.search({
+            query: '_status:pending', size: 10000, sort: '_created:asc'
+        });
         for (const execution of pending) {
             this.logger.info(`enqueuing ${execution._status} execution: ${execution.ex_id}`);
             this.enqueue(execution);
@@ -247,7 +248,7 @@ export class ExecutionService {
 
         const query = this.executionStorage.getLivingStatuses().map((str) => `_status:${str}`)
             .join(' OR ');
-        const executions = await this.executionStorage.search(query) as ExecutionConfig[];
+        const executions = await this.executionStorage.search({ query });
 
         await Promise.all(executions.map(async (execution) => {
             this.logger.warn(`marking execution ex_id: ${execution.ex_id}, job_id: ${execution.job_id} as terminated`);
@@ -262,7 +263,7 @@ export class ExecutionService {
         }));
     }
 
-    findAllWorkers(): ExecutionNodeWorker[] {
+    findAllWorkers(): Teraslice.Api.V2.ExecutionNodeWorker[] {
         return flatten(Object.values(this.clusterService.getClusterState())
             .filter((node: NodeState) => node.state === 'connected')
             .map((node: NodeState) => {
@@ -408,9 +409,30 @@ export class ExecutionService {
         return { exId, level };
     }
 
+    /**
+     * Throws a 409 unless the execution is currently in one of the allowed
+     * statuses. Any other status would be overwritten while the execution
+     * controller is acting on it (e.g. "stopping").
+    */
+    private _assertExecutionStatus(
+        execution: ExecutionConfig,
+        allowed: readonly ('running' | 'failing' | 'paused')[],
+        action: 'paused' | 'resumed'
+    ) {
+        if (!(allowed as readonly string[]).includes(execution._status)) {
+            const allowedStr = allowed.map((s) => `"${s}"`).join(' or ');
+            throw new TSError(
+                `Execution ${execution.ex_id} is "${execution._status}", it can only be ${action} when ${allowedStr}`,
+                { statusCode: 409 }
+            );
+        }
+    }
+
     async pauseExecution(exId: string) {
         const status = 'paused';
         const execution = await this.executionStorage.getActiveExecution(exId);
+
+        this._assertExecutionStatus(execution, ['running', 'failing'], 'paused');
 
         if (!this.clusterMasterServer.isClientReady(execution.ex_id)) {
             throw new Error(`Execution ${execution.ex_id} is not available to pause`);
@@ -419,12 +441,14 @@ export class ExecutionService {
         await this.clusterMasterServer.sendExecutionPause(exId);
         await this.executionStorage.setStatus(exId, status);
 
-        return { status };
+        return { status } as const;
     }
 
     async resumeExecution(exId: string) {
         const status = 'running';
         const execution = await this.executionStorage.getActiveExecution(exId);
+
+        this._assertExecutionStatus(execution, ['paused'], 'resumed');
 
         if (!this.clusterMasterServer.isClientReady(execution.ex_id)) {
             throw new Error(`Execution ${execution.ex_id} is not available to resume`);
@@ -433,7 +457,7 @@ export class ExecutionService {
         await this.clusterMasterServer.sendExecutionResume(execution.ex_id);
         await this.executionStorage.setStatus(execution.ex_id, status);
 
-        return { status };
+        return { status } as const;
     }
 
     async getControllerStats(exId?: string): Promise<ControllerStats[]> {
@@ -459,7 +483,7 @@ export class ExecutionService {
 
         if (isEmpty(clients)) {
             if (specificId) {
-                throw new TSError(`Could not find active slicer for ex_id: ${specificId}`, {
+                throw new TSError(`Could not find active controller for ex_id: ${specificId}`, {
                     statusCode: 404
                 });
             }
@@ -491,11 +515,7 @@ export class ExecutionService {
 
     async getExecutionContext(exId: string): Promise<ExecutionConfig> {
         try {
-            const record = this.executionStorage.get(exId);
-            if (!record) {
-                throw new Error(`Execution ${exId} was not found`);
-            }
-            return record;
+            return await this.executionStorage.get(exId);
         } catch (err) {
             logError(this.logger, err, `error getting execution context for ex: ${exId}`);
             throw err;
@@ -520,7 +540,7 @@ export class ExecutionService {
             query = `ex_id:"${exId}" AND (${query.trim()})`;
         }
 
-        const exs = await this.executionStorage.search(query, undefined, undefined, '_created:desc') as ExecutionConfig[];
+        const exs = await this.executionStorage.search({ query, sort: '_created:desc' });
         return exs.map((ex) => ex.ex_id);
     }
 
@@ -625,7 +645,7 @@ export class ExecutionService {
             // sometimes in development an execution gets stuck in stopping
             // status since the process gets force killed in before it
             // can be updated to stopped.
-            const stopping = await this.executionStorage.search('_status:stopping') as ExecutionConfig[];
+            const stopping = await this.executionStorage.search({ query: '_status:stopping' });
 
             for (const execution of stopping) {
                 const updatedAt = new Date(execution._updated).getTime();

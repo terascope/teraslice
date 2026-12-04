@@ -13,7 +13,7 @@ import { StateStorage, AnalyticsStorage } from '../../storage/index.js';
 import { generateWorkerId, makeLogger } from '../helpers/terafoundation.js';
 import { waitForWorkerShutdown, getPhaseDeadline } from '../helpers/worker-shutdown.js';
 import { SliceExecution } from './slice.js';
-import { getPackageJSON } from '../../utils/file_utils.js';
+import { getPackageJSON } from '../../utils/file-utils.js';
 import type { SerializedSliceTapResults } from '../../../interfaces.js';
 
 export class Worker {

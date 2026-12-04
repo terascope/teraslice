@@ -9,10 +9,13 @@ export default class TerasliceUtil {
     }
 
     get client(): TerasliceClient {
-        return new TerasliceClient({ host: this.config.clusterUrl });
+        return new TerasliceClient({
+            host: this.config.clusterUrl,
+            apiVersion: this.config.apiVersion
+        });
     }
 
-    async info(): Promise<Teraslice.ApiRootResponse> {
+    async info(): Promise<Teraslice.Api.V1.ApiRootResponse> {
         return this.client.cluster.info();
     }
 

@@ -12,7 +12,8 @@ import { getBackendConfig } from '../../storage/assets.js';
 import {
     makeTable, handleTerasliceRequest, getSearchOptions,
     sendError,
-} from '../../utils/api_utils.js';
+} from '../../utils/api-utils.js';
+import { createV2AssetRegistry } from './api/v2/asset-routes.js';
 import { TerasliceRequest, TerasliceResponse } from '../../../interfaces.js';
 
 export class AssetsService {
@@ -48,6 +49,11 @@ export class AssetsService {
                 const requestHandler = handleTerasliceRequest(req, res);
                 requestHandler(async () => ({ available: this.running }));
             });
+
+            // The master proxies /v2/assets* and /v2/txt/assets* here, full path intact.
+            // There's no body parser on this app, so `req.body` stays undefined: the
+            // registry's empty-body check passes for GET/DELETE, and POST streams `req`.
+            this.app.use('/v2', createV2AssetRegistry(() => this.assetsStorage).router);
 
             this.app.post('/assets', (req, res) => {
                 const blocking = toBoolean(req.query.blocking);
@@ -158,25 +164,6 @@ export class AssetsService {
         }
     }
 
-    private getS3AssetStatus(
-        s3List: Record<string, any>[],
-        esList: Record<string, any>[]
-    ) {
-        const result: Record<string, any>[] = [...esList];
-        for (const esRecord of result) {
-            esRecord.external_storage = 'missing';
-            for (const s3Record of s3List) {
-                /// s3AssetId is just the file name without the .zip
-                const s3AssetId = s3Record.File.slice(0, -4);
-                if (s3AssetId === esRecord.id) {
-                    esRecord.external_storage = 'available';
-                    break;
-                }
-            }
-        }
-        return result as Record<string, any>[];
-    }
-
     private createAssetTable(query: string, req: TerasliceRequest, res: TerasliceResponse) {
         const { size, from, sort } = getSearchOptions(req, '_created:desc');
 
@@ -204,25 +191,16 @@ export class AssetsService {
 
         const requestHandler = handleTerasliceRequest(req, res, 'Could not get assets');
         requestHandler(async () => {
-            const results = await this.assetsStorage.search(
-                query, from, size, sort as string, defaults
-            ) as any;
-
-            const assets = results.hits.hits.map((asset: any) => {
-                const record = asset._source;
-                record.id = asset._id;
-                return record;
+            const assets = await this.assetsStorage.search({
+                query, from, size, sort: sort as string, fields: defaults
             });
 
             const { assetConnectionType } = getBackendConfig(this.context, this.logger);
+            const columns = assetConnectionType === 's3' ? s3Defaults : defaults;
 
-            if (assetConnectionType === 's3') {
-                const s3Assets = await this.assetsStorage.grabS3Info();
-                const updatedAssets = this.getS3AssetStatus(s3Assets, assets);
-                return makeTable(req, s3Defaults, updatedAssets, mapping);
-            }
-
-            return makeTable(req, defaults, assets, mapping);
+            return makeTable(
+                req, columns, await this.assetsStorage.withExternalStorage(assets), mapping
+            );
         });
     }
 
@@ -232,25 +210,12 @@ export class AssetsService {
         const requestHandler = handleTerasliceRequest(req, res, 'Could not get assets');
 
         requestHandler(async () => {
-            const fields = ['_created', 'name', 'version', 'description', 'node_version', 'platform', 'arch'];
-            const results = await this.assetsStorage.search(
-                query, from, size, sort as string, fields
-            ) as Record<string, any>;
-
-            const mappedRecords = results.hits.hits.map((asset: any) => {
-                const record = asset._source;
-                record.id = asset._id;
-                return record;
+            const fields = ['id', '_created', 'name', 'version', 'description', 'node_version', 'platform', 'arch'];
+            const assets = await this.assetsStorage.search({
+                query, from, size, sort: sort as string, fields
             });
 
-            const { assetConnectionType } = getBackendConfig(this.context, this.logger);
-            if (assetConnectionType === 's3') {
-                const s3Assets = await this.assetsStorage.grabS3Info();
-                const updatedAssets = this.getS3AssetStatus(s3Assets, mappedRecords);
-                return updatedAssets;
-            }
-
-            return mappedRecords;
+            return this.assetsStorage.withExternalStorage(assets);
         });
     }
 

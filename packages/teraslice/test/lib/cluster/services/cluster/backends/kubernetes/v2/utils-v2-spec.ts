@@ -4,7 +4,7 @@ import {
 import {
     makeTemplate, getMaxOldSpace
 } from '../../../../../../../../src/lib/cluster/services/cluster/backends/kubernetesV2/utils.js';
-import { safeEncode } from '../../../../../../../../src/lib/utils/encoding_utils.js';
+import { safeEncode } from '../../../../../../../../src/lib/utils/encoding-utils.js';
 
 describe('K8s Utils', () => {
     describe('->makeTemplate', () => {

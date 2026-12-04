@@ -5,12 +5,14 @@ import {
 import { Teraslice } from '@terascope/types';
 import autoBind from 'auto-bind';
 import Client from './client.js';
-import { ClientConfig, RequestOptions } from './interfaces.js';
+import {
+    ApiQuery, QueryInput, ApiResponse, ApiVersion, ClientConfig, RequestOptions
+} from './interfaces.js';
 
-export default class Ex extends Client {
+export default class Ex<V extends ApiVersion = 'v1'> extends Client<V> {
     private readonly _exId: string;
 
-    constructor(config: ClientConfig, exId: string) {
+    constructor(config: ClientConfig<V>, exId: string) {
         validateExId(exId);
 
         super(config);
@@ -23,44 +25,77 @@ export default class Ex extends Client {
         return this._exId;
     }
 
+    /**
+     * /v2 only allows actions on a job's current execution,
+     * so the action goes through the job instead of the execution
+     */
+    // TODO: Teraslice v4 deletes /v1, remove the /ex return
+    // https://github.com/terascope/teraslice/issues/4584#issuecomment-6636093239
+    private async _actionPath(): Promise<string> {
+        if (!this.isV2) return `/ex/${this._exId}`;
+
+        const { job_id: jobId } = await this.config();
+        const { ex_id: currentExId } = await this.get(`/jobs/${jobId}/ex`);
+
+        if (currentExId !== this._exId) {
+            throw new TSError(`/v2 only supports actions on the current execution of a job, ${this._exId} is not the current execution of job ${jobId}`, {
+                statusCode: 400
+            });
+        }
+        return `/jobs/${jobId}`;
+    }
+
     async stop(
-        query?: Teraslice.StopQuery,
+        query?: ApiQuery<V, 'stop'>,
         searchOptions: RequestOptions = {}
-    ): Promise<Teraslice.ApiStoppedResponse> {
+    ): Promise<ApiResponse<V, 'stopped'>> {
         const options = this.makeOptions(query, searchOptions);
-        return this.post(`/ex/${this._exId}/_stop`, null, options);
+        return this.post(`${await this._actionPath()}/_stop`, null, options);
     }
 
     async pause(
-        query?: Teraslice.SearchQuery,
+        query?: ApiQuery<V, 'jobAction'>,
         searchOptions: RequestOptions = {}
-    ): Promise<Teraslice.ApiPausedResponse> {
+    ): Promise<ApiResponse<V, 'paused'>> {
         const options = this.makeOptions(query, searchOptions);
-        return this.post(`/ex/${this._exId}/_pause`, null, options);
+        return this.post(`${await this._actionPath()}/_pause`, null, options);
     }
 
     async resume(
-        query?: Teraslice.SearchQuery,
+        query?: ApiQuery<V, 'jobAction'>,
         searchOptions: RequestOptions = {}
-    ): Promise<Teraslice.ApiResumeResponse> {
+    ): Promise<ApiResponse<V, 'resumed'>> {
         const options = this.makeOptions(query, searchOptions);
-        return this.post(`/ex/${this._exId}/_resume`, null, options);
+        return this.post(`${await this._actionPath()}/_resume`, null, options);
     }
 
     async recover(
-        query: Teraslice.RecoverQuery = {},
+        query: Teraslice.Api.V1.RecoverQuery = {},
         searchOptions: RequestOptions = {}
-    ): Promise<Ex> {
-        const options = this.makeOptions(query, searchOptions);
-        const result: Teraslice.ApiJobCreateResponse = await this.post(`/ex/${this._exId}/_recover`, null, options);
+    ): Promise<Ex<V>> {
+        let result: ApiResponse<V, 'newExecution'>;
+
+        // TODO: Teraslice v4 deletes /v1, keep only the v2 branch
+        // https://github.com/terascope/teraslice/issues/4584#issuecomment-6636093239
+        if (this.isV2) {
+            const { job_id: jobId } = await this.config();
+            const options = this.makeOptions({
+                cleanup_type: query.cleanup,
+                ex_id: this._exId
+            }, searchOptions);
+            result = await this.post(`/jobs/${jobId}/_recover`, null, options);
+        } else {
+            const options = this.makeOptions(query, searchOptions);
+            result = await this.post(`/ex/${this._exId}/_recover`, null, options);
+        }
 
         // support older version of teraslice
         if (!result.ex_id) {
             const { ex_id: exId } = await this.get(`/jobs/${result.job_id}/ex`);
-            return new Ex(this._config, exId);
+            return new Ex<V>(this._config, exId);
         }
 
-        return new Ex(this._config, result.ex_id);
+        return new Ex<V>(this._config, result.ex_id);
     }
 
     async status(requestOptions?: RequestOptions): Promise<Teraslice.ExecutionStatus> {
@@ -68,41 +103,56 @@ export default class Ex extends Client {
         return status;
     }
 
-    async slicer(requestOptions: RequestOptions = {}): Promise<Teraslice.ExecutionList> {
+    async slicer(requestOptions: RequestOptions = {}): Promise<ApiResponse<V, 'controllers'>> {
+        // TODO: Teraslice v4 deletes /v1, remove slicer() and use controller()
+        // https://github.com/terascope/teraslice/issues/4584#issuecomment-6636093239
+        if (this.isV2) return this.controller(requestOptions);
         return this.get(`/ex/${this._exId}/slicer`, requestOptions);
     }
 
-    async controller(requestOptions: RequestOptions = {}): Promise<Teraslice.ExecutionList> {
-        return this.get(`/ex/${this._exId}/controller`, requestOptions);
+    async controller(requestOptions: RequestOptions = {}): Promise<ApiResponse<V, 'controllers'>> {
+        return this.get(`${await this._actionPath()}/controller`, requestOptions);
     }
 
     async tap(
-        query: { size?: string | 'all' } = {},
+        query?: ApiQuery<V, 'tap'>,
         searchOptions: RequestOptions = {}
-    ): Promise<Teraslice.SliceTapResults> {
-        return this.get(`/ex/${this._exId}/tap`, this.makeOptions(query, searchOptions));
+    ): Promise<ApiResponse<V, 'tap'>> {
+        return this.get(`${await this._actionPath()}/tap`, this.makeOptions(query, searchOptions));
     }
 
-    async config(requestOptions: RequestOptions = {}): Promise<Teraslice.ExecutionConfig> {
+    async config(requestOptions: RequestOptions = {}): Promise<ApiResponse<V, 'execution'>> {
         return this.get(`/ex/${this._exId}`, requestOptions);
     }
 
-    async workers(requestOptions: RequestOptions = {}): Promise<Teraslice.WorkerNode[]> {
-        const state: Teraslice.ClusterState = await this.get('/cluster/state', requestOptions);
-        return filterProcesses<Teraslice.WorkerNode>(state, this._exId, 'worker');
+    async workers(requestOptions: RequestOptions = {}): Promise<ApiResponse<V, 'workers'>> {
+        const state: ApiResponse<V, 'clusterState'> = await this.get('/cluster/state', requestOptions);
+        return filterProcesses(state, this._exId, 'worker') as ApiResponse<V, 'workers'>;
     }
 
-    async errors(options?: Teraslice.SearchQuery): Promise<Teraslice.ErrorRecord[]> {
-        return this.get(`/ex/${this._exId}/errors`, {
+    async errors(options?: ApiQuery<V, 'exErrors'>): Promise<ApiResponse<V, 'errors'>> {
+        return this.getList(`/ex/${this._exId}/errors`, {
             searchParams: options,
         });
     }
 
+    /**
+     * Returns one page of slice errors plus `pagination` metadata. To fetch
+     * the next page, repeat the same query with `from` advanced by `size`;
+     * continue while `pagination.has_more` is true. /v2 only.
+     */
+    async errorsPage(
+        query: QueryInput<Teraslice.Api.V2.GetExecutionErrorsQuery> = {},
+        searchOptions: RequestOptions = {}
+    ): Promise<Teraslice.Api.V2.SliceErrorPage> {
+        return this.getPage(`/ex/${this._exId}/errors`, this.makeOptions(query, searchOptions));
+    }
+
     async changeWorkers(
-        action: Teraslice.ChangeWorkerQueryParams,
+        action: Teraslice.Api.V1.ChangeWorkerQueryParams,
         workerNum: number,
         requestOptions: RequestOptions = {}
-    ): Promise<Teraslice.ChangeWorkerResponse | string> {
+    ): Promise<ApiResponse<V, 'changeWorkers'>> {
         if (action == null || workerNum == null) {
             throw new TSError('Change workers requires action and count', {
                 statusCode: 400
@@ -118,7 +168,7 @@ export default class Ex extends Client {
         requestOptions.responseType = 'text';
         const options = this.makeOptions(query, requestOptions);
 
-        const response = await this.post(`/ex/${this._exId}/_workers`, null, options);
+        const response = await this.post(`${await this._actionPath()}/_workers`, null, options);
         // for backwards compatibility
         if (typeof response === 'string') {
             try {
@@ -209,7 +259,7 @@ function validateExId(exId?: string) {
 }
 
 function filterProcesses<T>(
-    state: Teraslice.ClusterState,
+    state: Teraslice.ClusterState | Teraslice.Api.V2.ClusterState,
     exId: string,
     type: Teraslice.Assignment
 ) {
