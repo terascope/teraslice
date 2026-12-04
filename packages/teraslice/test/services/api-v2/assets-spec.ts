@@ -5,12 +5,13 @@ import express from 'express';
 import http from 'node:http';
 import { TSError, debugLogger } from '@terascope/core-utils';
 import { Teraslice } from '@terascope/types';
-import { findPort } from '../../src/lib/utils/port-utils.js';
+import { findPort } from '../../../src/lib/utils/port-utils.js';
 import {
     createV2AssetRegistry, quotedTerm
-} from '../../src/lib/cluster/services/api/v2/asset-routes.js';
-import type { AssetsStorage } from '../../src/lib/storage/index.js';
-import { makeResultWindowError } from '../utils/search-errors.js';
+} from '../../../src/lib/cluster/services/api/v2/asset-routes.js';
+import type { AssetsStorage } from '../../../src/lib/storage/index.js';
+import { makeResultWindowError } from '../../utils/search-errors.js';
+import { pagination } from './fixtures.js';
 
 const assetId = 'caf0e5ce7cf1edc864f306b1d9edbad0f7060545';
 const otherId = 'ba53aa515e20e0c7da93bd2a373b84819fba7b2a';
@@ -30,13 +31,6 @@ const otherAsset = {
     name: 'ex1',
     version: '0.1.1',
 };
-
-/** The `pagination` of a page, with the defaults of a request with no paging params */
-function pagination(fields: Record<string, any> = {}) {
-    return {
-        total: 1, from: 0, size: 100, has_more: false, ...fields
-    };
-}
 
 describe('HTTP API v2 assets', () => {
     const app = express();
