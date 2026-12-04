@@ -483,7 +483,7 @@ describe('HTTP API v2', () => {
         const setActiveState = jest.fn<(...args: any[]) => Promise<any>>();
         const getLatestExecution = jest.fn<(...args: any[]) => Promise<any>>();
         const getJobWithExInfo = jest.fn<(...args: any[]) => Promise<any>>();
-        const getJobsWithExInfoAndTotal = jest.fn<(...args: any[]) => Promise<any>>();
+        const addExInfo = jest.fn<(...args: any[]) => Promise<any>>();
 
         beforeAll(() => {
             context.stores.jobsStorage.search = storageSearch;
@@ -495,7 +495,7 @@ describe('HTTP API v2', () => {
             context.services.jobsService.setActiveState = setActiveState;
             context.services.jobsService.getLatestExecution = getLatestExecution;
             context.services.jobsService.getJobWithExInfo = getJobWithExInfo;
-            context.services.jobsService.getJobsWithExInfoAndTotal = getJobsWithExInfoAndTotal;
+            context.services.jobsService.addExInfo = addExInfo;
         });
 
         beforeEach(() => {
@@ -508,7 +508,7 @@ describe('HTTP API v2', () => {
             setActiveState.mockReset().mockResolvedValue({ job_id: 'job-1' });
             getLatestExecution.mockReset().mockResolvedValue({ ex_id: 'ex-1' });
             getJobWithExInfo.mockReset();
-            getJobsWithExInfoAndTotal.mockReset();
+            addExInfo.mockReset();
         });
 
         describe('GET /v2/jobs', () => {
@@ -557,35 +557,28 @@ describe('HTTP API v2', () => {
             });
 
             it('should add the latest execution with only the fields in ?ex', async () => {
-                getJobsWithExInfoAndTotal.mockResolvedValue(
-                    withTotal([{ ...job, ex: { _status: 'running' } }])
-                );
+                addExInfo.mockResolvedValue([{ ...job, ex: { _status: 'running' } }]);
 
                 const response = await request('GET', '/v2/jobs', { searchParams: { ex: '_status' } });
 
                 expect(response.statusCode).toEqual(200);
                 expect(response.body.data[0].ex).toEqual({ _status: 'running' });
-                expect(getJobsWithExInfoAndTotal).toHaveBeenCalledWith({
-                    query: expect.any(String),
+                expect(storageSearch).toHaveBeenCalledWith({
+                    query: `job_id:* AND ${notDeleted}`,
                     from: 0,
                     size: 100,
                     sort: '_updated:desc',
-                    exFields: ['_status'],
+                    includeTotal: true,
                 });
+                expect(addExInfo).toHaveBeenCalledWith([job], ['_status']);
             });
 
             it('should add every execution field for an empty ?ex', async () => {
-                getJobsWithExInfoAndTotal.mockResolvedValue(withTotal([{ ...job, ex: execution }]));
+                addExInfo.mockResolvedValue([{ ...job, ex: execution }]);
 
                 await request('GET', '/v2/jobs', { searchParams: { ex: '' } });
 
-                expect(getJobsWithExInfoAndTotal).toHaveBeenCalledWith({
-                    query: expect.any(String),
-                    from: 0,
-                    size: 100,
-                    sort: '_updated:desc',
-                    exFields: undefined,
-                });
+                expect(addExInfo).toHaveBeenCalledWith([job], undefined);
             });
 
             it('should respond with a 400 for an unknown ?ex field', async () => {
@@ -593,11 +586,11 @@ describe('HTTP API v2', () => {
 
                 expect(response.statusCode).toEqual(400);
                 expect(response.body.message).toInclude('Unknown field "bogus". Expected fields of ExecutionRecord');
-                expect(getJobsWithExInfoAndTotal).not.toHaveBeenCalled();
+                expect(addExInfo).not.toHaveBeenCalled();
             });
 
             it('should accept a nested ?ex field', async () => {
-                getJobsWithExInfoAndTotal.mockResolvedValue(withTotal([job]));
+                addExInfo.mockResolvedValue([job]);
 
                 const response = await request('GET', '/v2/jobs', { searchParams: { ex: 'metadata.foo' } });
 
@@ -621,7 +614,7 @@ describe('HTTP API v2', () => {
             });
 
             it('should explain a page past max_result_window with ?ex', async () => {
-                getJobsWithExInfoAndTotal.mockRejectedValue(makeResultWindowError(10000, 10100));
+                storageSearch.mockRejectedValue(makeResultWindowError(10000, 10100));
 
                 const response = await request('GET', '/v2/jobs', {
                     searchParams: { from: '10000', ex: '_status' }
@@ -629,6 +622,7 @@ describe('HTTP API v2', () => {
 
                 expect(response.statusCode).toEqual(400);
                 expect(response.body.message).toBe(resultWindowMessage);
+                expect(addExInfo).not.toHaveBeenCalled();
             });
 
             it('should report the total and whether there are more pages', async () => {
@@ -648,7 +642,8 @@ describe('HTTP API v2', () => {
             });
 
             it('should report the total with ?ex', async () => {
-                getJobsWithExInfoAndTotal.mockResolvedValue(withTotal([{ ...job, ex: {} }], 7));
+                storageSearch.mockResolvedValue(withTotal([job], 7));
+                addExInfo.mockResolvedValue([{ ...job, ex: {} }]);
 
                 const response = await request('GET', '/v2/jobs', {
                     searchParams: { ex: '_status', size: '1' }
@@ -1669,7 +1664,7 @@ describe('HTTP API v2', () => {
 
     describe('GET /v2/txt/*', () => {
         const jobsSearch = jest.fn<(...args: any[]) => Promise<any>>();
-        const getJobsWithExInfoAndTotal = jest.fn<(...args: any[]) => Promise<any>>();
+        const addExInfo = jest.fn<(...args: any[]) => Promise<any>>();
         const exSearch = jest.fn<(...args: any[]) => Promise<any>>();
         const findAllWorkers = jest.fn<(...args: any[]) => any>();
         const getClusterState = jest.fn<(...args: any[]) => any>();
@@ -1710,7 +1705,7 @@ describe('HTTP API v2', () => {
 
         beforeAll(() => {
             context.stores.jobsStorage.search = jobsSearch;
-            context.services.jobsService.getJobsWithExInfoAndTotal = getJobsWithExInfoAndTotal;
+            context.services.jobsService.addExInfo = addExInfo;
             context.stores.executionStorage.search = exSearch;
             context.services.executionService.findAllWorkers = findAllWorkers;
             context.services.clusterService.getClusterState = getClusterState;
@@ -1719,8 +1714,7 @@ describe('HTTP API v2', () => {
 
         beforeEach(() => {
             jobsSearch.mockReset().mockResolvedValue(withTotal([job]));
-            getJobsWithExInfoAndTotal.mockReset()
-                .mockResolvedValue(withTotal([{ ...job, ex: { _status: 'running' } }]));
+            addExInfo.mockReset().mockResolvedValue([{ ...job, ex: { _status: 'running' } }]);
             exSearch.mockReset().mockResolvedValue(withTotal([execution]));
             findAllWorkers.mockReset().mockReturnValue(workers);
             getClusterState.mockReset().mockReturnValue({
@@ -1812,15 +1806,14 @@ describe('HTTP API v2', () => {
 
                 expect(response.statusCode).toEqual(200);
                 expect(parseTable(response.body).rows[2]).toEqual(['job-1', 'running', 'N/A']);
-                expect(getJobsWithExInfoAndTotal.mock.calls[0][0].exFields).toEqual(['_status', 'metadata.foo']);
-                expect(jobsSearch).not.toHaveBeenCalled();
+                expect(addExInfo).toHaveBeenCalledWith([job], ['_status', 'metadata.foo']);
             });
 
             it('should fetch every execution field for an ex column, and print it as JSON', async () => {
                 const response = await requestText('/txt/jobs', { fields: 'job_id,ex', headers: 'false' });
 
                 expect(response.body.trim().split(/\s+/)).toEqual(['job-1', '{"_status":"running"}']);
-                expect(getJobsWithExInfoAndTotal.mock.calls[0][0].exFields).toBeUndefined();
+                expect(addExInfo).toHaveBeenCalledWith([job], undefined);
             });
 
             it.each([
@@ -1830,7 +1823,7 @@ describe('HTTP API v2', () => {
                 const response = await requestText('/txt/jobs', searchParams);
 
                 expect(response.statusCode).toEqual(200);
-                expect(getJobsWithExInfoAndTotal).not.toHaveBeenCalled();
+                expect(addExInfo).not.toHaveBeenCalled();
                 expect(jobsSearch).toHaveBeenCalled();
             });
 
@@ -1839,7 +1832,7 @@ describe('HTTP API v2', () => {
 
                 expect(response.statusCode).toEqual(400);
                 expect(response.body.message).toInclude('ex');
-                expect(getJobsWithExInfoAndTotal).not.toHaveBeenCalled();
+                expect(addExInfo).not.toHaveBeenCalled();
             });
 
             it('should reject an unknown param', async () => {
@@ -2461,14 +2454,14 @@ describe('HTTP API v2', () => {
         });
     });
 
-    // api/api.ts imports createV2Router from v2/router.ts, which imports
-    // v2/routes.ts, so a runtime import back from api/api.ts in either would be
+    // api/index.ts imports createV2Router from v2/router.ts, which imports
+    // v2/routes.ts, so a runtime import back from api/index.ts in either would be
     // a cycle that breaks as soon as either module uses the other at load time
     describe('v2 router modules', () => {
-        it.each(['routes.ts', 'router.ts'])('%s should only import types from api/api.ts', (file) => {
+        it.each(['routes.ts', 'router.ts'])('%s should only import types from api/index.ts', (file) => {
             const modulePath = nodePath.join(dirname, '../../src/lib/cluster/services/api/v2', file);
             const source = fs.readFileSync(modulePath, 'utf8');
-            const apiImports = source.match(/^import\b[^;]*?from '\.\.\/api\.js';/gms) ?? [];
+            const apiImports = source.match(/^import\b[^;]*?from '\.\.\/index\.js';/gms) ?? [];
 
             expect(apiImports).not.toBeEmpty();
             for (const statement of apiImports) {

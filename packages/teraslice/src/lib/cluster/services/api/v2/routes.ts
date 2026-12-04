@@ -219,24 +219,19 @@ export function createV2Registry(
         partialQuery = addDeletedToQuery(`${deleted}`, partialQuery);
         const searchQuery = addFilterToQuery(partialQuery, query.filter ?? '');
 
-        if (ex === undefined) {
-            const jobs = await pagedSearch(
-                () => api.jobsStorage.search({
-                    query: searchQuery, from, size, sort, includeTotal: true
-                })
-            );
-            return mapRecords(jobs, fromStorage);
-        }
+        const jobs = await pagedSearch(
+            () => api.jobsStorage.search({
+                query: searchQuery, from, size, sort, includeTotal: true
+            })
+        );
 
-        // `?ex=` (no fields) includes the whole execution
-        const fields = parseList(ex);
-        const jobs = await pagedSearch(() => api.jobsService.getJobsWithExInfoAndTotal({
-            query: searchQuery,
-            from,
-            size,
-            sort,
-            exFields: fields.length ? fields : undefined,
-        }));
+        if (ex !== undefined) {
+            // `?ex=` (no fields) includes the whole execution
+            const fields = parseList(ex);
+            jobs.records = await api.jobsService.addExInfo(
+                jobs.records, fields.length ? fields : undefined
+            );
+        }
         return mapRecords(jobs, fromStorage);
     }
 

@@ -153,20 +153,18 @@ describe('JobsService', () => {
         });
     });
 
-    describe('->getJobsWithExInfoAndTotal', () => {
+    describe('->addExInfo', () => {
         let jobsService: JobsService;
-        let search: jest.Mock<(...args: any[]) => Promise<any>>;
         let get: jest.Mock<(...args: any[]) => Promise<any>>;
         let exSearch: jest.Mock<(...args: any[]) => Promise<any>>;
 
         beforeEach(async () => {
             const context = new TestContext('jobs-service') as any;
-            search = jest.fn<(...args: any[]) => Promise<any>>();
             get = jest.fn<(...args: any[]) => Promise<any>>();
             exSearch = jest.fn<(...args: any[]) => Promise<any>>();
 
             context.stores = {
-                jobsStorage: { search, get },
+                jobsStorage: { get },
                 executionStorage: { search: exSearch },
             };
             context.services = { executionService: {} };
@@ -175,44 +173,28 @@ describe('JobsService', () => {
             await jobsService.initialize();
         });
 
-        it('should add each job\'s latest ex and keep the total', async () => {
-            search.mockResolvedValue({
-                records: [{ job_id: 'job-1' }, { job_id: 'job-2' }],
-                total: 42,
-            });
+        it('should add each job\'s latest ex', async () => {
             get.mockImplementation(async (jobId2: string) => ({ job_id: jobId2 }));
             exSearch.mockImplementation(async ({ query }: { query: string }) => (
                 query.includes('job-1') ? [{ ex_id: 'ex-1', _status: 'running' }] : []
             ));
 
-            const result = await jobsService.getJobsWithExInfoAndTotal({
-                query: 'job_id:*',
-                from: 10,
-                size: 2,
-                sort: '_created:desc',
-                exFields: ['ex_id', '_status'],
-            });
+            const result = await jobsService.addExInfo(
+                [{ job_id: 'job-1' }, { job_id: 'job-2' }] as any[],
+                ['ex_id', '_status']
+            );
 
-            expect(result).toEqual({
-                records: [
-                    { job_id: 'job-1', ex: { ex_id: 'ex-1', _status: 'running' } },
-                    { job_id: 'job-2', ex: {} },
-                ],
-                total: 42,
-            });
-            expect(search).toHaveBeenCalledWith({
-                query: 'job_id:*', from: 10, size: 2, sort: '_created:desc', includeTotal: true
-            });
+            expect(result).toEqual([
+                { job_id: 'job-1', ex: { ex_id: 'ex-1', _status: 'running' } },
+                { job_id: 'job-2', ex: {} },
+            ]);
             expect(exSearch).toHaveBeenCalledWith({
                 query: 'job_id: "job-1"', size: 1, sort: '_created:desc', fields: ['ex_id', '_status']
             });
         });
 
-        it('should return the total for an empty page', async () => {
-            search.mockResolvedValue({ records: [], total: 5 });
-
-            await expect(jobsService.getJobsWithExInfoAndTotal({ query: '*', from: 100, size: 10 }))
-                .resolves.toEqual({ records: [], total: 5 });
+        it('should return an empty list for no jobs', async () => {
+            await expect(jobsService.addExInfo([])).resolves.toEqual([]);
             expect(get).not.toHaveBeenCalled();
         });
     });
