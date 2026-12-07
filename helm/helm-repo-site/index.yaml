@@ -2,6 +2,23 @@ apiVersion: v1
 entries:
   teraslice-chart:
   - apiVersion: v2
+    appVersion: v3.24.0
+    created: "2026-12-07T22:42:49.494839253Z"
+    description: Teraslice -  Distributed computing platform for processing JSON data
+    digest: bd183e923f52384ca73887dd675370de5ba1dae074857fb7cfff9428dcaa1b7b
+    home: https://github.com/terascope/teraslice
+    icon: https://terascope.github.io/teraslice/img/logo.png
+    keywords:
+    - teraslice
+    - opensearch
+    name: teraslice-chart
+    sources:
+    - https://github.com/terascope/teraslice
+    type: application
+    urls:
+    - oci://ghcr.io/terascope/teraslice-chart:3.52.0
+    version: 3.52.0
+  - apiVersion: v2
     appVersion: v3.23.1
     created: "2026-11-30T22:28:44.486778218Z"
     description: Teraslice -  Distributed computing platform for processing JSON data
@@ -1268,4 +1285,4 @@ entries:
     urls:
     - oci://ghcr.io/terascope/teraslice-chart:2.0.0
     version: 2.0.0
-generated: "2026-11-30T22:28:44.486059971Z"
+generated: "2026-12-07T22:42:49.494174854Z"
