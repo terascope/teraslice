@@ -3,7 +3,7 @@ import 'jest-extended';
 import { pDelay } from '@terascope/core-utils';
 import { ExecutionController } from '@terascope/teraslice-messaging';
 import { Slice } from '@terascope/types';
-import { findPort } from '../../../src/lib/utils/port_utils.js';
+import { findPort } from '../../../src/lib/utils/port-utils.js';
 import { Worker } from '../../../src/lib/workers/worker/index.js';
 import { TestContext } from '../helpers/index.js';
 

@@ -3,7 +3,7 @@ import type { Context } from '@terascope/job-components';
 import { fileURLToPath } from 'node:url';
 import { AssetLoader } from './loader.js';
 import { makeTerafoundationContext } from '../context/terafoundation-context.js';
-import { safeDecode } from '../../utils/encoding_utils.js';
+import { safeDecode } from '../../utils/encoding-utils.js';
 
 async function loadAssets(context: Context, assets?: string[]) {
     const assetLoader = new AssetLoader(context, assets);

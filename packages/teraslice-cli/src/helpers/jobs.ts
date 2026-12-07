@@ -25,6 +25,15 @@ import {
 
 const statusEnum = Teraslice.ExecutionStatusEnum;
 
+/**
+ * Stored jobs have no defaults, so `workers` can be missing. The cluster
+ * default is min(cpu count, 5), so 5 is the most a missing value can mean.
+ *
+ * TODO: when the CLI switches to /v2, use the resolved `ex.workers` fetched
+ * in addJobs() first, and keep this only for jobs with no execution.
+ */
+const MAX_DEFAULT_WORKERS = 5;
+
 const display = new Display();
 
 /// Extracts version of teraslice out of kubernetes image name
@@ -254,7 +263,7 @@ export default class Jobs {
 
     private async getJobState(
         job: JobMetadata
-    ): Promise<[Teraslice.ExecutionConfig, Teraslice.ExecutionList]> {
+    ): Promise<[Teraslice.ExecutionConfig, Teraslice.Api.V1.ExecutionList]> {
         try {
             return Promise.all([job.api.execution(), job.api.controller()]);
         } catch (e) {
@@ -309,7 +318,7 @@ export default class Jobs {
             try {
                 const result = await job.api[action]();
                 if (action === 'start') {
-                    const startResult = result as Teraslice.ApiJobCreateResponse;
+                    const startResult = result as Teraslice.Api.V1.ApiJobCreateResponse;
                     for (const warning of startResult.warnings ?? []) {
                         const { kind, reason } = warning.reason;
                         reply.warning(`Warning: (${kind}) ${reason.description}`);
@@ -346,7 +355,7 @@ export default class Jobs {
         let batch: JobMetadata[] = [];
 
         for (const job of this.jobs) {
-            const { workers } = job.config;
+            const workers = job.config.workers ?? MAX_DEFAULT_WORKERS;
 
             // to prevent big jobs from putting the batch way over the limit
             if (workers > maxWorkersInBatch && batch.length > 0) {
@@ -435,7 +444,10 @@ export default class Jobs {
             this.commandFailed(`Job had ${failedSlices} failed slices and completed ${slicesCompleted} slices`, job);
         }
 
-        const requestedWorkers = job.config.workers;
+        // The stored job has no defaults; the execution has the resolved count.
+        // TODO: when the CLI switches to /v2, use the `ex.workers` fetched in
+        // addJobs() instead of this extra request.
+        const requestedWorkers = job.config.workers ?? (await job.api.execution()).workers;
 
         // should this fail? or try to add workers?
         if (this.correctNumberWorkers(currentWorkers, requestedWorkers) === false) {
@@ -662,9 +674,12 @@ export default class Jobs {
                 status
             };
 
-            const config = await jobApi.config();
-
-            jobMetadata.config = config;
+            // TODO: when the CLI switches to /v2, fetch `config({ ex: 'workers' })`
+            // to get the resolved worker count from the latest execution. Keep
+            // `ex` out of `config` (it would end up in exports and diffs) and
+            // store it on JobMetadata, e.g. `workers: config.workers ?? ex?.workers`.
+            // A job with no execution still needs a fallback.
+            jobMetadata.config = await jobApi.config();
 
             this.jobs.push(jobMetadata as JobMetadata);
         }
@@ -844,9 +859,9 @@ export default class Jobs {
         reply.green(`Saved jobFile(s) to ${this.config.outdir}`);
     }
 
-    async exportOne(jobConfig: Teraslice.JobConfig) {
+    async exportOne(jobConfig: Teraslice.Api.V2.JobWithExecution) {
         await pRetry(() => {
-            const filePath = this.createUniqueFilePath(jobConfig.name);
+            const filePath = this.createUniqueFilePath(jobConfig.name ?? 'Custom Job');
             return saveJobConfigToFile(jobConfig, filePath, this.config.clusterUrl);
         });
     }

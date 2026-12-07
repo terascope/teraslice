@@ -3,7 +3,11 @@ import { TSError, Logger, makeISODate } from '@terascope/core-utils';
 import { Context, ValidatedJobConfig, JobConfigParams } from '@terascope/job-components';
 import { JobConfig } from '@terascope/types';
 import { makeLogger } from '../workers/helpers/terafoundation.js';
-import { TerasliceElasticsearchStorage, TerasliceESStorageConfig } from './backends/elasticsearch_store.js';
+import {
+    TerasliceElasticsearchStorage, TerasliceESStorageConfig,
+    RecordsWithTotal, SearchQuery, buildSearchQuery
+} from './backends/elasticsearch-store.js';
+import { getSources, toRecordsWithTotal } from './utils.js';
 
 export class JobsStorage {
     private backend: TerasliceElasticsearchStorage;
@@ -22,7 +26,6 @@ export class JobsStorage {
             indexName,
             recordType: 'job',
             idField: 'job_id',
-            fullResponse: false,
             logRecord: false,
             storageName: 'jobs',
             logger
@@ -43,15 +46,21 @@ export class JobsStorage {
         return doc as JobConfig;
     }
 
+    /**
+     * Returns the matching jobs, and how many jobs match in total
+     * with `includeTotal`.
+     */
     async search(
-        query: string | Record<string, any>,
-        from?: number,
-        size?: number,
-        sort?: string,
-        fields?: string | string[]
-    ): Promise<JobConfig[]> {
-        const results = await this.backend.search(query, from, size, sort, fields);
-        return results as JobConfig[];
+        search: SearchQuery & { includeTotal: true }
+    ): Promise<RecordsWithTotal<JobConfig>>;
+    async search(search: SearchQuery & { includeTotal?: false }): Promise<JobConfig[]>;
+    async search(
+        search: SearchQuery
+    ): Promise<JobConfig[] | RecordsWithTotal<JobConfig>> {
+        const response = await this.backend.search<JobConfig>(
+            buildSearchQuery(search)
+        );
+        return search.includeTotal ? toRecordsWithTotal(response) : getSources(response);
     }
 
     async create(record: ValidatedJobConfig): Promise<JobConfig> {

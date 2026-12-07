@@ -6,22 +6,30 @@ import {
 import { STATUS_CODES } from 'node:http';
 import { URL } from 'node:url';
 import got, { type Got, HTTPError } from 'got';
-import { ClientConfig, RequestOptions } from './interfaces.js';
+import type { Teraslice } from '@terascope/types';
+import { ApiVersion, ClientConfig, RequestOptions } from './interfaces.js';
 
-export default class Client {
-    private readonly _apiVersion: string;
+/**
+ * `V` is the API version the client uses, inferred from `config.apiVersion`.
+ * It only picks the response types; the requests are made at runtime from
+ * `config.apiVersion`.
+ */
+export default class Client<V extends ApiVersion = 'v1'> {
+    private readonly _apiVersion: ApiVersion;
     private readonly _request: Got;
-    protected readonly _config: ClientConfig;
+    protected readonly isV2: boolean;
+    protected readonly _config: ClientConfig<V>;
 
-    constructor(config: ClientConfig = {}) {
+    constructor(config: ClientConfig<V> = {}) {
         const configUrl = new URL(config.host || config.baseUrl || 'http://localhost:5678');
         configUrl.pathname = '';
         configUrl.hash = '';
         const prefixUrl = configUrl.toString();
-        const { apiVersion = '/v1' } = config;
-
+        // TODO: Teraslice v4 deletes /v1, default to /v2 and remove the v1/v2 branching
+        // https://github.com/terascope/teraslice/issues/4584#issuecomment-6636093239
         this._config = config;
-        this._apiVersion = apiVersion;
+        this._apiVersion = parseApiVersion(config.apiVersion);
+        this.isV2 = this._apiVersion === 'v2';
         this._request = got.extend({
             prefixUrl,
             headers: {
@@ -41,6 +49,37 @@ export default class Client {
 
     async get<T = any>(endpoint: string, options?: RequestOptions): Promise<T> {
         return this._makeRequest<T>('get', endpoint, options);
+    }
+
+    /**
+     * GET a list route. On /v2, list routes return a page,
+     * `{ data, pagination }`; this returns just `data`, so callers get an
+     * array on either version.
+     */
+    protected async getList<T extends unknown[] = any[]>(
+        endpoint: string,
+        options?: RequestOptions
+    ): Promise<T> {
+        if (!this.isV2) return this.get<T>(endpoint, options);
+
+        const page = await this.get<Teraslice.Api.V2.Page<T[number]>>(endpoint, options);
+        return page.data as T;
+    }
+
+    /**
+     * GET one page of a /v2 list route, `{ data, pagination }`. v1 list
+     * routes return only an array, so this is a 400 on v1.
+     */
+    protected async getPage<P extends Teraslice.Api.V2.Page<unknown>>(
+        endpoint: string,
+        options?: RequestOptions
+    ): Promise<P> {
+        if (!this.isV2) {
+            throw new TSError('Pages need apiVersion /v2, v1 list routes don\'t return pagination', {
+                statusCode: 400
+            });
+        }
+        return this.get<P>(endpoint, options);
     }
 
     async post<T = any>(endpoint: string, data?: unknown, options?: RequestOptions): Promise<T> {
@@ -114,18 +153,29 @@ export default class Client {
     }
 }
 
-function getAPIEndpoint(uri: string, apiVersion: string) {
+function parseApiVersion(apiVersion?: string): ApiVersion {
+    if (!apiVersion) return 'v1';
+
+    const version = trimStart(apiVersion, '/');
+    if (version !== 'v1' && version !== 'v2') {
+        throw new TSError(`Invalid apiVersion "${apiVersion}", must be v1 or v2`, {
+            statusCode: 400
+        });
+    }
+    return version;
+}
+
+function getAPIEndpoint(uri: string, apiVersion: ApiVersion) {
     // remove start and ending slash
     const endpoint = uri ? uri.trim().replace(/(^\/)|(\/$)/, '') : '';
-    if (!apiVersion) return endpoint;
 
+    // v1's text routes are only served unversioned, at /txt. /v2 has its own.
     const txtIndex = endpoint.indexOf('txt');
     const isTxt = txtIndex < 2 && txtIndex > -1;
-    if (isTxt) return endpoint;
+    if (isTxt && apiVersion === 'v1') return endpoint;
 
-    const versionPrefix = trimStart(apiVersion, '/');
-    if (endpoint.startsWith(versionPrefix)) return endpoint;
-    return `${versionPrefix}/${endpoint}`;
+    if (endpoint.startsWith(apiVersion)) return endpoint;
+    return `${apiVersion}/${endpoint}`;
 }
 
 function getErrorFromResponse(response: any) {

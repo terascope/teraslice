@@ -2,7 +2,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { TerasliceEnv } from '@terascope/types';
 import { SchemaValidator } from '@terascope/core-utils';
-import { newId } from '../src/lib/utils/id_utils.js';
+import { newId } from '../src/lib/utils/id-utils.js';
 
 const terasliceTestEnvSchema = {
     SEARCH_TEST_HOST: {

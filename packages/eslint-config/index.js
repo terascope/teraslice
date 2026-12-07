@@ -10,6 +10,7 @@ import stylistic from '@stylistic/eslint-plugin';
 import tsEslint from 'typescript-eslint';
 import importPlugin from 'eslint-plugin-import';
 import { rules, ignores } from './lib/index.js';
+import terascope from './lib/plugin.js';
 
 const typescriptLint = tsEslint.config(
     ...tsEslint.configs.recommended,
@@ -112,6 +113,15 @@ const eslintConfig = [
         rules: {
             ...rules.styles
         },
+    },
+    {
+        files: ['**/*.{js,jsx,mjs,cjs,ts,tsx}'],
+        plugins: {
+            terascope
+        },
+        rules: {
+            'terascope/no-underscore-filenames': 'warn'
+        }
     }
 ];
 

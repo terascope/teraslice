@@ -1,7 +1,7 @@
 import { logError } from '@terascope/core-utils';
 import { shutdownHandler } from './dist/src/lib/workers/helpers/worker-shutdown.js';
 import { makeTerafoundationContext } from './dist/src/lib/workers/context/terafoundation-context.js';
-import { ClusterMaster } from './dist/src/lib/cluster/cluster_master.js';
+import { ClusterMaster } from './dist/src/lib/cluster/cluster-master.js';
 import { AssetsService } from './dist/src/lib/cluster/services/index.js';
 import { makeLogger } from './dist/src/lib/workers/helpers/terafoundation.js';
 

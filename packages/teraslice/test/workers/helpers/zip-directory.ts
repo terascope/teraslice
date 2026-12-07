@@ -2,7 +2,7 @@ import path from 'node:path';
 import { random } from '@terascope/core-utils';
 import { BufferStream } from 'bufferstreams';
 import { ZipArchive } from 'archiver';
-import { newId } from '../../../src/lib/utils/id_utils.js';
+import { newId } from '../../../src/lib/utils/id-utils.js';
 
 export function zipDirectory(dir: string): Promise<Buffer> {
     return new Promise((resolve, reject) => {

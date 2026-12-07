@@ -164,7 +164,7 @@ export default {
                     const response = await terasliceClient.assets.remove(assetToReplace.id);
                     // Support different teraslice api/client versions
                     // @ts-expect-error
-                    const assetId = response._id || response.assetId;
+                    const assetId = response.asset_id || response.assetId;
                     reply.green(
                         `Asset ${assetId} deleted from ${cliConfig.args.clusterAlias}`
                     );

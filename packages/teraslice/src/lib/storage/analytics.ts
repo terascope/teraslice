@@ -2,8 +2,11 @@ import { Context, WorkerExecutionContext } from '@terascope/job-components';
 import { pMap, Logger } from '@terascope/core-utils';
 import { Slice, SliceAnalyticsData } from '@terascope/types';
 import { makeLogger } from '../workers/helpers/terafoundation.js';
-import { timeseriesIndex, TimeseriesFormat } from '../utils/date_utils.js';
-import { TerasliceElasticsearchStorage, TerasliceESStorageConfig } from './backends/elasticsearch_store.js';
+import { timeseriesIndex, TimeseriesFormat } from '../utils/date-utils.js';
+import {
+    TerasliceElasticsearchStorage, TerasliceESStorageConfig, buildSearchQuery
+} from './backends/elasticsearch-store.js';
+import { getSources } from './utils.js';
 
 // Module to manager job states in Elasticsearch.
 // All functions in this module return promises that must be resolved to
@@ -27,7 +30,6 @@ export class AnalyticsStorage {
             indexName,
             recordType: 'analytics',
             idField: '_id',
-            fullResponse: false,
             logRecord: false,
             forceRefresh: false,
             storageName: 'analytics',
@@ -81,7 +83,12 @@ export class AnalyticsStorage {
         sort?: string,
         fields?: string | string[]
     ) {
-        return this.backend.search(query, from, size, sort, fields);
+        const response = await this.backend.search(
+            buildSearchQuery({
+                query, from, size, sort, fields
+            })
+        );
+        return getSources(response);
     }
 
     async update(

@@ -2,7 +2,7 @@ import nock from 'nock';
 import { Teraslice } from '@terascope/types';
 
 // TODO: take note of node_version
-const rootResponse: Teraslice.ApiRootResponse = {
+const rootResponse: Teraslice.Api.V1.ApiRootResponse = {
     arch: 'x64',
     clustering_type: 'native',
     name: 'teracluster',
