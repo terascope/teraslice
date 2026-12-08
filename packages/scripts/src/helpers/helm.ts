@@ -122,8 +122,32 @@ function getTerasliceVersion() {
 }
 
 /**
- * Updates the Teraslice Helm chart YAML files (`Chart.yaml` and `values.yaml`)
- * with the new chart version
+ * Updates the `image.nodeVersion` default in the Helm chart README's
+ * parameter table, preserving the table's column padding.
+ *
+ * @param {string} readmeContent - The current README.md content
+ * @param {string} nodeVersion - The new node version, e.g. `v24.23.0`
+ * @throws {Error} If the `image.nodeVersion` row cannot be found
+ * @returns {string} The updated README.md content
+ */
+export function updateReadmeNodeVersion(readmeContent: string, nodeVersion: string): string {
+    const rowRegex = /^(\|\s*`image\.nodeVersion`\s*\|[^|\n]*\| )(`[^`\n]*`[ \t]*)\|/m;
+
+    if (!rowRegex.test(readmeContent)) {
+        throw new Error('Unable to find `image.nodeVersion` row in helm/teraslice/README.md');
+    }
+
+    return readmeContent.replace(rowRegex, (_match, prefix: string, cell: string) => {
+        const value = `\`${nodeVersion}\``;
+        // keep the cell width, but always leave at least one space before the pipe
+        const paddedValue = value.length < cell.length ? value.padEnd(cell.length) : `${value} `;
+        return `${prefix}${paddedValue}|`;
+    });
+}
+
+/**
+ * Updates the Teraslice Helm chart files (`Chart.yaml`, `values.yaml` and
+ * the `image.nodeVersion` default in `README.md`) with the new chart version
  *
  * @param {string | null} newChartVersion - The new version to set in `Chart.yaml`.
  *    - If `null`, the function does not update the chart version.
@@ -135,11 +159,13 @@ export async function updateHelmChart(newChartVersion: string | null): Promise<v
     const rootDir = getRootDir();
     const chartYamlPath = path.join(rootDir, 'helm/teraslice/Chart.yaml');
     const valuesYamlPath = path.join(rootDir, 'helm/teraslice/values.yaml');
+    const readmePath = path.join(rootDir, 'helm/teraslice/README.md');
 
     try {
         // Read YAML files and parse them into objects
         const chartFileContent = fs.readFileSync(chartYamlPath, 'utf8');
         const valuesFileContent = fs.readFileSync(valuesYamlPath, 'utf8');
+        const readmeContent = fs.readFileSync(readmePath, 'utf8');
 
         const chartDoc = parseDocument(chartFileContent);
         const valuesDoc = parseDocument(valuesFileContent);
@@ -154,8 +180,13 @@ export async function updateHelmChart(newChartVersion: string | null): Promise<v
         // Write the updated YAML back to the files
         fs.writeFileSync(chartYamlPath, chartDoc.toString(), 'utf8');
         fs.writeFileSync(valuesYamlPath, valuesDoc.toString(), 'utf8');
+        fs.writeFileSync(
+            readmePath,
+            updateReadmeNodeVersion(readmeContent, `v${currentNodeVersion}`),
+            'utf8'
+        );
     } catch (err) {
-        throw new TSError(`Unable to read or write Helm chart YAML files:\n${err}`);
+        throw new TSError(`Unable to read or write Helm chart files:\n${err}`);
     }
 }
 
