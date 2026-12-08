@@ -71,7 +71,7 @@ ENV NODE_ENV=production \
 RUN apk --no-cache add tini ca-certificates bash curl
 
 WORKDIR /app/source
-RUN corepack enable
+RUN npm install -g corepack && corepack enable
 
 # Create an unprivileged user (uid/gid pinned to 10001 to match `USER 10001`).
 # /app is root-owned, group 'apps', mode 1775: group members can create entries
