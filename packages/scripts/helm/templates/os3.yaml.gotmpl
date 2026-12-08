@@ -7,7 +7,7 @@ singleNode: false
 {{- end }}
 
 image:
-    tag: {{ .Values | get "opensearch3.version" "3.1.0" }}
+    tag: {{ .Values | get "opensearch3.version" "3.10.1" }}
 
 service:
     type: NodePort
@@ -96,7 +96,7 @@ extraVolumeMounts:
 ##@ This is because it's policy is always set to restart and I wasn't able to figure out a way to change it.
 extraContainers:
   - name: security-admin-init
-    image: opensearchproject/opensearch:{{ .Values | get "opensearch3.version" "2.15.0" }}
+    image: opensearchproject/opensearch:{{ .Values | get "opensearch3.version" "3.10.1" }}
     command: ["/bin/sh", "-c"]
     args:
       - |
