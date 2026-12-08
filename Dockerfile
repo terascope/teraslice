@@ -28,7 +28,7 @@ RUN apk --no-cache add \
       # zstd-dev \
 
 WORKDIR /app/source
-RUN corepack enable
+RUN npm install -g corepack && corepack enable
 
 # Copy the minimum required to resolve deps (better cache)
 COPY package.json pnpm-lock.yaml pnpm-workspace.yaml tsconfig.json ./
