@@ -109,7 +109,7 @@ describe('AssetSrc', () => {
         const devMode = false;
         const debug = false;
         const bundle = false;
-        const bundleTarget = 'node22';
+        const bundleTarget = 'node24';
         const overwrite = false;
 
         try {
@@ -122,13 +122,13 @@ describe('AssetSrc', () => {
         }
     });
 
-    it('can build a node 22 bundle', async () => {
+    it('can build a node 24 bundle', async () => {
         expect.hasAssertions();
 
         const devMode = false;
         const debug = false;
         const bundle = true;
-        const bundleTarget = 'node22';
+        const bundleTarget = 'node24';
         const overwrite = false;
 
         const myTestAsset = new AssetSrc(
@@ -139,7 +139,7 @@ describe('AssetSrc', () => {
 
         try {
             resp = await myTestAsset.build();
-            expect(resp.name).toContain('node-22');
+            expect(resp.name).toContain('node-24');
         } finally {
             if (resp) {
                 await fs.remove(resp.name);
