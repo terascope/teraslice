@@ -13,7 +13,7 @@ catalog:
   '@stylistic/eslint-plugin': ~5.10.0
   '@swc/core': 1.16.22
   '@swc/jest': '~0.2.39'
-  '@terascope/fetch-github-release': ~2.3.3
+  '@terascope/fetch-github-release': ~2.4.0
   '@terascope/file-asset-apis': ~2.5.0
   '@turf/bbox': '~7.4.0'
   '@turf/bbox-polygon': '~7.4.0'
@@ -145,7 +145,7 @@ catalog:
   socket.io: ~4.8.4
   socket.io-client: ~4.8.4
   sort-package-json: ~4.1.0
-  terafoundation_kafka_connector: ~2.7.0
+  terafoundation_kafka_connector: ~2.7.1
   tmp: '~0.2.7'
   toposort: '~2.0.2'
   ts-jest: ~29.4.15

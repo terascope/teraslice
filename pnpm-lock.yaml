@@ -138,8 +138,8 @@ catalogs:
       specifier: ~0.2.39
       version: 0.2.39
     '@terascope/fetch-github-release':
-      specifier: ~2.3.3
-      version: 2.3.3
+      specifier: ~2.4.0
+      version: 2.4.0
     '@terascope/file-asset-apis':
       specifier: ~2.5.0
       version: 2.5.0
@@ -525,8 +525,8 @@ catalogs:
       specifier: ~4.1.0
       version: 4.1.0
     terafoundation_kafka_connector:
-      specifier: ~2.7.0
-      version: 2.7.0
+      specifier: ~2.7.1
+      version: 2.7.1
     tmp:
       specifier: ~0.2.7
       version: 0.2.7
@@ -651,7 +651,7 @@ importers:
         version: link:../packages/docker-compose-js
       '@terascope/fetch-github-release':
         specifier: 'catalog:'
-        version: 2.3.3(supports-color@8.1.1)
+        version: 2.4.0(supports-color@8.1.1)
       '@terascope/file-asset-apis':
         specifier: 'catalog:'
         version: 2.5.0(supports-color@8.1.1)
@@ -1371,7 +1371,7 @@ importers:
         version: 15.1.3
       terafoundation_kafka_connector:
         specifier: 'catalog:'
-        version: 2.7.0(supports-color@8.1.1)
+        version: 2.7.1(supports-color@8.1.1)
       yargs:
         specifier: 'catalog:'
         version: 18.2.0
@@ -1480,7 +1480,7 @@ importers:
         version: link:../terafoundation
       terafoundation_kafka_connector:
         specifier: 'catalog:'
-        version: 2.7.0(supports-color@8.1.1)
+        version: 2.7.1(supports-color@8.1.1)
       uuid:
         specifier: 'catalog:'
         version: 14.0.3
@@ -1554,7 +1554,7 @@ importers:
         version: link:../core-utils
       '@terascope/fetch-github-release':
         specifier: 'catalog:'
-        version: 2.3.3(supports-color@8.1.1)
+        version: 2.4.0(supports-color@8.1.1)
       '@terascope/types':
         specifier: workspace:~
         version: link:../types
@@ -1719,7 +1719,7 @@ importers:
     dependencies:
       '@terascope/fetch-github-release':
         specifier: 'catalog:'
-        version: 2.3.3(supports-color@8.1.1)
+        version: 2.4.0(supports-color@8.1.1)
       '@terascope/job-components':
         specifier: workspace:~
         version: link:../job-components
@@ -2155,8 +2155,8 @@ packages:
     resolution: {integrity: sha512-ooWCrlZP11i8GImSjTHYHLkvFDP48nS4+204nGb1RiX/WXYHmJA2III9/e2DWVabCESdW7hBAEzHRqUn9OUVvQ==}
     engines: {node: '>=0.1.90'}
 
-  '@confluentinc/kafka-javascript@1.11.0':
-    resolution: {integrity: sha512-DKv7bvUiT60UlBEBNYq54v8kKaRlN/zMhZFTtkjm/qXDxiUSkiEP1JQRncr2I9QEa9Tq51kuDTyVnR4ZQFzmMw==}
+  '@confluentinc/kafka-javascript@1.11.1':
+    resolution: {integrity: sha512-jx2428jbVRA4IbRdRyypyn85BLuRGE07FeCnhnGn4AlW/UM8RShCs8EtK9/nr3qbDhxv3g/5+5qgufH2ilQ0Hw==}
     engines: {node: '>=18.0.0'}
 
   '@duckdb/node-api@1.5.5-r.3':
@@ -2996,9 +2996,13 @@ packages:
     resolution: {integrity: sha512-rk05NxM9g74v2YMZnruhQ/omwvy40l0IXP56OO3xT+M4TqvQvglPtRJFy4lyxVtKV8egWIIPpolYhQJftdfFMw==}
     engines: {node: '>=22.0.0', pnpm: '>=12.3.4'}
 
-  '@terascope/fetch-github-release@2.3.3':
-    resolution: {integrity: sha512-5tNXBRfVTc/huWn0i02vAECxEJCe7NBQH82qz8/d3Ii3dUjUG9Ws4rO4cOBw7T4vH/3dIiRa6zc/HDFX3XFLxQ==}
-    engines: {node: '>=22.0.0', pnpm: '>=12.4.1'}
+  '@terascope/core-utils@2.27.0':
+    resolution: {integrity: sha512-j5IlEhRAdwn5QqmXeySfSoDF6b9YEE3+n3eXNogq9PQSRWAvfECCvQ1llN53JcC25X62zU5ppvwsjI5R3B+LZQ==}
+    engines: {node: '>=22.0.0', pnpm: '>=12.3.4'}
+
+  '@terascope/fetch-github-release@2.4.0':
+    resolution: {integrity: sha512-9h/iVJ/d6ugsnf2GrcmyjRrdfiKpaUR1Mm8iHNjuCeHLCzXvsKBccQCOU14RyzQlpGGH5F6uHTDecAuvXkerwQ==}
+    engines: {node: '>=24.0.0', pnpm: '>=12.4.1'}
     hasBin: true
 
   '@terascope/file-asset-apis@2.5.0':
@@ -3007,6 +3011,10 @@ packages:
 
   '@terascope/types@2.23.1':
     resolution: {integrity: sha512-zVhFqzecj012bJ3yxmV15I7mPTos2anvkY0HrY9kBrJSGG6F7++5qNmsHtnuwQEAS0m24BOPjAuinZoe9adFmw==}
+    engines: {node: '>=22.0.0', pnpm: '>=12.3.4'}
+
+  '@terascope/types@2.24.0':
+    resolution: {integrity: sha512-ArvNEWYzVUVzRnJ7uqF3kTQnEu8Ew8GDEZiLXcZIEbWu4cJoaZW2e9YVGhj8jiuO0ZXob+DTdN5YAk2YSI7zFg==}
     engines: {node: '>=22.0.0', pnpm: '>=12.3.4'}
 
   '@turf/bbox-polygon@7.4.0':
@@ -6466,8 +6474,8 @@ packages:
   teex@1.0.1:
     resolution: {integrity: sha512-eYE6iEI62Ni1H8oIa7KlDU6uQBtqr4Eajni3wX7rpfXD8ysFx8z0+dri+KWEPWpBsxXfxu58x/0jvTVT1ekOSg==}
 
-  terafoundation_kafka_connector@2.7.0:
-    resolution: {integrity: sha512-eiF6hfy6yphxmFAZ85N0P1oH3meRyBQfdmCFSG28cCjq9dHgmiolZ1Tko8v7PtxsQ+YmSH4eHSqVy0KfdQ4Ccw==}
+  terafoundation_kafka_connector@2.7.1:
+    resolution: {integrity: sha512-VodZna3PP9e0fht+hPapufbFqDnnEQ1u1ccO9jfjGoKSGjA9YSAOpFDUq/hBmNgFqhrFsdvRBTi/Rt+aKZtGug==}
     engines: {node: '>=22.0.0', pnpm: '>=12.4.1'}
 
   test-exclude@7.0.2:
@@ -7237,7 +7245,7 @@ snapshots:
   '@colors/colors@1.5.0':
     optional: true
 
-  '@confluentinc/kafka-javascript@1.11.0(supports-color@8.1.1)':
+  '@confluentinc/kafka-javascript@1.11.1(supports-color@8.1.1)':
     dependencies:
       '@mapbox/node-pre-gyp': 2.0.3(supports-color@8.1.1)
       bindings: 1.5.0
@@ -8231,9 +8239,35 @@ snapshots:
     transitivePeerDependencies:
       - supports-color
 
-  '@terascope/fetch-github-release@2.3.3(supports-color@8.1.1)':
+  '@terascope/core-utils@2.27.0(supports-color@8.1.1)':
     dependencies:
-      '@terascope/core-utils': 2.26.1(supports-color@8.1.1)
+      '@terascope/types': 2.24.0
+      '@types/lodash-es': 4.17.12
+      '@types/validator': 13.15.11
+      awesome-phonenumber: 7.8.0
+      bunyan: 1.8.15
+      date-fns: 4.4.0
+      date-fns-tz: 3.2.0(date-fns@4.4.0)
+      datemath-parser: 1.0.6
+      debug: 4.4.3(supports-color@8.1.1)
+      is-plain-object: 5.1.0
+      js-string-escape: 1.0.1
+      kind-of: 6.0.3
+      lodash-es: 4.18.1
+      mnemonist: 0.40.8
+      moment: 2.31.0
+      ms: 2.1.3
+      p-map: 7.1.1
+      shallow-clone: 3.0.1
+      validator: 13.15.35
+      yauzl: 3.4.0
+      zod: 4.6.7
+    transitivePeerDependencies:
+      - supports-color
+
+  '@terascope/fetch-github-release@2.4.0(supports-color@8.1.1)':
+    dependencies:
+      '@terascope/core-utils': 2.27.0(supports-color@8.1.1)
       got: 16.2.0
       multi-progress: 4.0.0(progress@2.0.3)
       progress: 2.0.3
@@ -8257,6 +8291,11 @@ snapshots:
   '@terascope/types@2.23.1':
     dependencies:
       prom-client: 15.1.3
+
+  '@terascope/types@2.24.0':
+    dependencies:
+      prom-client: 15.1.3
+      zod: 4.6.7
 
   '@turf/bbox-polygon@7.4.0':
     dependencies:
@@ -12367,9 +12406,9 @@ snapshots:
       - bare-abort-controller
       - react-native-b4a
 
-  terafoundation_kafka_connector@2.7.0(supports-color@8.1.1):
+  terafoundation_kafka_connector@2.7.1(supports-color@8.1.1):
     dependencies:
-      '@confluentinc/kafka-javascript': 1.11.0(supports-color@8.1.1)
+      '@confluentinc/kafka-javascript': 1.11.1(supports-color@8.1.1)
     transitivePeerDependencies:
       - encoding
       - supports-color
