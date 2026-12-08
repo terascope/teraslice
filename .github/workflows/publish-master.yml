@@ -354,7 +354,22 @@ jobs:
           echo $(ls)
           CHART_FILE=$(ls teraslice-chart-$CHART_VERSION.tgz)
           echo "Publishing $CHART_FILE to GHCR..."
-          helm push $CHART_FILE oci://ghcr.io/terascope --debug
+          # GHCR can briefly 404 on a manifest it just accepted, which fails
+          # helm's tag step, so retry the push a few times before giving up.
+          MAX_ATTEMPTS=4
+          for attempt in $(seq 1 $MAX_ATTEMPTS); do
+            if helm push "$CHART_FILE" oci://ghcr.io/terascope --debug; then
+              echo "Published $CHART_FILE on attempt $attempt."
+              exit 0
+            fi
+            if [ "$attempt" -lt "$MAX_ATTEMPTS" ]; then
+              delay=$((attempt * 10))
+              echo "helm push failed (attempt $attempt/$MAX_ATTEMPTS), retrying in ${delay}s..."
+              sleep $delay
+            fi
+          done
+          echo "helm push failed after $MAX_ATTEMPTS attempts."
+          exit 1
 
   build-docs:
     if: github.event.pull_request.merged == true
