@@ -896,8 +896,17 @@ try {
 export default validatedConfig;
 
 export async function resolveTerasliceVersion(): Promise<void> {
-    if (validatedConfig.TERASLICE_IMAGE) {
-        validatedConfig.TERASLICE_VERSION = validatedConfig.TERASLICE_IMAGE.split(':')[1];
+    const image = validatedConfig.TERASLICE_IMAGE;
+    if (image) {
+        const tagIndex = image.lastIndexOf(':');
+        // a colon before the last slash is a registry port, not a tag
+        if (tagIndex > image.lastIndexOf('/')) {
+            validatedConfig.TERASLICE_DOCKER_IMAGE = image.slice(0, tagIndex);
+            validatedConfig.TERASLICE_VERSION = image.slice(tagIndex + 1);
+        } else {
+            validatedConfig.TERASLICE_DOCKER_IMAGE = image;
+            validatedConfig.TERASLICE_VERSION = 'latest';
+        }
     } else {
         validatedConfig.TERASLICE_VERSION = await getLatestTerasliceImageTag();
     }

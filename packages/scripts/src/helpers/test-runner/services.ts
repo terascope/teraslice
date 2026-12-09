@@ -646,6 +646,7 @@ export async function ensureTeraslice(
 
     const startTime = Date.now();
     const fn = await startService(options, Service.Teraslice, {
+        image: config.TERASLICE_DOCKER_IMAGE,
         mount: [configMount],
     });
     await checkTeraslice(options, startTime);

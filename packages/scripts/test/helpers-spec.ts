@@ -1,6 +1,6 @@
 import 'jest-extended';
 import * as index from '../src/index.js';
-import config from '../src/helpers/config.js';
+import config, { resolveTerasliceVersion } from '../src/helpers/config.js';
 import { makeArray } from '../src/helpers/args.js';
 import { getName } from '../src/helpers/misc.js';
 
@@ -34,6 +34,30 @@ describe('Helpers', () => {
 
         it('should handle being called with undefined', () => {
             expect(makeArray(undefined)).toEqual([]);
+        });
+    });
+
+    describe('->resolveTerasliceVersion', () => {
+        const original = {
+            TERASLICE_IMAGE: config.TERASLICE_IMAGE,
+            TERASLICE_DOCKER_IMAGE: config.TERASLICE_DOCKER_IMAGE,
+            TERASLICE_VERSION: config.TERASLICE_VERSION,
+        };
+
+        afterEach(() => {
+            Object.assign(config, original);
+        });
+
+        it.each([
+            ['ghcr.io/terascope/teraslice:v3.24.1-nodev24.23.0', 'ghcr.io/terascope/teraslice', 'v3.24.1-nodev24.23.0'],
+            ['12345-nodev26:latest', '12345-nodev26', 'latest'],
+            ['localhost:5000/teraslice:dev', 'localhost:5000/teraslice', 'dev'],
+            ['localhost:5000/teraslice', 'localhost:5000/teraslice', 'latest'],
+        ])('should split %s into image and version', async (image, dockerImage, version) => {
+            config.TERASLICE_IMAGE = image;
+            await resolveTerasliceVersion();
+            expect(config.TERASLICE_DOCKER_IMAGE).toEqual(dockerImage);
+            expect(config.TERASLICE_VERSION).toEqual(version);
         });
     });
 
