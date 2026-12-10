@@ -30,7 +30,7 @@ View the `values.yaml` for charts configuration settings.
 | `replicaCount`                    | Number of replicas to run                             | `1`                       |
 | `image.repository`                | Image repository for Teraslice                        | `ghcr.io/terascope/teraslice` |
 | `image.pullPolicy`                | Image pull policy                                    | `IfNotPresent`            |
-| `image.nodeVersion`               | Node version used in the image tag                   | `v22.13.0`                |
+| `image.nodeVersion`               | Node version used in the image tag                   | `v24.24.0`                |
 | `imagePullSecrets`                | Image pull secrets                                  | `[]`                      |
 | `nameOverride`                    | Override for the chart name                          | `""`                      |
 | `fullnameOverride`                | Override for the full chart name                     | `""`                      |

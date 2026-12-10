@@ -56,7 +56,7 @@ export class AssetSrc {
         devMode = false,
         debug = false,
         bundle = true,
-        bundleTarget = 'node22',
+        bundleTarget = 'node24',
         overwrite = false
     ) {
         if (bundle === false) {
