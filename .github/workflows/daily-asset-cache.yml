@@ -17,7 +17,7 @@ permissions: {}
 
 jobs:
   call-refresh-asset-bundles-workflow:
-    uses: terascope/workflows/.github/workflows/refresh-asset-bundles.yml@ce327af249470d5d00c81e9e80dc714c860ac5bb
+    uses: terascope/workflows/.github/workflows/refresh-asset-bundles.yml@d2fb50ced41c4ec099a55ccf1f0c23e04ad3ba42
     permissions:
       contents: read
       actions: write
