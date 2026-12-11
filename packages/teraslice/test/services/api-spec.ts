@@ -260,13 +260,27 @@ describe('HTTP API', () => {
         });
 
         it('should respond with a 500 when the tap fails', async () => {
-            getSliceTap.mockRejectedValue(new Error('No client found by that id "some-ex-id"'));
+            getSliceTap.mockRejectedValue(new Error('execution:slice:tap Message Response Failure: boom'));
 
             const response = await getTap('ex/some-ex-id');
 
             expect(response.statusCode).toEqual(500);
             expect(response.body).toMatchObject({
-                message: expect.stringContaining('No client found by that id')
+                message: expect.stringContaining('Message Response Failure: boom')
+            });
+        });
+
+        it('should respond with a 503 when the execution controller is offline', async () => {
+            getSliceTap.mockRejectedValue(new TSError(
+                'Execution Controller client for ex "some-ex-id" went offline, please try again',
+                { statusCode: 503 }
+            ));
+
+            const response = await getTap('ex/some-ex-id');
+
+            expect(response.statusCode).toEqual(503);
+            expect(response.body).toMatchObject({
+                message: expect.stringContaining('Execution Controller client for ex "some-ex-id" went offline, please try again')
             });
         });
     });

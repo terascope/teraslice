@@ -176,6 +176,9 @@ export class ExecutionService {
     async getSliceTap(exId: string, options: SliceTapOptions): Promise<Buffer> {
         const { size } = options;
         const { sendTimeout, request } = this._sliceTapDeadlines();
+        const execution = await this.executionStorage.getActiveExecution(exId);
+
+        this._assertExecutionStatus(execution, ['running', 'failing', 'paused', 'recovering'], 'tapped');
 
         function formatResponse(msg: any) {
             if (!msg) {
@@ -195,7 +198,21 @@ export class ExecutionService {
 
         return this.clusterMasterServer
             .sendSliceTapRequest(exId, { size, ...request }, sendTimeout)
-            .then(formatResponse);
+            .then(formatResponse)
+            .catch((err: unknown) => {
+                const message = err instanceof Error ? err.message : String(err);
+                if (message.includes('No client found by that id')) {
+                    // Differentiate between exc and worker offline by whether
+                    // the error is wrapped in a "Message Response Failure"
+                    const client = message.startsWith('No client found by that id')
+                        ? 'Execution Controller'
+                        : 'Selected Worker';
+                    throw new TSError(`${client} client for ex "${exId}" went offline, please try again`, {
+                        statusCode: 503
+                    });
+                }
+                throw err;
+            });
     }
 
     async waitForExecutionStatus(exId: string, _status?: string) {
@@ -416,8 +433,8 @@ export class ExecutionService {
     */
     private _assertExecutionStatus(
         execution: ExecutionConfig,
-        allowed: readonly ('running' | 'failing' | 'paused')[],
-        action: 'paused' | 'resumed'
+        allowed: readonly ('running' | 'failing' | 'paused' | 'recovering')[],
+        action: 'paused' | 'resumed' | 'tapped'
     ) {
         if (!(allowed as readonly string[]).includes(execution._status)) {
             const allowedStr = allowed.map((s) => `"${s}"`).join(' or ');
