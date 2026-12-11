@@ -2,6 +2,7 @@ import {
     V1Deployment, V1Job, V1Pod,
     V1ReplicaSet, V1Service, V1Status
 } from '@kubernetes/client-node';
+import { jest } from '@jest/globals';
 import nock from 'nock';
 import { debugLogger } from '@terascope/core-utils';
 import { K8s } from '../../../../../../../../src/lib/cluster/services/cluster/backends/kubernetesV2/k8s.js';
@@ -179,6 +180,87 @@ describe('k8s', () => {
     it('can get the "default" namespace', async () => {
         const namespaces = await k8s.getNamespaces();
         expect(namespaces.items[0].metadata?.name).toEqual('default');
+    });
+
+    describe('->verifyConnection', () => {
+        const podsPath = '/api/v1/namespaces/default/pods';
+        const podList = { kind: 'PodList', items: [] };
+
+        it('resolves when the pod list request succeeds', async () => {
+            const scope = nock(_url)
+                .get(podsPath)
+                .query({ limit: 1 })
+                .reply(200, podList);
+
+            await expect(k8s.verifyConnection()).resolves.toBeUndefined();
+            expect(scope.isDone()).toBe(true);
+        });
+
+        it('retries on a server error and then resolves', async () => {
+            const scope = nock(_url)
+                .get(podsPath)
+                .query({ limit: 1 })
+                .reply(503, { kind: 'Status', code: 503 })
+                .get(podsPath)
+                .query({ limit: 1 })
+                .reply(200, podList);
+
+            await expect(k8s.verifyConnection()).resolves.toBeUndefined();
+            expect(scope.isDone()).toBe(true);
+        });
+
+        it('fails after exhausting retries', async () => {
+            nock(_url)
+                .get(podsPath)
+                .query({ limit: 1 })
+                .times(2)
+                .reply(503, { kind: 'Status', code: 503 });
+            const spy = jest.spyOn(k8s.k8sCoreV1Api, 'listNamespacedPod');
+
+            await expect(k8s.verifyConnection()).rejects
+                .toThrow('Unable to connect to k8s API');
+            expect(spy).toHaveBeenCalledTimes(2);
+        });
+
+        it('includes the network error cause in the message', async () => {
+            // the shape undici's fetch rejects with when a connection times out
+            const timeout = Object.assign(
+                new Error('Connect Timeout Error (attempted address: 10.96.0.1:443, timeout: 10000ms)'),
+                { code: 'UND_ERR_CONNECT_TIMEOUT' }
+            );
+            jest.spyOn(k8s.k8sCoreV1Api, 'listNamespacedPod')
+                .mockRejectedValue(new TypeError('fetch failed', { cause: timeout }));
+
+            await expect(k8s.verifyConnection()).rejects.toThrow(
+                'Unable to connect to k8s API at http://mock.kube.api in namespace default: '
+                + 'UND_ERR_CONNECT_TIMEOUT: Connect Timeout Error '
+                + '(attempted address: 10.96.0.1:443, timeout: 10000ms)'
+            );
+        });
+
+        it('includes the response status in the message on a 403', async () => {
+            nock(_url)
+                .get(podsPath)
+                .query({ limit: 1 })
+                .reply(403, { kind: 'Status', code: 403 });
+
+            await expect(k8s.verifyConnection()).rejects.toThrow(
+                /^Unable to connect to k8s API at http:\/\/mock\.kube\.api in namespace default: HTTP-Code: 403/
+            );
+        });
+
+        it.each([401, 403])('does not retry on a %i response', async (code) => {
+            nock(_url)
+                .get(podsPath)
+                .query({ limit: 1 })
+                .times(2)
+                .reply(code, { kind: 'Status', code });
+            const spy = jest.spyOn(k8s.k8sCoreV1Api, 'listNamespacedPod');
+
+            await expect(k8s.verifyConnection()).rejects
+                .toThrow('Unable to connect to k8s API');
+            expect(spy).toHaveBeenCalledTimes(1);
+        });
     });
 
     describe('->list', () => {

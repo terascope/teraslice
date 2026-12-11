@@ -247,8 +247,9 @@ export class KubernetesClusterBackendV2 {
     }
 
     async initialize() {
-        this._getClusterState();
         this.logger.info('kubernetesV2 clustering initializing');
+        await this.k8s.verifyConnection();
+        await this._getClusterState();
 
         // Periodically update cluster state, update period controlled by:
         //  context.sysconfig.teraslice.node_state_interval
