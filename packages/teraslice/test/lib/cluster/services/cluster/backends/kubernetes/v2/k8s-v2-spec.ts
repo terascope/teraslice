@@ -222,6 +222,33 @@ describe('k8s', () => {
             expect(spy).toHaveBeenCalledTimes(2);
         });
 
+        it('includes the network error cause in the message', async () => {
+            // the shape undici's fetch rejects with when a connection times out
+            const timeout = Object.assign(
+                new Error('Connect Timeout Error (attempted address: 10.96.0.1:443, timeout: 10000ms)'),
+                { code: 'UND_ERR_CONNECT_TIMEOUT' }
+            );
+            jest.spyOn(k8s.k8sCoreV1Api, 'listNamespacedPod')
+                .mockRejectedValue(new TypeError('fetch failed', { cause: timeout }));
+
+            await expect(k8s.verifyConnection()).rejects.toThrow(
+                'Unable to connect to k8s API at http://mock.kube.api in namespace default: '
+                + 'UND_ERR_CONNECT_TIMEOUT: Connect Timeout Error '
+                + '(attempted address: 10.96.0.1:443, timeout: 10000ms)'
+            );
+        });
+
+        it('includes the response status in the message on a 403', async () => {
+            nock(_url)
+                .get(podsPath)
+                .query({ limit: 1 })
+                .reply(403, { kind: 'Status', code: 403 });
+
+            await expect(k8s.verifyConnection()).rejects.toThrow(
+                /^Unable to connect to k8s API at http:\/\/mock\.kube\.api in namespace default: HTTP-Code: 403/
+            );
+        });
+
         it.each([401, 403])('does not retry on a %i response', async (code) => {
             nock(_url)
                 .get(podsPath)
