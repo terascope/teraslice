@@ -62,6 +62,40 @@ export class K8s {
     }
 
     /**
+     * Verifies the k8s API is reachable, the credentials are accepted, and
+     * the service account can list pods in the default namespace.
+     * Network and server errors are retried; 401 and 403 fail immediately
+     * because retrying will not fix them.
+     * @return {Promise<void>} rejects with a TSError on failure
+     */
+    async verifyConnection(): Promise<void> {
+        const server = this.kc.getCurrentCluster()?.server;
+        const namespace = this.defaultNamespace;
+
+        try {
+            await pRetry(async () => {
+                try {
+                    return await this.k8sCoreV1Api.listNamespacedPod({ namespace, limit: 1 });
+                } catch (err) {
+                    if (err?.code === 401 || err?.code === 403) {
+                        throw new TSError(err, {
+                            statusCode: err.code,
+                            retryable: false
+                        });
+                    }
+                    throw err;
+                }
+            }, getRetryConfig());
+        } catch (err) {
+            throw new TSError(err, {
+                reason: `Unable to connect to k8s API at ${server} in namespace ${namespace}`
+            });
+        }
+
+        this.logger.info(`connected to k8s API at ${server} in namespace ${namespace}`);
+    }
+
+    /**
      * Returns the first pod matching the provided selector after it has
      * entered the `Running` state.
      *
