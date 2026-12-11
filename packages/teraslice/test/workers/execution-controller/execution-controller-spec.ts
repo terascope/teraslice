@@ -74,6 +74,57 @@ describe('ExecutionController', () => {
             });
         });
 
+        describe('when kubernetesV2 restarts a running execution', () => {
+            let setStatus: jest.Mock<(...args: any[]) => Promise<void>>;
+            let sendExecutionFinished: jest.Mock<(...args: any[]) => Promise<void>>;
+
+            function setup(isRelocatable?: () => boolean) {
+                testContext.context.sysconfig.teraslice.cluster_manager_type = 'kubernetesV2';
+
+                setStatus = jest.fn(async () => {});
+                sendExecutionFinished = jest.fn(async () => {});
+
+                const ec = exController as any;
+                ec.executionStorage = {
+                    getStatus: async () => 'running',
+                    setStatus,
+                    getTerminalStatuses: () => ['completed', 'stopped', 'rejected', 'failed', 'terminated'],
+                    getRunningStatuses: () => ['initializing', 'running', 'failing', 'paused', 'stopping'],
+                    executionMetaData: () => ({})
+                };
+                ec.executionContext = {
+                    slicer: () => (isRelocatable ? { isRelocatable } : {})
+                };
+                ec.client = { sendExecutionFinished };
+            }
+
+            it('should continue when the slicer is relocatable', async () => {
+                setup(() => true);
+
+                await expect(exController._verifyExecution()).resolves.toBeTrue();
+                expect(setStatus).not.toHaveBeenCalled();
+                expect(sendExecutionFinished).not.toHaveBeenCalled();
+            });
+
+            it('should mark the execution as failed when the slicer is not relocatable', async () => {
+                setup(() => false);
+
+                await expect(exController._verifyExecution()).resolves.toBeFalse();
+                expect(setStatus).toHaveBeenCalledWith(testContext.exId, 'failed', expect.anything());
+                expect(sendExecutionFinished).toHaveBeenCalledWith(
+                    expect.stringContaining('was starting in running status')
+                );
+            });
+
+            it('should mark the execution as failed when the slicer has no isRelocatable', async () => {
+                setup();
+
+                await expect(exController._verifyExecution()).resolves.toBeFalse();
+                expect(setStatus).toHaveBeenCalledWith(testContext.exId, 'failed', expect.anything());
+                expect(sendExecutionFinished).toHaveBeenCalled();
+            });
+        });
+
         describe('when the execution is in a terminal state', () => {
             beforeEach(async () => {
                 await executionStorage.setStatus(testContext.exId, 'completed');

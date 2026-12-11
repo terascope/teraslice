@@ -1107,13 +1107,14 @@ export class ExecutionController {
                 // Allows for older assets to work with k8sV2
                 if (this.executionContext.slicer().isRelocatable) {
                     this.logger.info(`Execution ${this.exId} detected to have been restarted..`);
-                    const relocatable = this.executionContext.slicer().isRelocatable();
-                    if (relocatable) {
+                    if (this.executionContext.slicer().isRelocatable()) {
                         this.logger.info(`Execution ${this.exId} is relocatable and will continue reinitializing...`);
-                    } else {
-                        this.logger.error(`Execution ${this.exId} is not relocatable and will shutdown...`);
+                        return true;
                     }
-                    return relocatable;
+                    // fall through so the execution is marked as failed and the
+                    // cluster master is told it finished, otherwise it stays
+                    // "running" with no execution controller
+                    this.logger.error(`Execution ${this.exId} is not relocatable and will be marked as failed...`);
                 }
             }
             error = new Error(invalidStateMsg('running'));
