@@ -10,7 +10,7 @@ import { generateV2Spec } from './openapi.js';
 import { v2DocsPage } from './docs-page.js';
 
 const rapidocScript = readFileSync(
-    createRequire(import.meta.url).resolve('rapidoc/dist/rapidoc-min.js'), 'utf8'
+    createRequire(import.meta.url).resolve('rapidoc'), 'utf8'
 );
 
 /** Streams a request to the assets service at `path` and pipes back its response */
