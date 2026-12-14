@@ -4,7 +4,7 @@ import {
 } from '@kubernetes/client-node';
 import { jest } from '@jest/globals';
 import nock from 'nock';
-import { debugLogger } from '@terascope/core-utils';
+import { debugLogger, TSError } from '@terascope/core-utils';
 import { K8s } from '../../../../../../../../src/lib/cluster/services/cluster/backends/kubernetesV2/k8s.js';
 
 const logger = debugLogger('k8s-v2-spec');
@@ -260,6 +260,115 @@ describe('k8s', () => {
             await expect(k8s.verifyConnection()).rejects
                 .toThrow('Unable to connect to k8s API');
             expect(spy).toHaveBeenCalledTimes(1);
+        });
+    });
+
+    describe('connection state', () => {
+        const networkError = new TypeError('fetch failed', {
+            cause: Object.assign(new Error('connect ECONNREFUSED 10.96.0.1:443'), { code: 'ECONNREFUSED' })
+        });
+        const apiError = (code: number) => Object.assign(
+            new Error(`HTTP-Code: ${code}`), { code }
+        );
+
+        let infoSpy: jest.SpiedFunction<typeof logger.info>;
+        let warnSpy: jest.SpiedFunction<typeof logger.warn>;
+
+        beforeEach(() => {
+            infoSpy = jest.spyOn(logger, 'info');
+            warnSpy = jest.spyOn(logger, 'warn');
+        });
+
+        afterEach(() => {
+            jest.restoreAllMocks();
+        });
+
+        it('starts disconnected with no error', () => {
+            expect(k8s.connected).toBe(false);
+            expect(k8s.lastConnectionError).toBeNull();
+        });
+
+        it('logs once when connected and not again while connected', () => {
+            k8s.markConnected();
+            k8s.markConnected();
+
+            expect(k8s.connected).toBe(true);
+            expect(infoSpy).toHaveBeenCalledTimes(1);
+            expect(infoSpy).toHaveBeenCalledWith(
+                'connected to k8s API at http://mock.kube.api in namespace default'
+            );
+        });
+
+        it('warns when the first check fails', () => {
+            k8s.markDisconnected(networkError);
+
+            expect(k8s.connected).toBe(false);
+            expect(k8s.lastConnectionError).toBe('connect ECONNREFUSED 10.96.0.1:443');
+            expect(warnSpy).toHaveBeenCalledTimes(1);
+            expect(warnSpy).toHaveBeenCalledWith(
+                'Unable to reach k8s API at http://mock.kube.api in namespace default: '
+                + 'connect ECONNREFUSED 10.96.0.1:443'
+            );
+        });
+
+        it('logs only when the flag changes', () => {
+            k8s.markConnected();
+            k8s.markDisconnected(networkError);
+            k8s.markDisconnected(networkError);
+            k8s.markConnected();
+            k8s.markConnected();
+
+            expect(warnSpy).toHaveBeenCalledTimes(1);
+            expect(infoSpy).toHaveBeenCalledTimes(2);
+            expect(infoSpy).toHaveBeenLastCalledWith(
+                'reconnected to k8s API at http://mock.kube.api in namespace default'
+            );
+            expect(k8s.connected).toBe(true);
+            expect(k8s.lastConnectionError).toBeNull();
+        });
+
+        it('warns again when the root cause changes while disconnected', () => {
+            k8s.markDisconnected(networkError);
+            k8s.markDisconnected(apiError(403));
+            k8s.markDisconnected(apiError(403));
+
+            expect(warnSpy).toHaveBeenCalledTimes(2);
+            expect(warnSpy.mock.calls[1][0]).toContain('(403)');
+            expect(k8s.lastConnectionError).toBe('HTTP-Code: 403');
+        });
+
+        it('names bad credentials on a 401', () => {
+            k8s.markDisconnected(apiError(401));
+
+            const [msg] = warnSpy.mock.calls[0];
+            expect(msg).toMatch(/^k8s API at http:\/\/mock\.kube\.api rejected the credentials \(401\)/);
+            expect(msg).toContain('without a restart');
+        });
+
+        it('names missing permissions on a 403', () => {
+            k8s.markDisconnected(apiError(403));
+
+            const [msg] = warnSpy.mock.calls[0];
+            expect(msg).toMatch(/^k8s API at http:\/\/mock\.kube\.api denied access to namespace default \(403\)/);
+            expect(msg).toContain('Role and RoleBinding');
+            expect(msg).toContain('without a restart');
+        });
+
+        it('reads the status code from a wrapping TSError', () => {
+            k8s.markDisconnected(new TSError(apiError(401), { statusCode: 401 }));
+
+            const [msg] = warnSpy.mock.calls[0];
+            expect(msg).toContain('rejected the credentials (401)');
+        });
+
+        it('goes back to connected after a 401 or 403', () => {
+            k8s.markConnected();
+            k8s.markDisconnected(apiError(403));
+            expect(k8s.connected).toBe(false);
+
+            k8s.markConnected();
+            expect(k8s.connected).toBe(true);
+            expect(k8s.lastConnectionError).toBeNull();
         });
     });
 

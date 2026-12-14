@@ -1,5 +1,5 @@
 import {
-    TSError, get, isEmpty,
+    TSError, get, getErrorStatusCode, isEmpty,
     pDelay, pRetry, Logger
 } from '@terascope/core-utils';
 import * as k8s from '@kubernetes/client-node';
@@ -18,6 +18,12 @@ export class K8s {
     k8sAppsV1Api: k8s.AppsV1Api;
     k8sBatchV1Api: k8s.BatchV1Api;
     k8sCoreV1Api: k8s.CoreV1Api;
+    /** Whether the last check of the k8s API succeeded. */
+    connected = false;
+    /** Root cause of the last failed check, null while connected. */
+    lastConnectionError: string | null = null;
+    /** False until the first markConnected or markDisconnected call. */
+    private connectionChecked = false;
 
     constructor(
         logger: Logger,
@@ -59,6 +65,61 @@ export class K8s {
             throw error;
         }
         return namespaces;
+    }
+
+    /**
+     * Records a successful k8s API check. Logs only when the connection
+     * is first made or comes back after a failure.
+     */
+    markConnected(): void {
+        if (!this.connected) {
+            const server = this.kc.getCurrentCluster()?.server;
+            const verb = this.connectionChecked ? 'reconnected' : 'connected';
+            this.logger.info(`${verb} to k8s API at ${server} in namespace ${this.defaultNamespace}`);
+        }
+        this.connected = true;
+        this.connectionChecked = true;
+        this.lastConnectionError = null;
+    }
+
+    /**
+     * Records a failed k8s API check. Logs a warning only when the
+     * connection drops, when the first check fails, or when the root
+     * cause differs from the last failure's.
+     * A 401 or 403 counts as disconnected, the same as a network error:
+     * RBAC is checked on every request and the in-cluster token is
+     * re-read periodically, so the next successful check clears it.
+     */
+    markDisconnected(err: unknown): void {
+        const rootCause = describeRootCause(err);
+        if (
+            this.connected
+            || !this.connectionChecked
+            || rootCause !== this.lastConnectionError
+        ) {
+            this.logger.warn(this._describeConnectionFailure(err, rootCause));
+        }
+        this.connected = false;
+        this.connectionChecked = true;
+        this.lastConnectionError = rootCause;
+    }
+
+    private _describeConnectionFailure(err: unknown, rootCause: string): string {
+        const server = this.kc.getCurrentCluster()?.server;
+        const namespace = this.defaultNamespace;
+        const noRestart = 'The fix usually takes effect without a restart. A restart is needed '
+            + 'only if the service account was recreated or the namespace config is wrong.';
+        const code = getErrorStatusCode(err);
+
+        if (code === 401) {
+            return `k8s API at ${server} rejected the credentials (401): ${rootCause}. `
+                + `Check the service account token. ${noRestart}`;
+        }
+        if (code === 403) {
+            return `k8s API at ${server} denied access to namespace ${namespace} (403): ${rootCause}. `
+                + `Check the Role and RoleBinding for the service account. ${noRestart}`;
+        }
+        return `Unable to reach k8s API at ${server} in namespace ${namespace}: ${rootCause}`;
     }
 
     /**
