@@ -248,14 +248,21 @@ export class KubernetesClusterBackendV2 {
 
     async initialize() {
         this.logger.info('kubernetesV2 clustering initializing');
-        await this.k8s.verifyConnection();
-        await this._getClusterState();
+        const { node_state_interval } = this.context.sysconfig.teraslice;
+
+        if (await this.k8s.verifyConnection()) {
+            await this._getClusterState();
+        } else {
+            // skip the initial cluster state fetch: it would only wait on
+            // its own retries before failing the same way
+            this.logger.warn(`continuing startup without the k8s API, checking again every ${node_state_interval}ms`);
+        }
 
         // Periodically update cluster state, update period controlled by:
         //  context.sysconfig.teraslice.node_state_interval
         this.clusterStateInterval = setInterval(() => {
             this.logger.trace('cluster_master requesting cluster state update.');
             this._getClusterState();
-        }, this.context.sysconfig.teraslice.node_state_interval);
+        }, node_state_interval);
     }
 }
