@@ -5,29 +5,29 @@ packages:
 catalog:
   '@duckdb/node-api': 1.5.5-r.3
   '@eslint/compat': ~2.1.1
-  '@eslint/js': '~9.39.2'
+  '@eslint/js': ~9.39.5
   '@faker-js/faker': '~10.6.0'
   '@jest/globals': ~30.5.2
   '@kubernetes/client-node': ~2.0.2
   '@opensearch-project/opensearch': '~1.2.0'
   '@stylistic/eslint-plugin': ~5.10.0
-  '@swc/core': 1.16.22
+  '@swc/core': 1.16.30
   '@swc/jest': '~0.2.39'
   '@terascope/fetch-github-release': ~2.4.0
   '@terascope/file-asset-apis': ~2.5.0
-  '@turf/bbox': '~7.4.0'
-  '@turf/bbox-polygon': '~7.4.0'
-  '@turf/boolean-contains': '~7.4.0'
-  '@turf/boolean-disjoint': '~7.4.0'
-  '@turf/boolean-equal': '~7.4.0'
-  '@turf/boolean-intersects': '~7.4.0'
-  '@turf/boolean-point-in-polygon': '~7.4.0'
-  '@turf/boolean-within': '~7.4.0'
-  '@turf/circle': '~7.4.0'
-  '@turf/helpers': '~7.4.0'
-  '@turf/invariant': '~7.4.0'
-  '@turf/line-to-polygon': '~7.4.0'
-  '@turf/random': '~7.4.0'
+  '@turf/bbox': ~7.5.1
+  '@turf/bbox-polygon': ~7.5.1
+  '@turf/boolean-contains': ~7.5.1
+  '@turf/boolean-disjoint': ~7.5.1
+  '@turf/boolean-equal': ~7.5.1
+  '@turf/boolean-intersects': ~7.5.1
+  '@turf/boolean-point-in-polygon': ~7.5.1
+  '@turf/boolean-within': ~7.5.1
+  '@turf/circle': ~7.5.1
+  '@turf/helpers': ~7.5.1
+  '@turf/invariant': ~7.5.1
+  '@turf/line-to-polygon': ~7.5.1
+  '@turf/random': ~7.5.1
   '@types/archiver': '~8.0.0'
   '@types/big-json': '~3.2.5'
   '@types/body-parser': ~2.2.0
@@ -48,7 +48,7 @@ catalog:
   '@types/lodash-es': '~4.17.12'
   '@types/micromatch': '~4.0.10'
   '@types/ms': '~0.7.34'
-  '@types/node': ~26.6.11
+  '@types/node': ~26.6.12
   '@types/prompts': '~2.4.9'
   '@types/semver': '~7.8.0'
   '@types/signale': '~1.4.7'
@@ -58,8 +58,8 @@ catalog:
   '@types/validator': ~13.15.11
   '@types/yargs': '~17.0.35'
   '@types/yauzl': '~3.4.0'
-  '@typescript-eslint/eslint-plugin': ~8.71.0
-  '@typescript-eslint/parser': ~8.71.0
+  '@typescript-eslint/eslint-plugin': ~8.71.2
+  '@typescript-eslint/parser': ~8.71.2
   '@valkey/valkey-glide': ~2.6.0
   ajv: '~8.20.0'
   ajv-formats: '~3.0.1'
@@ -67,7 +67,7 @@ catalog:
   async-mutex: '~0.5.0'
   auto-bind: '~5.0.1'
   awesome-phonenumber: '~7.8.0'
-  barbe: '~3.0.17'
+  barbe: ~3.0.18
   benchmark: '~2.1.4'
   big-json: '~3.2.0'
   body-parser: ~2.4.0
@@ -84,22 +84,22 @@ catalog:
   easy-table: '~1.2.0'
   ejs: ~7.0.2
   esbuild: '~0.28.2'
-  eslint: '~9.39.2'
+  eslint: ~9.39.5
   eslint-plugin-import: '~2.32.0'
-  eslint-plugin-jest: ~29.16.6
+  eslint-plugin-jest: ~29.16.11
   eslint-plugin-jest-dom: '~5.5.0'
   eslint-plugin-jsx-a11y: '~6.10.2'
   eslint-plugin-react: '~7.37.5'
   eslint-plugin-react-hooks: '~5.2.0'
-  eslint-plugin-testing-library: '~7.16.2'
+  eslint-plugin-testing-library: ~7.16.3
   execa: ~10.2.1
   express: ~5.3.0
   fs-extra: ~11.4.1
   geo-tz: ~8.1.11
   get-port: '~7.2.0'
-  globals: ~17.14.0
-  globby: '~16.2.4'
-  got: ~16.2.0
+  globals: ~17.15.0
+  globby: ~17.0.0
+  got: ~16.3.2
   graphlib: '~2.1.8'
   graphql: '~16.12.0'
   import-meta-resolve: '~4.2.0'
@@ -112,7 +112,7 @@ catalog:
   jest-watch-typeahead: '~3.0.1'
   jexl: '~2.3.0'
   js-string-escape: '~1.0.1'
-  js-yaml: ~5.5.0
+  js-yaml: ~5.6.0
   kafkajs: '~2.2.4'
   kind-of: '~6.0.3'
   latlon-geohash: '~2.0.0'
@@ -124,12 +124,12 @@ catalog:
   nanoid: '~6.0.1'
   nock: ~15.0.7
   node-notifier: ~12.1.0
-  openapi3-ts: '~4.5.0'
+  openapi3-ts: ~4.6.3
   opensearch1: 'npm:@opensearch-project/opensearch@~1.2.0'
   opensearch2: 'npm:@opensearch-project/opensearch@~2.12.0'
   opensearch3: 'npm:@opensearch-project/opensearch@~3.5.1'
   p-event: ~8.0.2
-  p-map: ~7.1.1
+  p-map: ~7.1.2
   package-json: '~10.0.1'
   package-up: '~5.0.0'
   peggy: ~5.1.1
@@ -137,7 +137,7 @@ catalog:
   prom-client: '~15.1.3'
   prompts: '~2.4.2'
   randexp: ~0.7.0
-  rapidoc: '~11.0.1'
+  rapidoc: ~15.0.0
   semver: ~7.8.6
   setimmediate: '~1.0.5'
   shallow-clone: '~3.0.1'
@@ -145,7 +145,7 @@ catalog:
   socket.io: ~4.8.4
   socket.io-client: ~4.8.4
   sort-package-json: ~4.1.0
-  terafoundation_kafka_connector: ~2.7.1
+  terafoundation_kafka_connector: ~2.8.0
   tmp: '~0.2.7'
   toposort: '~2.0.2'
   ts-jest: ~29.4.15
@@ -153,12 +153,12 @@ catalog:
   typedoc: '~0.28.20'
   typedoc-plugin-markdown: ~4.14.1
   typescript: '~6.0.3'
-  typescript-eslint: ~8.71.0
+  typescript-eslint: ~8.71.2
   uuid: ~14.0.3
   valid-url: '~1.0.9'
   validator: '~13.15.35'
   yaml: ~2.9.1
-  yargs: ~18.2.0
+  yargs: ~18.2.1
   yauzl: ~3.4.0
   zod: ~4.6.7
 
