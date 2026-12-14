@@ -126,11 +126,14 @@ export class K8s {
      * Verifies the k8s API is reachable, the credentials are accepted, and
      * the service account can list pods in the default namespace.
      * Network and server errors are retried; 401 and 403 fail immediately
-     * because retrying will not fix them.
-     * @return {Promise<void>} rejects with a TSError on failure
+     * because retrying will not fix them. The fast-fail covers retries
+     * within this one check only: the periodic cluster state poll is the
+     * retry after that.
+     * Never rejects: the result is recorded with markConnected or
+     * markDisconnected, which log the root cause.
+     * @return {Promise<boolean>} whether the k8s API is connected
      */
-    async verifyConnection(): Promise<void> {
-        const server = this.kc.getCurrentCluster()?.server;
+    async verifyConnection(): Promise<boolean> {
         const namespace = this.defaultNamespace;
         let lastError: unknown;
 
@@ -150,15 +153,14 @@ export class K8s {
                 }
             }, getRetryConfig());
         } catch (err) {
-            // `message` replaces TSError's "caused by" chain, which only has
-            // undici's generic "fetch failed"; the stack keeps the full chain
-            throw new TSError(err, {
-                message: `Unable to connect to k8s API at ${server} in namespace ${namespace}: `
-                    + describeRootCause(lastError ?? err)
-            });
+            // lastError is the raw client error: pRetry's wrapper only has
+            // undici's generic "fetch failed" as its root cause
+            this.markDisconnected(lastError ?? err);
+            return false;
         }
 
-        this.logger.info(`connected to k8s API at ${server} in namespace ${namespace}`);
+        this.markConnected();
+        return true;
     }
 
     /**
