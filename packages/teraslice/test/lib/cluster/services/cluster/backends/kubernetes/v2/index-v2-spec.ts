@@ -233,5 +233,12 @@ describe('KubernetesClusterBackendV2', () => {
             backend.k8s.markConnected();
             expect(() => backend.assertAvailable()).not.toThrow();
         });
+
+        it('readyForAllocation is false, and true again once reconnected', () => {
+            expect(backend.readyForAllocation()).toBeFalse();
+
+            backend.k8s.markConnected();
+            expect(backend.readyForAllocation()).toBeTrue();
+        });
     });
 });
