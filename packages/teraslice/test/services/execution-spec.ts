@@ -11,7 +11,7 @@ describe('ExecutionService', () => {
             records: [[{ id: 1, name: 'quote " and \\ backslash' }], []]
         };
 
-        function setup(apiTimeout: number, latencyBuffer: number) {
+        function setup(apiTimeout: number, latencyBuffer: number, currentStatus = 'running') {
             const context = new TestContext('execution-service') as any;
             context.sysconfig.teraslice.api_response_timeout = apiTimeout;
             context.sysconfig.teraslice.network_latency_buffer = latencyBuffer;
@@ -28,6 +28,11 @@ describe('ExecutionService', () => {
             const service = new ExecutionService(context, {
                 clusterMasterServer: { sendSliceTapRequest } as any
             });
+            service.executionStorage = {
+                getActiveExecution: async (exId: string) => ({
+                    ex_id: exId, _status: currentStatus
+                })
+            } as any;
             const warn = jest.spyOn(service.logger, 'warn').mockImplementation(() => {});
 
             return { service, sendSliceTapRequest, warn };
@@ -91,6 +96,60 @@ describe('ExecutionService', () => {
             await expect(service.getSliceTap('some-ex-id', { size: 10 }))
                 .rejects.toThrow('teraslice is shutting down');
         });
+
+        it('should reject with a 503 when the execution controller is offline', async () => {
+            const { service, sendSliceTapRequest } = setup(5 * 60_000, 15_000);
+            sendSliceTapRequest.mockRejectedValue(
+                new Error('No client found by that id "some-ex-id"')
+            );
+
+            await expect(service.getSliceTap('some-ex-id', { size: 10 })).rejects.toMatchObject({
+                statusCode: 503,
+                message: 'Execution Controller client for ex "some-ex-id" went offline, please try again'
+            });
+        });
+
+        it('should reject with a 503 when the selected worker is offline', async () => {
+            const { service, sendSliceTapRequest } = setup(5 * 60_000, 15_000);
+            sendSliceTapRequest.mockRejectedValue(new Error(
+                'execution:slice:tap Message Response Failure: Error: No client found by that id "some-host__1"'
+            ));
+
+            await expect(service.getSliceTap('some-ex-id', { size: 10 })).rejects.toMatchObject({
+                statusCode: 503,
+                message: 'Selected Worker client for ex "some-ex-id" went offline, please try again'
+            });
+        });
+
+        it('should pass through other tap errors unchanged', async () => {
+            const { service, sendSliceTapRequest } = setup(5 * 60_000, 15_000);
+            const err = new Error('execution:slice:tap Message Response Failure: boom');
+            sendSliceTapRequest.mockRejectedValue(err);
+
+            await expect(service.getSliceTap('some-ex-id', { size: 10 })).rejects.toBe(err);
+        });
+
+        it.each(['failing', 'paused', 'recovering'])('should tap a "%s" execution', async (current) => {
+            const { service, sendSliceTapRequest } = setup(5 * 60_000, 15_000, current);
+
+            const body = await service.getSliceTap('some-ex-id', { size: 10 });
+
+            expect(JSON.parse(body.toString())).toEqual(tapResults);
+            expect(sendSliceTapRequest).toHaveBeenCalledOnce();
+        });
+
+        it.each(['stopping', 'initializing', 'scheduling'])(
+            'should reject tapping a "%s" execution with a 409',
+            async (current) => {
+                const { service, sendSliceTapRequest } = setup(5 * 60_000, 15_000, current);
+
+                await expect(service.getSliceTap('some-ex-id', { size: 10 })).rejects.toMatchObject({
+                    statusCode: 409,
+                    message: `Execution some-ex-id is "${current}", it can only be tapped when "running" or "failing" or "paused" or "recovering"`
+                });
+                expect(sendSliceTapRequest).not.toHaveBeenCalled();
+            }
+        );
     });
 
     describe('pauseExecution / resumeExecution', () => {
