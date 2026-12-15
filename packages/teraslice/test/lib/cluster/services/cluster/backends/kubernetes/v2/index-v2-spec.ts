@@ -223,5 +223,15 @@ describe('KubernetesClusterBackendV2', () => {
                 expect(spy).not.toHaveBeenCalled();
             }
         });
+
+        it('assertAvailable throws a 503, and stops throwing once reconnected', () => {
+            expect(() => backend.assertAvailable()).toThrow(expect.objectContaining({
+                statusCode: 503,
+                message: 'k8s API unavailable: connect ECONNREFUSED 10.96.0.1:443'
+            }));
+
+            backend.k8s.markConnected();
+            expect(() => backend.assertAvailable()).not.toThrow();
+        });
     });
 });

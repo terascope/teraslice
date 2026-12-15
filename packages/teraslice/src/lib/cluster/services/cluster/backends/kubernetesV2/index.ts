@@ -85,6 +85,14 @@ export class KubernetesClusterBackendV2 {
     }
 
     /**
+     * Throws a 503 if the last k8s API check failed. Callers use this before
+     * changing any state that depends on a k8s call going through.
+     */
+    assertAvailable(): void {
+        this.k8s.assertConnected();
+    }
+
+    /**
      * Return value indicates whether the cluster has enough workers to start
      * an execution.  It must be able to allocate a slicer and at least one
      * worker.

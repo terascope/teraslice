@@ -396,6 +396,10 @@ export class ExecutionService {
                 return;
             }
 
+            // fail before "stopping" is written: if the cluster call below
+            // can't go through then the status would never move on from "stopping"
+            this.clusterService.assertAvailable();
+
             this.logger.debug(`stopping execution ${exId}...`, withoutNil(options));
             await this.executionStorage.setStatus(exId, 'stopping');
         } else {
