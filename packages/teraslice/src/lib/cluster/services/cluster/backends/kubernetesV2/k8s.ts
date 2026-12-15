@@ -22,6 +22,8 @@ export class K8s {
     connected = false;
     /** Root cause of the last failed check, null while connected. */
     lastConnectionError: string | null = null;
+    /** Time of the first failed check in the current outage, null while connected. */
+    disconnectedSince: Date | null = null;
     /** False until the first markConnected or markDisconnected call. */
     private connectionChecked = false;
 
@@ -80,6 +82,7 @@ export class K8s {
         this.connected = true;
         this.connectionChecked = true;
         this.lastConnectionError = null;
+        this.disconnectedSince = null;
     }
 
     /**
@@ -102,6 +105,7 @@ export class K8s {
         this.connected = false;
         this.connectionChecked = true;
         this.lastConnectionError = rootCause;
+        this.disconnectedSince ??= new Date();
     }
 
     private _describeConnectionFailure(err: unknown, rootCause: string): string {
@@ -123,24 +127,31 @@ export class K8s {
     }
 
     /**
-     * Verifies the k8s API is reachable, the credentials are accepted, and
-     * the service account can list pods in the default namespace.
+     * Lists the pods matching the selector in the default namespace and
+     * records whether the k8s API was reachable, the credentials were
+     * accepted, and the service account can list pods there.
      * Network and server errors are retried; 401 and 403 fail immediately
      * because retrying will not fix them. The fast-fail covers retries
-     * within this one check only: the periodic cluster state poll is the
-     * retry after that.
-     * Never rejects: the result is recorded with markConnected or
-     * markDisconnected, which log the root cause.
-     * @return {Promise<boolean>} whether the k8s API is connected
+     * within this one call only: the next cluster state poll is the retry
+     * after that. Used at startup and by the periodic cluster state poll,
+     * so a failure is logged only when the connection drops or its root
+     * cause changes, not on every poll.
+     * Never rejects. The caller converts the response with
+     * convertToTSResourceList, which can throw on a malformed pod.
+     * @param  {String} selector   kubernetes selector, like 'app=teraslice'
+     * @return {Promise<k8s.V1PodList | null>} the pods, or null if the request failed
      */
-    async verifyConnection(): Promise<boolean> {
-        const namespace = this.defaultNamespace;
+    async tryListPods(selector: string): Promise<k8s.V1PodList | null> {
         let lastError: unknown;
+        let result: k8s.V1PodList;
 
         try {
-            await pRetry(async () => {
+            result = await pRetry(async () => {
                 try {
-                    return await this.k8sCoreV1Api.listNamespacedPod({ namespace, limit: 1 });
+                    return await this.k8sCoreV1Api.listNamespacedPod({
+                        namespace: this.defaultNamespace,
+                        labelSelector: selector
+                    });
                 } catch (err) {
                     lastError = err;
                     if (err?.code === 401 || err?.code === 403) {
@@ -156,11 +167,11 @@ export class K8s {
             // lastError is the raw client error: pRetry's wrapper only has
             // undici's generic "fetch failed" as its root cause
             this.markDisconnected(lastError ?? err);
-            return false;
+            return null;
         }
 
         this.markConnected();
-        return true;
+        return result;
     }
 
     /**

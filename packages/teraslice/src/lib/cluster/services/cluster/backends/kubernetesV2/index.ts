@@ -7,7 +7,7 @@ import { ClusterState } from '@terascope/types';
 import { makeLogger } from '../../../../../workers/helpers/terafoundation.js';
 import { gen } from './k8sState.js';
 import { K8s } from './k8s.js';
-import { getRetryConfig } from './utils.js';
+import { convertToTSResourceList, getRetryConfig } from './utils.js';
 import { StopExecutionOptions } from '../../../interfaces.js';
 import { ResourceType } from './interfaces.js';
 import { K8sJobResource } from './k8sJobResource.js';
@@ -62,22 +62,26 @@ export class KubernetesClusterBackendV2 {
     }
 
     /**
-     * Creates clusterState by iterating over all k8s pods matching both labels
+     * Updates clusterState from the k8s pods matching both labels
      *   app.kubernetes.io/name=teraslice
      *   app.kubernetes.io/instance=${clusterNameLabel}
-     * @constructor
-     * @return      {Promise} void
+     * Also sets k8s.connected. If the request fails, the last known cluster
+     * state is kept; k8s logs the failure only when the connection drops or
+     * its root cause changes. Never rejects.
+     * @return {Promise<void>}
      */
     private async _getClusterState() {
-        return this.k8s.list(`app.kubernetes.io/name=teraslice,app.kubernetes.io/instance=${this.clusterNameLabel}`, 'pods')
-            .then((tsPodList) => gen(tsPodList, this.clusterState))
-            .catch((err) => {
-                // TODO: We might need to do more here.  I think it's OK to just
-                // log though.  This only gets used to show slicer info through
-                // the API.  We wouldn't want to disrupt the cluster master
-                // for rare failures to reach the k8s API.
-                logError(this.logger, err, 'Error listing teraslice pods in k8s');
-            });
+        const podList = await this.k8s.tryListPods(
+            `app.kubernetes.io/name=teraslice,app.kubernetes.io/instance=${this.clusterNameLabel}`
+        );
+
+        if (podList === null) return;
+
+        try {
+            gen(convertToTSResourceList(podList), this.clusterState);
+        } catch (err) {
+            logError(this.logger, err, 'Error building the cluster state from k8s pods');
+        }
     }
 
     /**
@@ -250,11 +254,8 @@ export class KubernetesClusterBackendV2 {
         this.logger.info('kubernetesV2 clustering initializing');
         const { node_state_interval } = this.context.sysconfig.teraslice;
 
-        if (await this.k8s.verifyConnection()) {
-            await this._getClusterState();
-        } else {
-            // skip the initial cluster state fetch: it would only wait on
-            // its own retries before failing the same way
+        await this._getClusterState();
+        if (!this.k8s.connected) {
             this.logger.warn(`continuing startup without the k8s API, checking again every ${node_state_interval}ms`);
         }
 
