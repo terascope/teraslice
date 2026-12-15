@@ -1,8 +1,32 @@
+import { V1Pod, V1PodList } from '@kubernetes/client-node';
 import { jest } from '@jest/globals';
 import { debugLogger } from '@terascope/core-utils';
 import { KubernetesClusterBackendV2 } from '../../../../../../../../src/lib/cluster/services/cluster/backends/kubernetesV2/index.js';
 
 const logger = debugLogger('kubernetes-backend-v2-spec');
+
+function runningPod(name: string, hostIP: string) {
+    return Object.assign(new V1Pod(), {
+        metadata: {
+            name,
+            labels: {
+                'app.kubernetes.io/component': 'worker',
+                'teraslice.terascope.io/exId': 'ex1',
+                'teraslice.terascope.io/jobId': 'job1'
+            }
+        },
+        spec: { containers: [{ name: 'teraslice', image: 'teraslice:test' }] },
+        status: { phase: 'Running', hostIP, podIP: '10.0.0.1' }
+    });
+}
+
+function podList(...items: V1Pod[]): V1PodList {
+    return { kind: 'PodList', items };
+}
+
+const networkError = new TypeError('fetch failed', {
+    cause: Object.assign(new Error('connect ECONNREFUSED 10.96.0.1:443'), { code: 'ECONNREFUSED' })
+});
 
 describe('KubernetesClusterBackendV2', () => {
     const nodeStateInterval = 20;
@@ -33,39 +57,129 @@ describe('KubernetesClusterBackendV2', () => {
     });
 
     describe('->initialize', () => {
-        it('fetches the cluster state when the k8s API is connected', async () => {
-            jest.spyOn(backend.k8s, 'verifyConnection').mockResolvedValue(true);
-            const listSpy = jest.spyOn(backend.k8s, 'list')
-                .mockResolvedValue({ items: [] } as any);
+        let listSpy: jest.SpiedFunction<typeof backend.k8s.k8sCoreV1Api.listNamespacedPod>;
+
+        beforeEach(() => {
+            listSpy = jest.spyOn(backend.k8s.k8sCoreV1Api, 'listNamespacedPod');
+        });
+
+        it('fetches the cluster state with one request when the k8s API is connected', async () => {
+            listSpy.mockResolvedValue(podList(runningPod('pod1', '192.168.0.1')));
+            const warnSpy = jest.spyOn(logger, 'warn');
 
             await backend.initialize();
 
             expect(listSpy).toHaveBeenCalledTimes(1);
+            expect(backend.k8s.connected).toBe(true);
+            expect(backend.getClusterState()['192.168.0.1'].active).toHaveLength(1);
+            expect(warnSpy).not.toHaveBeenCalled();
         });
 
         it('finishes without throwing when the k8s API is down', async () => {
-            jest.spyOn(backend.k8s, 'verifyConnection').mockResolvedValue(false);
-            const listSpy = jest.spyOn(backend.k8s, 'list')
-                .mockRejectedValue(new Error('fetch failed'));
+            listSpy.mockRejectedValue(networkError);
             const warnSpy = jest.spyOn(logger, 'warn');
 
             await expect(backend.initialize()).resolves.toBeUndefined();
 
-            expect(listSpy).not.toHaveBeenCalled();
+            expect(backend.k8s.connected).toBe(false);
             expect(warnSpy).toHaveBeenCalledWith(
                 expect.stringContaining('continuing startup without the k8s API')
             );
         });
 
         it('starts the cluster state poll when the k8s API is down', async () => {
-            jest.spyOn(backend.k8s, 'verifyConnection').mockResolvedValue(false);
-            const listSpy = jest.spyOn(backend.k8s, 'list')
-                .mockRejectedValue(new Error('fetch failed'));
+            listSpy.mockRejectedValue(networkError);
 
             await backend.initialize();
+            const callsAtStartup = listSpy.mock.calls.length;
             await new Promise((resolve) => setTimeout(resolve, nodeStateInterval * 3));
 
-            expect(listSpy.mock.calls.length).toBeGreaterThanOrEqual(1);
+            expect(listSpy.mock.calls.length).toBeGreaterThan(callsAtStartup);
+        });
+    });
+
+    describe('->_getClusterState', () => {
+        const getClusterState = () => (backend as any)._getClusterState() as Promise<void>;
+        let listSpy: jest.SpiedFunction<typeof backend.k8s.k8sCoreV1Api.listNamespacedPod>;
+
+        beforeEach(() => {
+            listSpy = jest.spyOn(backend.k8s.k8sCoreV1Api, 'listNamespacedPod');
+        });
+
+        it('sets connected and builds the cluster state on success', async () => {
+            listSpy.mockResolvedValue(podList(runningPod('pod1', '192.168.0.1')));
+
+            await getClusterState();
+
+            expect(backend.k8s.connected).toBe(true);
+            expect(backend.k8s.disconnectedSince).toBeNull();
+            expect(backend.getClusterState()['192.168.0.1'].active).toHaveLength(1);
+        });
+
+        it('sets disconnected and keeps the last known cluster state on failure', async () => {
+            listSpy.mockResolvedValueOnce(podList(runningPod('pod1', '192.168.0.1')));
+            await getClusterState();
+            const lastState = backend.getClusterState();
+
+            listSpy.mockRejectedValue(networkError);
+            await expect(getClusterState()).resolves.toBeUndefined();
+
+            expect(backend.k8s.connected).toBe(false);
+            expect(backend.k8s.lastConnectionError).toBe('connect ECONNREFUSED 10.96.0.1:443');
+            expect(backend.getClusterState()).toEqual(lastState);
+        });
+
+        it('keeps disconnectedSince from the first failure until it reconnects', async () => {
+            listSpy.mockRejectedValue(networkError);
+
+            const before = Date.now();
+            await getClusterState();
+            const since = backend.k8s.disconnectedSince;
+            expect(since).toBeInstanceOf(Date);
+            expect(since!.getTime()).toBeGreaterThanOrEqual(before);
+
+            await getClusterState();
+            expect(backend.k8s.disconnectedSince).toBe(since);
+
+            listSpy.mockResolvedValue(podList());
+            await getClusterState();
+            expect(backend.k8s.connected).toBe(true);
+            expect(backend.k8s.disconnectedSince).toBeNull();
+        });
+
+        it('warns only when the connection drops, not on every failed poll', async () => {
+            const warnSpy = jest.spyOn(logger, 'warn');
+            const errorSpy = jest.spyOn(logger, 'error');
+            listSpy.mockRejectedValue(networkError);
+
+            await getClusterState();
+            await getClusterState();
+            await getClusterState();
+
+            expect(warnSpy).toHaveBeenCalledTimes(1);
+            expect(errorSpy).not.toHaveBeenCalled();
+        });
+
+        it('sets disconnected on a 403 without retrying', async () => {
+            listSpy.mockRejectedValue(Object.assign(new Error('HTTP-Code: 403'), { code: 403 }));
+
+            await getClusterState();
+
+            expect(listSpy).toHaveBeenCalledTimes(1);
+            expect(backend.k8s.connected).toBe(false);
+            expect(backend.k8s.lastConnectionError).toBe('HTTP-Code: 403');
+        });
+
+        it('stays connected when the response cannot be converted', async () => {
+            // a pod without status fails convertToTSResourceList
+            const badPod = Object.assign(new V1Pod(), { metadata: { name: 'bad' } });
+            listSpy.mockResolvedValue(podList(badPod));
+            const errorSpy = jest.spyOn(logger, 'error');
+
+            await expect(getClusterState()).resolves.toBeUndefined();
+
+            expect(backend.k8s.connected).toBe(true);
+            expect(errorSpy).toHaveBeenCalled();
         });
     });
 });
