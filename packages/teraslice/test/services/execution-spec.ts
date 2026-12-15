@@ -305,4 +305,64 @@ describe('ExecutionService', () => {
             expect(waitForExecutionStatus).not.toHaveBeenCalled();
         });
     });
+
+    describe('execution allocator', () => {
+        function setup() {
+            const context = new TestContext('execution-service') as any;
+            let ready = false;
+            const setStatus = jest.fn<(...args: any[]) => Promise<any>>(
+                async (exId: string, status: string) => ({ ex_id: exId, _status: status })
+            );
+            const allocateSlicer = jest.fn<(...args: any[]) => Promise<any>>(
+                async (ex: any) => ({ ...ex, slicer_port: 45680, slicer_hostname: 'ex-1-host' })
+            );
+            const allocateWorkers = jest.fn<(...args: any[]) => Promise<any>>()
+                .mockResolvedValue(undefined);
+
+            const service = new ExecutionService(context, {
+                clusterMasterServer: {} as any
+            });
+            service.executionStorage = { setStatus } as any;
+            service.clusterService = {
+                readyForAllocation: () => ready,
+                allocateSlicer,
+                allocateWorkers
+            } as any;
+            jest.spyOn(service.logger, 'info').mockImplementation(() => {});
+
+            const allocator = (service as any)._executionAllocator() as () => Promise<void>;
+            const setReady = (value: boolean) => {
+                ready = value;
+            };
+
+            return {
+                service, allocator, setReady, setStatus, allocateSlicer, allocateWorkers
+            };
+        }
+
+        it('should hold pending executions while the cluster is not ready, then schedule them once it is', async () => {
+            const {
+                service, allocator, setReady, setStatus, allocateSlicer, allocateWorkers
+            } = setup();
+            service.enqueue({ ex_id: 'ex-1' } as any);
+
+            // several allocator ticks while the k8s API is down
+            await allocator();
+            await allocator();
+
+            expect(service.pendingExecutionQueue.size()).toBe(1);
+            expect(setStatus).not.toHaveBeenCalled();
+            expect(allocateSlicer).not.toHaveBeenCalled();
+
+            setReady(true);
+            await allocator();
+
+            expect(service.pendingExecutionQueue.size()).toBe(0);
+            expect(setStatus).toHaveBeenCalledWith('ex-1', 'scheduling');
+            expect(allocateSlicer).toHaveBeenCalledOnce();
+            expect(allocateWorkers).toHaveBeenCalledOnce();
+            expect(setStatus).toHaveBeenCalledWith('ex-1', 'initializing', expect.anything());
+            expect(setStatus).not.toHaveBeenCalledWith('ex-1', 'failed', expect.anything());
+        });
+    });
 });
