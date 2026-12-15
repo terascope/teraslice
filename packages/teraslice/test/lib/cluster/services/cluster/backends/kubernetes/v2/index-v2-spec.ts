@@ -182,4 +182,46 @@ describe('KubernetesClusterBackendV2', () => {
             expect(errorSpy).toHaveBeenCalled();
         });
     });
+
+    describe('when the k8s API is disconnected', () => {
+        const execution = { ex_id: 'ex1', job_id: 'job1' } as any;
+        const guardedCalls: [string, () => Promise<unknown>][] = [
+            ['allocateSlicer', () => backend.allocateSlicer(execution)],
+            ['allocateWorkers', () => backend.allocateWorkers(execution)],
+            ['addWorkers', () => backend.addWorkers(execution, 1)],
+            ['removeWorkers', () => backend.removeWorkers('ex1', 1)],
+            ['setWorkers', () => backend.setWorkers(execution, 1)],
+            ['stopExecution', () => backend.stopExecution('ex1', { force: true })],
+            ['listResourcesForJobId', () => backend.listResourcesForJobId('job1')],
+        ];
+
+        let apiSpies: jest.SpiedFunction<any>[];
+
+        beforeEach(() => {
+            backend.k8s.markDisconnected(networkError);
+            // fail the test if any k8s client is called
+            apiSpies = [
+                backend.k8s.k8sCoreV1Api,
+                backend.k8s.k8sAppsV1Api,
+                backend.k8s.k8sBatchV1Api
+            ].flatMap((api) => {
+                const proto = Object.getPrototypeOf(api);
+                return Object.getOwnPropertyNames(proto)
+                    .filter((name) => name !== 'constructor' && typeof proto[name] === 'function')
+                    .map((name) => jest.spyOn(api as any, name)
+                        .mockRejectedValue(new Error(`unexpected k8s call: ${name}`)));
+            });
+        });
+
+        it.each(guardedCalls)('%s throws a 503 without calling the k8s API', async (_name, call) => {
+            await expect(call()).rejects.toMatchObject({
+                statusCode: 503,
+                message: 'k8s API unavailable: connect ECONNREFUSED 10.96.0.1:443'
+            });
+
+            for (const spy of apiSpies) {
+                expect(spy).not.toHaveBeenCalled();
+            }
+        });
+    });
 });
