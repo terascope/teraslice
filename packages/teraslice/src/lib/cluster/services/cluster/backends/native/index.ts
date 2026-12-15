@@ -613,6 +613,11 @@ export class NativeClustering {
 
     clusterAvailable() {}
 
+    /**
+     * Native clustering has no external API to lose, so it is always available.
+     */
+    assertAvailable(): void {}
+
     async stopExecution(exId: string, options?: StopExecutionOptions) {
         // we are allowing stopExecution to be non blocking, we block at api level
         this.pendingWorkerRequests.remove(exId, 'ex_id');

@@ -368,7 +368,11 @@ export function createV2Registry(
         query: Teraslice.Api.V2.SubmitJobQuerySchema,
         body: Teraslice.Api.V2.JobConfigBodySchema,
         response: Teraslice.Api.V2.SubmitJobResultSchema,
-    }, ({ query, body }) => api.jobsService.submitJob(body, query.start), {
+    }, async ({ query, body }) => {
+        // without a start the job is only stored, which doesn't need the backend
+        if (query.start) api.clusterService.assertAvailable();
+        return api.jobsService.submitJob(body, query.start);
+    }, {
         errorMessage: 'Job submission failed'
     });
 
@@ -408,9 +412,12 @@ export function createV2Registry(
         tags: ['Jobs'],
         params: Teraslice.Api.V2.JobIdParams,
         response: Teraslice.Api.V2.JobRecordSchema,
-    }, async ({ params }) => fromStorage(
-        await withJob(params.jobId, () => api.jobsService.softDeleteJob(params.jobId))
-    ), {
+    }, async ({ params }) => {
+        api.clusterService.assertAvailable();
+        return fromStorage(
+            await withJob(params.jobId, () => api.jobsService.softDeleteJob(params.jobId))
+        );
+    }, {
         errorMessage: `Could not delete job`
     });
 
@@ -422,7 +429,10 @@ export function createV2Registry(
         tags: ['Jobs'],
         params: Teraslice.Api.V2.JobIdParams,
         response: Teraslice.Api.V2.NewExecutionSchema,
-    }, ({ params }) => withJob(params.jobId, () => api.jobsService.startJob(params.jobId)), {
+    }, async ({ params }) => {
+        api.clusterService.assertAvailable();
+        return withJob(params.jobId, () => api.jobsService.startJob(params.jobId));
+    }, {
         errorMessage: ({ jobId }) => `Could not start job: ${jobId}`
     });
 
@@ -436,6 +446,7 @@ export function createV2Registry(
     }, async ({ params, query: { timeout, blocking, force } }) => {
         const exId = await getLatestExId(params.jobId);
 
+        api.clusterService.assertAvailable();
         await api.executionService.stopExecution(exId, { timeout, force });
         const status = await waitForStop(exId, blocking);
 
@@ -480,6 +491,8 @@ export function createV2Registry(
     }, async ({ params, query }) => {
         const exId = await getLatestExId(params.jobId);
         const { executionService } = api;
+
+        api.clusterService.assertAvailable();
 
         // the schema allows exactly one of these
         let result;
@@ -538,6 +551,7 @@ export function createV2Registry(
         response: Teraslice.Api.V2.NewExecutionSchema,
     }, async ({ params: { jobId }, query: { cleanup_type: cleanupType, ex_id: exId } }) => {
         if (!exId) {
+            api.clusterService.assertAvailable();
             return withJob(jobId, () => api.jobsService.recoverJob(jobId, cleanupType));
         }
 
@@ -547,6 +561,7 @@ export function createV2Registry(
                 statusCode: 400
             });
         }
+        api.clusterService.assertAvailable();
         await api.jobsService.assertJobCanRun(jobId);
         return api.executionService.recoverExecution(execution, cleanupType);
     }, { errorMessage: 'Could not recover job' });

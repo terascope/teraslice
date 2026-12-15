@@ -61,6 +61,11 @@ export function backendNotFound() {
     return new TSError('Response Error', { statusCode: 404 });
 }
 
+/** What the kubernetesV2 backend's assertAvailable throws when the k8s API is down */
+export function clusterUnavailable() {
+    return new TSError('k8s API unavailable: connect ECONNREFUSED 10.96.0.1:443', { statusCode: 503 });
+}
+
 /** The `pagination` of a page, with the defaults of a request with no paging params */
 export function pagination(fields: Record<string, any> = {}) {
     return {

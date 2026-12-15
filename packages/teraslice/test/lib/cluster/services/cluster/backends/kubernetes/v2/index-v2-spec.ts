@@ -96,6 +96,24 @@ describe('KubernetesClusterBackendV2', () => {
 
             expect(listSpy.mock.calls.length).toBeGreaterThan(callsAtStartup);
         });
+
+        it('becomes available from a later poll once the k8s API is back', async () => {
+            listSpy.mockRejectedValue(networkError);
+            await backend.initialize();
+            expect(() => backend.assertAvailable()).toThrow(expect.objectContaining({
+                statusCode: 503,
+                message: 'k8s API unavailable: connect ECONNREFUSED 10.96.0.1:443'
+            }));
+
+            listSpy.mockResolvedValue(podList(runningPod('pod1', '192.168.0.1')));
+            const deadline = Date.now() + 5000;
+            while (!backend.k8s.connected && Date.now() < deadline) {
+                await new Promise((resolve) => setTimeout(resolve, nodeStateInterval));
+            }
+
+            expect(() => backend.assertAvailable()).not.toThrow();
+            expect(backend.getClusterState()['192.168.0.1'].active).toHaveLength(1);
+        });
     });
 
     describe('->_getClusterState', () => {

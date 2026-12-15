@@ -2,7 +2,7 @@ import 'jest-extended';
 import { jest } from '@jest/globals';
 import { TSError } from '@terascope/core-utils';
 import {
-    backendNotFound, execution, job, newExecution, notDeleted, pagination,
+    backendNotFound, clusterUnavailable, execution, job, newExecution, notDeleted, pagination,
     resultWindowMessage, warning, withTotal
 } from './fixtures.js';
 import { makeResultWindowError } from '../../utils/search-errors.js';
@@ -520,6 +520,56 @@ describe('HTTP API v2 jobs', () => {
             await request('POST', '/v2/jobs/job-1/_start');
 
             expect(get).not.toHaveBeenCalled();
+        });
+
+        describe('when the cluster is unavailable', () => {
+            const jobSpec = { name: 'test', operations: [{ _op: 'test-reader' }, { _op: 'noop' }] };
+            const { assertAvailable } = context.services.clusterService;
+
+            beforeEach(() => {
+                context.services.clusterService.assertAvailable = () => {
+                    throw clusterUnavailable();
+                };
+            });
+
+            afterEach(() => {
+                context.services.clusterService.assertAvailable = assertAvailable;
+            });
+
+            it.each([
+                ['POST', '', submitJob, { json: jobSpec }],
+                ['POST', '?start=true', submitJob, { json: jobSpec }],
+                ['DELETE', '/job-1', softDeleteJob, {}],
+                ['POST', '/job-1/_start', startJob, {}],
+            ] as const)('%s /v2/jobs%s should respond with a 503 and change nothing', async (method, path, serviceFn, options) => {
+                const response = await request(method, `/v2/jobs${path}`, options);
+
+                expect(response.statusCode).toEqual(503);
+                expect(response.body.message).toContain('k8s API unavailable: connect ECONNREFUSED');
+                expect(serviceFn).not.toHaveBeenCalled();
+            });
+
+            it('should still store a job for start=false', async () => {
+                const response = await request('POST', '/v2/jobs', {
+                    json: jobSpec,
+                    searchParams: { start: 'false' }
+                });
+
+                expect(response.statusCode).toEqual(200);
+                expect(submitJob).toHaveBeenCalledWith(jobSpec, false);
+            });
+
+            it.each([
+                ['GET', '', {}],
+                ['GET', '/job-1', {}],
+                ['PUT', '/job-1', { json: jobSpec }],
+                ['POST', '/job-1/_active', {}],
+                ['POST', '/job-1/_inactive', {}],
+            ])('%s /v2/jobs%s should still work', async (method, path, options) => {
+                const response = await request(method, `/v2/jobs${path}`, options);
+
+                expect(response.statusCode).toEqual(200);
+            });
         });
 
         it('should set the active state of a job', async () => {

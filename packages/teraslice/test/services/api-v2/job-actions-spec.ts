@@ -2,7 +2,7 @@ import 'jest-extended';
 import { jest } from '@jest/globals';
 import { TSError } from '@terascope/core-utils';
 import {
-    backendNotFound, newExecution, pagination, sliceErrors, tapResult, withTotal
+    backendNotFound, clusterUnavailable, newExecution, pagination, sliceErrors, tapResult, withTotal
 } from './fixtures.js';
 import { useApiV2Server } from './server.js';
 
@@ -259,6 +259,53 @@ describe('HTTP API v2 job execution actions', () => {
             );
         });
 
+        describe('when the cluster is unavailable', () => {
+            const { assertAvailable } = context.services.clusterService;
+
+            beforeEach(() => {
+                context.services.clusterService.assertAvailable = () => {
+                    throw clusterUnavailable();
+                };
+            });
+
+            afterEach(() => {
+                context.services.clusterService.assertAvailable = assertAvailable;
+            });
+
+            it.each([
+                '/_stop',
+                '/_stop?force=true',
+                '/_workers?add=1',
+                '/_workers?remove=1',
+                '/_workers?total=1',
+            ])('POST /v2/jobs/job-1%s should respond with a 503 and change nothing', async (path) => {
+                const response = await request('POST', `/v2/jobs/job-1${path}`);
+
+                expect(response.statusCode).toEqual(503);
+                expect(response.body.message).toContain('k8s API unavailable: connect ECONNREFUSED');
+                expect(stopExecution).not.toHaveBeenCalled();
+                expect(workerCalls()).toBeEmpty();
+            });
+
+            it.each(['/_stop', '/_workers?add=1'])('POST /v2/jobs/job-1%s should respond with a 404 when the job has no executions', async (path) => {
+                getLatestExecutionId.mockRejectedValue(
+                    new TSError('No execution was found for job job-1', { statusCode: 404 })
+                );
+
+                const response = await request('POST', `/v2/jobs/job-1${path}`);
+
+                expect(response.statusCode).toEqual(404);
+                expect(response.body.message).toContain('No execution was found for job job-1');
+            });
+
+            // these message the execution controller, not the cluster backend
+            it.each(['/_pause', '/_resume', '/_settings?log_level=debug'])('POST /v2/jobs/job-1%s should still work', async (path) => {
+                const response = await request('POST', `/v2/jobs/job-1${path}`);
+
+                expect(response.statusCode).toEqual(200);
+            });
+        });
+
         it('should search errors for the latest execution', async () => {
             const response = await request('GET', '/v2/jobs/job-1/errors');
 
@@ -380,6 +427,39 @@ describe('HTTP API v2 job execution actions', () => {
             expect(response.statusCode).toEqual(409);
             expect(response.body.message).toContain('currently running');
             expect(recoverExecution).not.toHaveBeenCalled();
+        });
+
+        describe('when the cluster is unavailable', () => {
+            const { assertAvailable } = context.services.clusterService;
+
+            beforeEach(() => {
+                context.services.clusterService.assertAvailable = () => {
+                    throw clusterUnavailable();
+                };
+            });
+
+            afterEach(() => {
+                context.services.clusterService.assertAvailable = assertAvailable;
+            });
+
+            it.each(['', '?ex_id=ex-1'])('should respond with a 503 and not recover for _recover%s', async (query) => {
+                const response = await request('POST', `/v2/jobs/job-1/_recover${query}`);
+
+                expect(response.statusCode).toEqual(503);
+                expect(response.body.message).toContain('k8s API unavailable: connect ECONNREFUSED');
+                expect(assertJobCanRun).not.toHaveBeenCalled();
+                expect(recoverJob).not.toHaveBeenCalled();
+                expect(recoverExecution).not.toHaveBeenCalled();
+            });
+
+            it('should respond with a 404 when ex_id does not exist', async () => {
+                getExecutionContext.mockRejectedValue(backendNotFound());
+
+                const response = await request('POST', '/v2/jobs/job-1/_recover?ex_id=nope');
+
+                expect(response.statusCode).toEqual(404);
+                expect(response.body.message).toContain('Execution "nope" was not found');
+            });
         });
 
         it('should pass through a 409 from recoverJob', async () => {

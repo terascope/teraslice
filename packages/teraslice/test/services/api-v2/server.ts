@@ -51,7 +51,7 @@ export function useApiV2Server() {
     } as any;
 
     context.services = {
-        clusterService: {},
+        clusterService: { assertAvailable: () => {} },
         executionService: {},
         jobsService: {},
     };
