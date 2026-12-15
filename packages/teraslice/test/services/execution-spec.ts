@@ -1,5 +1,6 @@
 import 'jest-extended';
 import { jest } from '@jest/globals';
+import { TSError } from '@terascope/core-utils';
 import { TestContext } from '@terascope/job-components';
 import { ExecutionService } from '../../src/lib/cluster/services/execution.js';
 
@@ -222,5 +223,86 @@ describe('ExecutionService', () => {
                 expect(setStatus).not.toHaveBeenCalled();
             }
         );
+    });
+
+    describe('stopExecution', () => {
+        const unavailable = new TSError(
+            'k8s API unavailable: connect ECONNREFUSED 10.96.0.1:443',
+            { statusCode: 503 }
+        );
+
+        function setup(currentStatus: string, available: boolean) {
+            const context = new TestContext('execution-service') as any;
+            const setStatus = jest.fn<(...args: any[]) => Promise<any>>()
+                .mockResolvedValue(undefined);
+            const assertAvailable = jest.fn<() => void>(() => {
+                if (!available) throw unavailable;
+            });
+            const stopExecution = jest.fn<(...args: any[]) => Promise<any>>(async () => {
+                // the backend runs the same guard before any k8s call
+                assertAvailable();
+            });
+
+            const service = new ExecutionService(context, {
+                clusterMasterServer: {} as any
+            });
+            service.executionStorage = {
+                get: async (exId: string) => ({ ex_id: exId, _status: currentStatus }),
+                getTerminalStatuses: () => ['completed', 'stopped', 'rejected', 'failed', 'terminated'],
+                setStatus
+            } as any;
+            service.clusterService = { assertAvailable, stopExecution } as any;
+            const waitForExecutionStatus = jest.spyOn(service, 'waitForExecutionStatus')
+                .mockResolvedValue(true);
+
+            return {
+                service, setStatus, assertAvailable, stopExecution, waitForExecutionStatus
+            };
+        }
+
+        it('should set "stopping" and stop the execution when the cluster is available', async () => {
+            const { service, setStatus, stopExecution, waitForExecutionStatus } = setup('running', true);
+
+            await service.stopExecution('ex-1', { force: false });
+
+            expect(setStatus).toHaveBeenCalledWith('ex-1', 'stopping');
+            expect(stopExecution).toHaveBeenCalledWith('ex-1', { force: false });
+            expect(waitForExecutionStatus).toHaveBeenCalledWith('ex-1');
+        });
+
+        it.each(['running', 'failing', 'paused'])(
+            'should reject with a 503 and leave a "%s" execution unchanged when the cluster is unavailable',
+            async (current) => {
+                const {
+                    service, setStatus, stopExecution, waitForExecutionStatus
+                } = setup(current, false);
+
+                await expect(service.stopExecution('ex-1', { force: false })).rejects.toMatchObject({
+                    statusCode: 503,
+                    message: 'k8s API unavailable: connect ECONNREFUSED 10.96.0.1:443'
+                });
+                expect(setStatus).not.toHaveBeenCalled();
+                expect(stopExecution).not.toHaveBeenCalled();
+                expect(waitForExecutionStatus).not.toHaveBeenCalled();
+            }
+        );
+
+        it('should still no-op on a terminal execution when the cluster is unavailable', async () => {
+            const { service, setStatus, stopExecution } = setup('stopped', false);
+
+            await expect(service.stopExecution('ex-1', { force: false })).resolves.toBeUndefined();
+            expect(setStatus).not.toHaveBeenCalled();
+            expect(stopExecution).not.toHaveBeenCalled();
+        });
+
+        it('should reject a forced stop with a 503 without changing the status when the cluster is unavailable', async () => {
+            const { service, setStatus, waitForExecutionStatus } = setup('running', false);
+
+            await expect(service.stopExecution('ex-1', { force: true })).rejects.toMatchObject({
+                statusCode: 503
+            });
+            expect(setStatus).not.toHaveBeenCalled();
+            expect(waitForExecutionStatus).not.toHaveBeenCalled();
+        });
     });
 });
