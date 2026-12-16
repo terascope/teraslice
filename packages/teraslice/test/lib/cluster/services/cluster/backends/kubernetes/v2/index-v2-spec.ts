@@ -1,3 +1,4 @@
+import { createRequire } from 'node:module';
 import { V1Pod, V1PodList } from '@kubernetes/client-node';
 import { jest } from '@jest/globals';
 import { debugLogger } from '@terascope/core-utils';
@@ -31,6 +32,8 @@ const networkError = new TypeError('fetch failed', {
 describe('KubernetesClusterBackendV2', () => {
     const nodeStateInterval = 20;
     let backend: KubernetesClusterBackendV2;
+    let versionSpy: jest.SpiedFunction<typeof backend.k8s.k8sVersionApi.getCode>;
+    const clientVersion = createRequire(import.meta.url)('@kubernetes/client-node/package.json').version;
 
     beforeEach(() => {
         const context = {
@@ -49,6 +52,9 @@ describe('KubernetesClusterBackendV2', () => {
         const clusterMasterServer = { onClientOnline: () => {} };
 
         backend = new KubernetesClusterBackendV2(context, clusterMasterServer);
+        // the backend loads the local kubeconfig, never let a test reach that cluster
+        versionSpy = jest.spyOn(backend.k8s.k8sVersionApi, 'getCode')
+            .mockResolvedValue({ gitVersion: 'v1.31.2' } as any);
     });
 
     afterEach(async () => {
@@ -199,6 +205,84 @@ describe('KubernetesClusterBackendV2', () => {
                 connected: true,
                 disconnected_since: null,
                 disconnected_seconds: null,
+                last_error: null,
+                last_checked: backend.k8s.lastCheckedAt!.toISOString(),
+                namespace: 'default',
+                server_version: 'v1.31.2',
+                client_version: clientVersion,
+            });
+        });
+
+        it('returns a last_error summary without the address while disconnected', async () => {
+            listSpy.mockRejectedValue(networkError);
+            await getClusterState();
+
+            const status = backend.getConnectionStatus();
+            expect(status.last_error).toBe('network error (ECONNREFUSED)');
+            expect(JSON.stringify(status)).not.toContain('10.96.0.1');
+        });
+
+        it('updates last_checked on every check, whatever its result', async () => {
+            expect(backend.getConnectionStatus().last_checked).toBeNull();
+
+            listSpy.mockRejectedValue(networkError);
+            await getClusterState();
+            const failed = backend.k8s.lastCheckedAt!;
+            expect(backend.getConnectionStatus().last_checked).toBe(failed.toISOString());
+
+            await new Promise((resolve) => setTimeout(resolve, 5));
+            listSpy.mockResolvedValue(podList());
+            await getClusterState();
+            expect(backend.k8s.lastCheckedAt!.getTime()).toBeGreaterThan(failed.getTime());
+            expect(backend.getConnectionStatus().last_checked)
+                .toBe(backend.k8s.lastCheckedAt!.toISOString());
+        });
+
+        it('has the client version and no server version before the first check', () => {
+            expect(clientVersion).toMatch(/^\d+\.\d+\.\d+/);
+            expect(backend.getConnectionStatus()).toMatchObject({
+                server_version: null,
+                client_version: clientVersion,
+            });
+        });
+
+        it('fetches the server version when the connection comes up, not on every poll', async () => {
+            listSpy.mockResolvedValue(podList());
+            await getClusterState();
+            await getClusterState();
+            expect(versionSpy).toHaveBeenCalledTimes(1);
+
+            listSpy.mockRejectedValue(networkError);
+            await getClusterState();
+            expect(backend.getConnectionStatus()).toMatchObject({
+                connected: false,
+                server_version: 'v1.31.2',
+            });
+
+            // the cluster was upgraded during the outage
+            versionSpy.mockResolvedValue({ gitVersion: 'v1.32.0' } as any);
+            listSpy.mockResolvedValue(podList());
+            await getClusterState();
+            expect(versionSpy).toHaveBeenCalledTimes(2);
+            expect(backend.getConnectionStatus().server_version).toBe('v1.32.0');
+        });
+
+        it('stays connected and keeps the last server version when the version request fails', async () => {
+            listSpy.mockResolvedValue(podList());
+            await getClusterState();
+
+            listSpy.mockRejectedValue(networkError);
+            await getClusterState();
+            expect(backend.k8s.connected).toBe(false);
+
+            versionSpy.mockRejectedValue(networkError);
+            listSpy.mockResolvedValue(podList());
+            await getClusterState();
+
+            expect(versionSpy).toHaveBeenCalledTimes(2);
+            expect(backend.getConnectionStatus()).toMatchObject({
+                connected: true,
+                server_version: 'v1.31.2',
             });
         });
 
@@ -216,7 +300,7 @@ describe('KubernetesClusterBackendV2', () => {
 
             listSpy.mockResolvedValue(podList());
             await getClusterState();
-            expect(backend.getConnectionStatus()).toEqual({
+            expect(backend.getConnectionStatus()).toMatchObject({
                 connected: true,
                 disconnected_since: null,
                 disconnected_seconds: null,
@@ -251,7 +335,8 @@ describe('KubernetesClusterBackendV2', () => {
             apiSpies = [
                 backend.k8s.k8sCoreV1Api,
                 backend.k8s.k8sAppsV1Api,
-                backend.k8s.k8sBatchV1Api
+                backend.k8s.k8sBatchV1Api,
+                backend.k8s.k8sVersionApi
             ].flatMap((api) => {
                 const proto = Object.getPrototypeOf(api);
                 return Object.getOwnPropertyNames(proto)

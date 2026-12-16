@@ -6,7 +6,7 @@ import * as k8s from '@kubernetes/client-node';
 import {
     convertToTSResource, convertToTSResourceList, describeRootCause, getRetryConfig,
     isDeployment, isJob, isPod,
-    isReplicaSet, isService, isTSPod
+    isReplicaSet, isService, isTSPod, summarizeConnectionError
 } from './utils.js';
 import * as i from './interfaces.js';
 
@@ -18,12 +18,26 @@ export class K8s {
     k8sAppsV1Api: k8s.AppsV1Api;
     k8sBatchV1Api: k8s.BatchV1Api;
     k8sCoreV1Api: k8s.CoreV1Api;
+    k8sVersionApi: k8s.VersionApi;
+    /**
+     * The k8s server's gitVersion, e.g. "v1.31.2". Fetched each time the
+     * connection comes up, kept while disconnected, null until the first
+     * successful fetch.
+     */
+    serverVersion: string | null = null;
     /** Whether the last check of the k8s API succeeded. */
     connected = false;
     /** Root cause of the last failed check, null while connected. */
     lastConnectionError: string | null = null;
+    /**
+     * summarizeConnectionError of the last failed check, null while
+     * connected. Safe to show in API responses, unlike lastConnectionError.
+     */
+    lastErrorSummary: string | null = null;
     /** Time of the first failed check in the current outage, null while connected. */
     disconnectedSince: Date | null = null;
+    /** Time of the last check, whatever its result, null before the first. */
+    lastCheckedAt: Date | null = null;
     /** False until the first markConnected or markDisconnected call. */
     private connectionChecked = false;
 
@@ -50,6 +64,7 @@ export class K8s {
         this.k8sAppsV1Api = this.kc.makeApiClient(k8s.AppsV1Api);
         this.k8sBatchV1Api = this.kc.makeApiClient(k8s.BatchV1Api);
         this.k8sCoreV1Api = this.kc.makeApiClient(k8s.CoreV1Api);
+        this.k8sVersionApi = this.kc.makeApiClient(k8s.VersionApi);
     }
 
     /**
@@ -82,7 +97,9 @@ export class K8s {
         this.connected = true;
         this.connectionChecked = true;
         this.lastConnectionError = null;
+        this.lastErrorSummary = null;
         this.disconnectedSince = null;
+        this.lastCheckedAt = new Date();
     }
 
     /**
@@ -105,7 +122,9 @@ export class K8s {
         this.connected = false;
         this.connectionChecked = true;
         this.lastConnectionError = rootCause;
-        this.disconnectedSince ??= new Date();
+        this.lastErrorSummary = summarizeConnectionError(err);
+        this.lastCheckedAt = new Date();
+        this.disconnectedSince ??= this.lastCheckedAt;
     }
 
     /**
@@ -148,6 +167,9 @@ export class K8s {
      * after that. Used at startup and by the periodic cluster state poll,
      * so a failure is logged only when the connection drops or its root
      * cause changes, not on every poll.
+     * When the connection comes up, at the first success or after a
+     * failure, this also fetches the server version: a cluster is often
+     * upgraded during an outage.
      * Never rejects. The caller converts the response with
      * convertToTSResourceList, which can throw on a malformed pod.
      * @param  {String} selector   kubernetes selector, like 'app=teraslice'
@@ -182,8 +204,23 @@ export class K8s {
             return null;
         }
 
+        const wasConnected = this.connected;
         this.markConnected();
+        if (!wasConnected) await this._fetchServerVersion();
         return result;
+    }
+
+    /**
+     * Sets serverVersion from GET /version. A failure keeps the last known
+     * value and doesn't affect connected: the pod list decides that.
+     */
+    private async _fetchServerVersion(): Promise<void> {
+        try {
+            const info = await this.k8sVersionApi.getCode();
+            this.serverVersion = info.gitVersion;
+        } catch (err) {
+            this.logger.debug(`unable to get the k8s server version: ${describeRootCause(err)}`);
+        }
     }
 
     /**
