@@ -3,7 +3,7 @@ import path from 'node:path';
 // @ts-expect-error
 import barbe from 'barbe';
 import * as k8s from '@kubernetes/client-node';
-import { isTest } from '@terascope/core-utils';
+import { getErrorStatusCode, isTest } from '@terascope/core-utils';
 import * as i from './interfaces.js';
 
 const MAX_RETRIES = isTest ? 2 : 3;
@@ -82,6 +82,25 @@ export function describeRootCause(err: unknown): string {
     const { message } = root;
     if (code == null || message.includes(String(code))) return message;
     return `${code}: ${message}`;
+}
+
+/**
+ * A short, safe-to-show summary of why a k8s API check failed: the kind of
+ * failure and its code, without the message, body or headers, which can name
+ * the API server address, the namespace or the service account.
+ */
+export function summarizeConnectionError(err: unknown): string {
+    const status = getErrorStatusCode(err, {}, 0);
+    if (status === 401) return 'credentials rejected (401)';
+    if (status === 403) return 'access denied (403)';
+    if (status > 0) return `k8s API responded with ${status}`;
+
+    let root = err;
+    while (root instanceof Error && root.cause instanceof Error) {
+        root = root.cause;
+    }
+    const code = (root as { code?: unknown } | null)?.code;
+    return typeof code === 'string' ? `network error (${code})` : 'network error';
 }
 
 export function isDeployment(resource: i.K8sResource): resource is k8s.V1Deployment {

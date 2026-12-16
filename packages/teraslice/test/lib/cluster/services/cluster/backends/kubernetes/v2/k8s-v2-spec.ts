@@ -189,9 +189,14 @@ describe('k8s', () => {
         const list = () => k8s.tryListPods(selector);
 
         let warnSpy: jest.SpiedFunction<typeof logger.warn>;
+        let versionScope: nock.Scope;
 
         beforeEach(() => {
             warnSpy = jest.spyOn(logger, 'warn');
+            versionScope = nock(_url)
+                .get('/version')
+                .reply(200, { major: '1', minor: '31', gitVersion: 'v1.31.2' })
+                .persist();
         });
 
         afterEach(() => {
@@ -309,6 +314,50 @@ describe('k8s', () => {
             await expect(list()).resolves.toEqual(podList);
             expect(k8s.connected).toBe(true);
             expect(k8s.lastConnectionError).toBeNull();
+        });
+
+        it('fetches the server version on the first success only', async () => {
+            nock(_url)
+                .get(podsPath)
+                .query({ labelSelector: selector })
+                .times(2)
+                .reply(200, podList);
+            const spy = jest.spyOn(k8s.k8sVersionApi, 'getCode');
+
+            expect(k8s.serverVersion).toBeNull();
+            await list();
+            await list();
+
+            expect(versionScope.isDone()).toBe(true);
+            expect(spy).toHaveBeenCalledTimes(1);
+            expect(k8s.serverVersion).toBe('v1.31.2');
+        });
+
+        it('does not fetch the server version when the pod list fails', async () => {
+            nock(_url)
+                .get(podsPath)
+                .query({ labelSelector: selector })
+                .reply(403, { kind: 'Status', code: 403 });
+            const spy = jest.spyOn(k8s.k8sVersionApi, 'getCode');
+
+            await list();
+
+            expect(spy).not.toHaveBeenCalled();
+            expect(k8s.serverVersion).toBeNull();
+        });
+
+        it('stays connected when the server version request fails', async () => {
+            nock(_url)
+                .get(podsPath)
+                .query({ labelSelector: selector })
+                .reply(200, podList);
+            jest.spyOn(k8s.k8sVersionApi, 'getCode').mockRejectedValue(new Error('HTTP-Code: 403'));
+
+            await expect(list()).resolves.toEqual(podList);
+
+            expect(k8s.connected).toBe(true);
+            expect(k8s.serverVersion).toBeNull();
+            expect(warnSpy).not.toHaveBeenCalled();
         });
     });
 
