@@ -114,8 +114,8 @@ export const KubernetesStatusSchema = z.object({
         .meta({ description: 'Seconds since disconnected_since; null while connected' }),
     last_error: z.string().nullable()
         .meta({
-            description: 'Why the last check failed, e.g. "network error (ECONNREFUSED)" or "access denied (403)"; '
-                + 'null while connected. The cluster master log has the full error'
+            description: 'The root cause of the last failed check, e.g. "connect ECONNREFUSED 10.96.0.1:443"; '
+                + 'null while connected'
         }),
     last_checked: z.string().nullable()
         .meta({ description: 'ISO 8601 time of the last check, whatever its result; null before the first' }),

@@ -58,7 +58,7 @@ describe('HTTP API v2', () => {
                 connected: false,
                 disconnected_since: '2026-12-16T12:00:00.000Z',
                 disconnected_seconds: 42,
-                last_error: 'network error (ECONNREFUSED)',
+                last_error: 'connect ECONNREFUSED 10.96.0.1:443',
                 last_checked: '2026-12-16T12:00:40.000Z',
                 namespace: 'ts-dev1',
                 server_version: 'v1.31.2',
