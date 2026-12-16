@@ -183,6 +183,54 @@ describe('KubernetesClusterBackendV2', () => {
         });
     });
 
+    describe('->getConnectionStatus', () => {
+        const getClusterState = () => (backend as any)._getClusterState() as Promise<void>;
+        let listSpy: jest.SpiedFunction<typeof backend.k8s.k8sCoreV1Api.listNamespacedPod>;
+
+        beforeEach(() => {
+            listSpy = jest.spyOn(backend.k8s.k8sCoreV1Api, 'listNamespacedPod');
+        });
+
+        it('returns connected with null outage fields while connected', async () => {
+            listSpy.mockResolvedValue(podList());
+            await getClusterState();
+
+            expect(backend.getConnectionStatus()).toEqual({
+                connected: true,
+                disconnected_since: null,
+                disconnected_seconds: null,
+            });
+        });
+
+        it('keeps disconnected_since across failed polls and clears it after a reconnect', async () => {
+            listSpy.mockRejectedValue(networkError);
+            await getClusterState();
+            const first = backend.getConnectionStatus();
+
+            expect(first.connected).toBe(false);
+            expect(first.disconnected_since).toBe(backend.k8s.disconnectedSince!.toISOString());
+            expect(first.disconnected_seconds).toBeGreaterThanOrEqual(0);
+
+            await getClusterState();
+            expect(backend.getConnectionStatus().disconnected_since).toBe(first.disconnected_since);
+
+            listSpy.mockResolvedValue(podList());
+            await getClusterState();
+            expect(backend.getConnectionStatus()).toEqual({
+                connected: true,
+                disconnected_since: null,
+                disconnected_seconds: null,
+            });
+        });
+
+        it('counts disconnected_seconds from disconnected_since', () => {
+            backend.k8s.connected = false;
+            backend.k8s.disconnectedSince = new Date(Date.now() - 90_500);
+
+            expect(backend.getConnectionStatus().disconnected_seconds).toBe(90);
+        });
+    });
+
     describe('when the k8s API is disconnected', () => {
         const execution = { ex_id: 'ex1', job_id: 'job1' } as any;
         const guardedCalls: [string, () => Promise<unknown>][] = [

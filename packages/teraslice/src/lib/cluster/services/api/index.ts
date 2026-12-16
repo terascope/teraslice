@@ -783,6 +783,12 @@ export class ApiService {
                         );
 
                         this.context.apis.foundation.promMetrics.set(
+                            'k8s_api_connected',
+                            {},
+                            this.clusterService.getConnectionStatus()?.connected ? 1 : 0
+                        );
+
+                        this.context.apis.foundation.promMetrics.set(
                             'slices_processed',
                             {},
                             stats.controllers.processed
