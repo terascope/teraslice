@@ -15,7 +15,7 @@ import { K8sJobResource } from './k8sJobResource.js';
 import { K8sServiceResource } from './k8sServiceResource.js';
 import { K8sDeploymentResource } from './k8sDeploymentResource.js';
 
-const k8sClientVersion: string = createRequire(import.meta.url)(
+const k8sClientVersion: string = 'v' + createRequire(import.meta.url)(
     '@kubernetes/client-node/package.json'
 ).version;
 
