@@ -239,7 +239,7 @@ describe('KubernetesClusterBackendV2', () => {
         });
 
         it('has the client version and no server version before the first check', () => {
-            expect(clientVersion).toMatch(/^\d+\.\d+\.\d+/);
+            expect(clientVersion).toMatch(/^v\d+\.\d+\.\d+/);
             expect(backend.getConnectionStatus()).toMatchObject({
                 server_version: null,
                 client_version: clientVersion,
