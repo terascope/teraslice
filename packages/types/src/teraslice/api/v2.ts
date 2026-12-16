@@ -100,6 +100,18 @@ export const ClusterInfoSchema = z.object({
 }).meta({ id: 'ClusterInfo' });
 export type ClusterInfo = z.output<typeof ClusterInfoSchema>;
 
+/** The result of the last k8s API check, the `meta.k8s_api` of the root document */
+export const K8sApiStatusSchema = z.object({
+    connected: z.boolean()
+        .meta({ description: 'Whether the last k8s API check, run every node_state_interval, succeeded' }),
+    disconnected_since: z.string().nullable()
+        .meta({ description: 'ISO 8601 time of the first failed check in the current outage; null while connected' }),
+    disconnected_seconds: z.number().int()
+        .nullable()
+        .meta({ description: 'Seconds since disconnected_since; null while connected' }),
+}).meta({ id: 'K8sApiStatus' });
+export type K8sApiStatus = z.output<typeof K8sApiStatusSchema>;
+
 /** A JSON:API link object, `title` and `type` are optional hints for humans and clients */
 export const LinkObjectSchema = z.object({
     href: z.string(),
@@ -117,6 +129,8 @@ export const RootDocumentSchema = z.object({
     meta: z.object({
         description: z.string(),
         cluster: ClusterInfoSchema,
+        k8s_api: K8sApiStatusSchema.nullable()
+            .meta({ description: 'kubernetesV2 only; null on native' }),
     }),
     links: z.object({
         self: z.string(),
