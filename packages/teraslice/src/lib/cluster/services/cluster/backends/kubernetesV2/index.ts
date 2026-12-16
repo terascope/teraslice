@@ -1,3 +1,4 @@
+import { createRequire } from 'node:module';
 import {
     TSError, logError, get,
     cloneDeep, pRetry, Logger
@@ -13,6 +14,10 @@ import { ResourceType } from './interfaces.js';
 import { K8sJobResource } from './k8sJobResource.js';
 import { K8sServiceResource } from './k8sServiceResource.js';
 import { K8sDeploymentResource } from './k8sDeploymentResource.js';
+
+const k8sClientVersion: string = createRequire(import.meta.url)(
+    '@kubernetes/client-node/package.json'
+).version;
 
 /*
  Execution Life Cycle for _status
@@ -62,19 +67,29 @@ export class KubernetesClusterBackendV2 {
     }
 
     /**
-     * The result of the last k8s API check. disconnected_since and
-     * disconnected_seconds are null while connected.
+     * The result of the last k8s API check, the namespace, and the k8s
+     * server and client versions. disconnected_since, disconnected_seconds
+     * and last_error are null while connected.
      */
-    getConnectionStatus(): Teraslice.Api.V2.K8sApiStatus {
-        const { connected, disconnectedSince } = this.k8s;
-        if (connected || !disconnectedSince) {
-            return { connected, disconnected_since: null, disconnected_seconds: null };
-        }
+    getConnectionStatus(): Teraslice.Api.V2.KubernetesStatus {
+        const {
+            connected, disconnectedSince, lastErrorSummary, lastCheckedAt, serverVersion
+        } = this.k8s;
+        const outage = connected || !disconnectedSince
+            ? { disconnected_since: null, disconnected_seconds: null }
+            : {
+                disconnected_since: disconnectedSince.toISOString(),
+                disconnected_seconds: Math.floor((Date.now() - disconnectedSince.getTime()) / 1000),
+            };
 
         return {
             connected,
-            disconnected_since: disconnectedSince.toISOString(),
-            disconnected_seconds: Math.floor((Date.now() - disconnectedSince.getTime()) / 1000),
+            ...outage,
+            last_error: connected ? null : lastErrorSummary,
+            last_checked: lastCheckedAt?.toISOString() ?? null,
+            namespace: this.k8s.defaultNamespace,
+            server_version: serverVersion,
+            client_version: k8sClientVersion,
         };
     }
 

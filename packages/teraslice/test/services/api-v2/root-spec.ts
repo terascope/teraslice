@@ -46,25 +46,30 @@ describe('HTTP API v2', () => {
             expect(Object.keys(response.body.links).filter((k) => k.includes(':'))).toEqual([]);
         });
 
-        it('should set meta.k8s_api to null on native clustering', async () => {
+        it('should set meta.kubernetes to null on native clustering', async () => {
             const response = await request('GET', '/v2');
 
             expect(response.statusCode).toEqual(200);
-            expect(response.body.meta).toHaveProperty('k8s_api', null);
+            expect(response.body.meta).toHaveProperty('kubernetes', null);
         });
 
-        it('should return the k8s API status in meta.k8s_api', async () => {
+        it('should return the k8s API status and versions in meta.kubernetes', async () => {
             const status = {
                 connected: false,
                 disconnected_since: '2026-12-16T12:00:00.000Z',
                 disconnected_seconds: 42,
+                last_error: 'network error (ECONNREFUSED)',
+                last_checked: '2026-12-16T12:00:40.000Z',
+                namespace: 'ts-dev1',
+                server_version: 'v1.31.2',
+                client_version: '2.0.2',
             };
             getConnectionStatus.mockReturnValue(status);
 
             const response = await request('GET', '/v2');
 
             expect(response.statusCode).toEqual(200);
-            expect(response.body.meta.k8s_api).toEqual(status);
+            expect(response.body.meta.kubernetes).toEqual(status);
         });
 
         it('should respond with a 400 for any query param', async () => {
