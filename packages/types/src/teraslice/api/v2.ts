@@ -125,7 +125,7 @@ export const KubernetesStatusSchema = z.object({
                 + 'the last known value while disconnected, null until the first successful fetch'
         }),
     client_version: z.string()
-        .meta({ description: 'The @kubernetes/client-node version Teraslice uses, e.g. "2.0.2"' }),
+        .meta({ description: 'The @kubernetes/client-node version Teraslice uses, e.g. "v2.0.2"' }),
 }).meta({ id: 'KubernetesStatus' });
 export type KubernetesStatus = z.output<typeof KubernetesStatusSchema>;
 
