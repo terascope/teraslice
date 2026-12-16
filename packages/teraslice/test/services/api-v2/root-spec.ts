@@ -61,7 +61,7 @@ describe('HTTP API v2', () => {
                 last_error: 'connect ECONNREFUSED 10.96.0.1:443',
                 last_checked: '2026-12-16T12:00:40.000Z',
                 server_version: 'v1.31.2',
-                client_version: '2.0.2',
+                client_version: 'v2.0.2',
             };
             getConnectionStatus.mockReturnValue(status);
 
