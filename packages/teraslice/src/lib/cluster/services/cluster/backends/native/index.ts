@@ -206,6 +206,11 @@ export class NativeClustering {
         return cloneDeep(this.clusterState);
     }
 
+    /** Native clustering doesn't use the k8s API */
+    getConnectionStatus(): null {
+        return null;
+    }
+
     private _checkNode(node: NodeState) {
         const obj: CheckNodeState = {
             hasSlicer: false,

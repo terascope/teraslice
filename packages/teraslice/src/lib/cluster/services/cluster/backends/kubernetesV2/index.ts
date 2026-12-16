@@ -3,7 +3,7 @@ import {
     cloneDeep, pRetry, Logger
 } from '@terascope/core-utils';
 import type { Context, ExecutionConfig } from '@terascope/job-components';
-import { ClusterState } from '@terascope/types';
+import { ClusterState, Teraslice } from '@terascope/types';
 import { makeLogger } from '../../../../../workers/helpers/terafoundation.js';
 import { gen } from './k8sState.js';
 import { K8s } from './k8s.js';
@@ -59,6 +59,23 @@ export class KubernetesClusterBackendV2 {
      */
     getClusterState() {
         return cloneDeep(this.clusterState);
+    }
+
+    /**
+     * The result of the last k8s API check. disconnected_since and
+     * disconnected_seconds are null while connected.
+     */
+    getConnectionStatus(): Teraslice.Api.V2.K8sApiStatus {
+        const { connected, disconnectedSince } = this.k8s;
+        if (connected || !disconnectedSince) {
+            return { connected, disconnected_since: null, disconnected_seconds: null };
+        }
+
+        return {
+            connected,
+            disconnected_since: disconnectedSince.toISOString(),
+            disconnected_seconds: Math.floor((Date.now() - disconnectedSince.getTime()) / 1000),
+        };
     }
 
     /**

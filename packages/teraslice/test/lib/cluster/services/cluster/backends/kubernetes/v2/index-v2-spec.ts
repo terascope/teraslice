@@ -200,4 +200,111 @@ describe('KubernetesClusterBackendV2', () => {
             expect(errorSpy).toHaveBeenCalled();
         });
     });
+
+    describe('->getConnectionStatus', () => {
+        const getClusterState = () => (backend as any)._getClusterState() as Promise<void>;
+        let listSpy: jest.SpiedFunction<typeof backend.k8s.k8sCoreV1Api.listNamespacedPod>;
+
+        beforeEach(() => {
+            listSpy = jest.spyOn(backend.k8s.k8sCoreV1Api, 'listNamespacedPod');
+        });
+
+        it('returns connected with null outage fields while connected', async () => {
+            listSpy.mockResolvedValue(podList());
+            await getClusterState();
+
+            expect(backend.getConnectionStatus()).toEqual({
+                connected: true,
+                disconnected_since: null,
+                disconnected_seconds: null,
+            });
+        });
+
+        it('keeps disconnected_since across failed polls and clears it after a reconnect', async () => {
+            listSpy.mockRejectedValue(networkError);
+            await getClusterState();
+            const first = backend.getConnectionStatus();
+
+            expect(first.connected).toBe(false);
+            expect(first.disconnected_since).toBe(backend.k8s.disconnectedSince!.toISOString());
+            expect(first.disconnected_seconds).toBeGreaterThanOrEqual(0);
+
+            await getClusterState();
+            expect(backend.getConnectionStatus().disconnected_since).toBe(first.disconnected_since);
+
+            listSpy.mockResolvedValue(podList());
+            await getClusterState();
+            expect(backend.getConnectionStatus()).toEqual({
+                connected: true,
+                disconnected_since: null,
+                disconnected_seconds: null,
+            });
+        });
+
+        it('counts disconnected_seconds from disconnected_since', () => {
+            backend.k8s.connected = false;
+            backend.k8s.disconnectedSince = new Date(Date.now() - 90_500);
+
+            expect(backend.getConnectionStatus().disconnected_seconds).toBe(90);
+        });
+    });
+
+    describe('when the k8s API is disconnected', () => {
+        const execution = { ex_id: 'ex1', job_id: 'job1' } as any;
+        const guardedCalls: [string, () => Promise<unknown>][] = [
+            ['allocateSlicer', () => backend.allocateSlicer(execution)],
+            ['allocateWorkers', () => backend.allocateWorkers(execution)],
+            ['addWorkers', () => backend.addWorkers(execution, 1)],
+            ['removeWorkers', () => backend.removeWorkers('ex1', 1)],
+            ['setWorkers', () => backend.setWorkers(execution, 1)],
+            ['stopExecution', () => backend.stopExecution('ex1', { force: true })],
+            ['listResourcesForJobId', () => backend.listResourcesForJobId('job1')],
+        ];
+
+        let apiSpies: jest.SpiedFunction<any>[];
+
+        beforeEach(() => {
+            backend.k8s.markDisconnected(networkError);
+            // fail the test if any k8s client is called
+            apiSpies = [
+                backend.k8s.k8sCoreV1Api,
+                backend.k8s.k8sAppsV1Api,
+                backend.k8s.k8sBatchV1Api
+            ].flatMap((api) => {
+                const proto = Object.getPrototypeOf(api);
+                return Object.getOwnPropertyNames(proto)
+                    .filter((name) => name !== 'constructor' && typeof proto[name] === 'function')
+                    .map((name) => jest.spyOn(api as any, name)
+                        .mockRejectedValue(new Error(`unexpected k8s call: ${name}`)));
+            });
+        });
+
+        it.each(guardedCalls)('%s throws a 503 without calling the k8s API', async (_name, call) => {
+            await expect(call()).rejects.toMatchObject({
+                statusCode: 503,
+                message: 'k8s API unavailable: connect ECONNREFUSED 10.96.0.1:443'
+            });
+
+            for (const spy of apiSpies) {
+                expect(spy).not.toHaveBeenCalled();
+            }
+        });
+
+        it('assertAvailable throws a 503, and stops throwing once reconnected', () => {
+            expect(() => backend.assertAvailable()).toThrow(expect.objectContaining({
+                statusCode: 503,
+                message: 'k8s API unavailable: connect ECONNREFUSED 10.96.0.1:443'
+            }));
+
+            backend.k8s.markConnected();
+            expect(() => backend.assertAvailable()).not.toThrow();
+        });
+
+        it('readyForAllocation is false, and true again once reconnected', () => {
+            expect(backend.readyForAllocation()).toBeFalse();
+
+            backend.k8s.markConnected();
+            expect(backend.readyForAllocation()).toBeTrue();
+        });
+    });
 });

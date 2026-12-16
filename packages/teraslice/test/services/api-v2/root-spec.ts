@@ -11,6 +11,16 @@ describe('HTTP API v2', () => {
     const { context, version, request } = useApiV2Server();
 
     describe('GET /v2', () => {
+        const getConnectionStatus = jest.fn<() => any>();
+
+        beforeAll(() => {
+            context.services.clusterService.getConnectionStatus = getConnectionStatus;
+        });
+
+        beforeEach(() => {
+            getConnectionStatus.mockReset().mockReturnValue(null);
+        });
+
         it('should return a JSON:API document linking to the routes', async () => {
             const response = await request('GET', '/v2');
 
@@ -34,6 +44,27 @@ describe('HTTP API v2', () => {
             });
             // routes that need a path param aren't listed
             expect(Object.keys(response.body.links).filter((k) => k.includes(':'))).toEqual([]);
+        });
+
+        it('should set meta.k8s_api to null on native clustering', async () => {
+            const response = await request('GET', '/v2');
+
+            expect(response.statusCode).toEqual(200);
+            expect(response.body.meta).toHaveProperty('k8s_api', null);
+        });
+
+        it('should return the k8s API status in meta.k8s_api', async () => {
+            const status = {
+                connected: false,
+                disconnected_since: '2026-12-16T12:00:00.000Z',
+                disconnected_seconds: 42,
+            };
+            getConnectionStatus.mockReturnValue(status);
+
+            const response = await request('GET', '/v2');
+
+            expect(response.statusCode).toEqual(200);
+            expect(response.body.meta.k8s_api).toEqual(status);
         });
 
         it('should respond with a 400 for any query param', async () => {
