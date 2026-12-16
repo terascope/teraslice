@@ -206,6 +206,11 @@ export class NativeClustering {
         return cloneDeep(this.clusterState);
     }
 
+    /** Native clustering doesn't use the k8s API */
+    getConnectionStatus(): null {
+        return null;
+    }
+
     private _checkNode(node: NodeState) {
         const obj: CheckNodeState = {
             hasSlicer: false,
@@ -612,6 +617,11 @@ export class NativeClustering {
     }
 
     clusterAvailable() {}
+
+    /**
+     * Native clustering has no external API to lose, so it is always available.
+     */
+    assertAvailable(): void {}
 
     async stopExecution(exId: string, options?: StopExecutionOptions) {
         // we are allowing stopExecution to be non blocking, we block at api level

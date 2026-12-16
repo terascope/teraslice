@@ -2,7 +2,7 @@ import {
     K8sConfig, TSDeployment, TSJob, TSService
 } from '../../../../../../../../src/lib/cluster/services/cluster/backends/kubernetesV2/interfaces.js';
 import {
-    makeTemplate, getMaxOldSpace
+    makeTemplate, getMaxOldSpace, describeRootCause
 } from '../../../../../../../../src/lib/cluster/services/cluster/backends/kubernetesV2/utils.js';
 import { safeEncode } from '../../../../../../../../src/lib/utils/encoding-utils.js';
 
@@ -340,6 +340,39 @@ describe('K8s Utils', () => {
         it('should convert bytes to mb', () => {
             const oneGBInBytes = 1024 * 1024 * 1024;
             expect(getMaxOldSpace(oneGBInBytes)).toEqual(Math.round(0.9 * 1024));
+        });
+    });
+
+    describe('->describeRootCause', () => {
+        function withCode(message: string, code: string) {
+            return Object.assign(new Error(message), { code });
+        }
+
+        it('describes the innermost cause with its code', () => {
+            const timeout = withCode(
+                'Connect Timeout Error (attempted address: 10.96.0.1:443, timeout: 10000ms)',
+                'UND_ERR_CONNECT_TIMEOUT'
+            );
+            const err = new TypeError('fetch failed', { cause: timeout });
+
+            expect(describeRootCause(err)).toEqual(
+                'UND_ERR_CONNECT_TIMEOUT: Connect Timeout Error (attempted address: 10.96.0.1:443, timeout: 10000ms)'
+            );
+        });
+
+        it('leaves out the code when the message already has it', () => {
+            const refused = withCode('connect ECONNREFUSED 10.96.0.1:443', 'ECONNREFUSED');
+            const err = new TypeError('fetch failed', { cause: refused });
+
+            expect(describeRootCause(err)).toEqual('connect ECONNREFUSED 10.96.0.1:443');
+        });
+
+        it('describes an error with no cause', () => {
+            expect(describeRootCause(new Error('HTTP-Code: 403'))).toEqual('HTTP-Code: 403');
+        });
+
+        it('stringifies a non-error', () => {
+            expect(describeRootCause('boom')).toEqual('boom');
         });
     });
 });
