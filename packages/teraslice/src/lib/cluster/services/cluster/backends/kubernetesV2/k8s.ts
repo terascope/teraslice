@@ -161,7 +161,7 @@ export class K8s {
      * so a failure is logged only when the connection drops or its root
      * cause changes, not on every poll.
      * When the connection comes up, at the first success or after a
-     * failure, this also fetches the server version: a cluster is often
+     * failure, this also fetches the server version: a cluster can be
      * upgraded during an outage.
      * Never rejects. The caller converts the response with
      * convertToTSResourceList, which can throw on a malformed pod.

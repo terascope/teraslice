@@ -33,7 +33,7 @@ describe('KubernetesClusterBackendV2', () => {
     const nodeStateInterval = 20;
     let backend: KubernetesClusterBackendV2;
     let versionSpy: jest.SpiedFunction<typeof backend.k8s.k8sVersionApi.getCode>;
-    const clientVersion = createRequire(import.meta.url)('@kubernetes/client-node/package.json').version;
+    const clientVersion = 'v' + createRequire(import.meta.url)('@kubernetes/client-node/package.json').version;
 
     beforeEach(() => {
         const context = {
