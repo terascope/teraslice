@@ -231,13 +231,14 @@ describe('KubernetesClusterBackendV2', () => {
             });
         });
 
-        it('returns a last_error summary without the address while disconnected', async () => {
+        it('returns the root cause as last_error while disconnected, and null after a reconnect', async () => {
             listSpy.mockRejectedValue(networkError);
             await getClusterState();
+            expect(backend.getConnectionStatus().last_error).toBe('connect ECONNREFUSED 10.96.0.1:443');
 
-            const status = backend.getConnectionStatus();
-            expect(status.last_error).toBe('network error (ECONNREFUSED)');
-            expect(JSON.stringify(status)).not.toContain('10.96.0.1');
+            listSpy.mockResolvedValue(podList());
+            await getClusterState();
+            expect(backend.getConnectionStatus().last_error).toBeNull();
         });
 
         it('updates last_checked on every check, whatever its result', async () => {

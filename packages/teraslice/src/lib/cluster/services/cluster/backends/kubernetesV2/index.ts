@@ -73,7 +73,7 @@ export class KubernetesClusterBackendV2 {
      */
     getConnectionStatus(): Teraslice.Api.V2.KubernetesStatus {
         const {
-            connected, disconnectedSince, lastErrorSummary, lastCheckedAt, serverVersion
+            connected, disconnectedSince, lastConnectionError, lastCheckedAt, serverVersion
         } = this.k8s;
         const outage = connected || !disconnectedSince
             ? { disconnected_since: null, disconnected_seconds: null }
@@ -85,7 +85,7 @@ export class KubernetesClusterBackendV2 {
         return {
             connected,
             ...outage,
-            last_error: connected ? null : lastErrorSummary,
+            last_error: lastConnectionError,
             last_checked: lastCheckedAt?.toISOString() ?? null,
             namespace: this.k8s.defaultNamespace,
             server_version: serverVersion,

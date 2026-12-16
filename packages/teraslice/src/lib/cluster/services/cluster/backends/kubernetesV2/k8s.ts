@@ -6,7 +6,7 @@ import * as k8s from '@kubernetes/client-node';
 import {
     convertToTSResource, convertToTSResourceList, describeRootCause, getRetryConfig,
     isDeployment, isJob, isPod,
-    isReplicaSet, isService, isTSPod, summarizeConnectionError
+    isReplicaSet, isService, isTSPod
 } from './utils.js';
 import * as i from './interfaces.js';
 
@@ -29,11 +29,6 @@ export class K8s {
     connected = false;
     /** Root cause of the last failed check, null while connected. */
     lastConnectionError: string | null = null;
-    /**
-     * summarizeConnectionError of the last failed check, null while
-     * connected. Safe to show in API responses, unlike lastConnectionError.
-     */
-    lastErrorSummary: string | null = null;
     /** Time of the first failed check in the current outage, null while connected. */
     disconnectedSince: Date | null = null;
     /** Time of the last check, whatever its result, null before the first. */
@@ -97,7 +92,6 @@ export class K8s {
         this.connected = true;
         this.connectionChecked = true;
         this.lastConnectionError = null;
-        this.lastErrorSummary = null;
         this.disconnectedSince = null;
         this.lastCheckedAt = new Date();
     }
@@ -122,7 +116,6 @@ export class K8s {
         this.connected = false;
         this.connectionChecked = true;
         this.lastConnectionError = rootCause;
-        this.lastErrorSummary = summarizeConnectionError(err);
         this.lastCheckedAt = new Date();
         this.disconnectedSince ??= this.lastCheckedAt;
     }

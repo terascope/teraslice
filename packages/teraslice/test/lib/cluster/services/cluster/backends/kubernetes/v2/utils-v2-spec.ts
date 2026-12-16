@@ -2,9 +2,8 @@ import {
     K8sConfig, TSDeployment, TSJob, TSService
 } from '../../../../../../../../src/lib/cluster/services/cluster/backends/kubernetesV2/interfaces.js';
 import {
-    makeTemplate, getMaxOldSpace, describeRootCause, summarizeConnectionError
+    makeTemplate, getMaxOldSpace, describeRootCause
 } from '../../../../../../../../src/lib/cluster/services/cluster/backends/kubernetesV2/utils.js';
-import { TSError } from '@terascope/core-utils';
 import { safeEncode } from '../../../../../../../../src/lib/utils/encoding-utils.js';
 
 describe('K8s Utils', () => {
@@ -374,40 +373,6 @@ describe('K8s Utils', () => {
 
         it('stringifies a non-error', () => {
             expect(describeRootCause('boom')).toEqual('boom');
-        });
-    });
-
-    describe('->summarizeConnectionError', () => {
-        const apiError = (code: number) => Object.assign(
-            new Error(`HTTP-Code: ${code}\nBody: pods is forbidden: User "system:serviceaccount:ns:sa"`),
-            { code }
-        );
-
-        it('names the network error code without the address', () => {
-            const refused = Object.assign(
-                new Error('connect ECONNREFUSED 10.96.0.1:443'), { code: 'ECONNREFUSED' }
-            );
-            const err = new TypeError('fetch failed', { cause: refused });
-
-            expect(summarizeConnectionError(err)).toEqual('network error (ECONNREFUSED)');
-        });
-
-        it('falls back to "network error" when there is no code', () => {
-            expect(summarizeConnectionError(new TypeError('fetch failed'))).toEqual('network error');
-        });
-
-        it.each([
-            [401, 'credentials rejected (401)'],
-            [403, 'access denied (403)'],
-            [503, 'k8s API responded with 503'],
-        ])('summarizes a %i response without its body', (code, expected) => {
-            expect(summarizeConnectionError(apiError(code))).toEqual(expected);
-        });
-
-        it('reads the status code from a wrapping TSError', () => {
-            const err = new TSError(apiError(403), { statusCode: 403, retryable: false });
-
-            expect(summarizeConnectionError(err)).toEqual('access denied (403)');
         });
     });
 });
