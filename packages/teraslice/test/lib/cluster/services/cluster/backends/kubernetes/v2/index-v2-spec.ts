@@ -225,7 +225,6 @@ describe('KubernetesClusterBackendV2', () => {
                 disconnected_seconds: null,
                 last_error: null,
                 last_checked: backend.k8s.lastCheckedAt!.toISOString(),
-                namespace: 'default',
                 server_version: 'v1.31.2',
                 client_version: clientVersion,
             });

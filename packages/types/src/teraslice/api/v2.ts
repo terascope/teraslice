@@ -119,8 +119,6 @@ export const KubernetesStatusSchema = z.object({
         }),
     last_checked: z.string().nullable()
         .meta({ description: 'ISO 8601 time of the last check, whatever its result; null before the first' }),
-    namespace: z.string()
-        .meta({ description: 'The k8s namespace Teraslice uses, from kubernetes_namespace' }),
     server_version: z.string().nullable()
         .meta({
             description: 'The k8s server version, e.g. "v1.31.2", fetched each time the connection comes up; '

@@ -67,9 +67,9 @@ export class KubernetesClusterBackendV2 {
     }
 
     /**
-     * The result of the last k8s API check, the namespace, and the k8s
-     * server and client versions. disconnected_since, disconnected_seconds
-     * and last_error are null while connected.
+     * The result of the last k8s API check, and the k8s server and client
+     * versions. disconnected_since, disconnected_seconds and last_error are
+     * null while connected.
      */
     getConnectionStatus(): Teraslice.Api.V2.KubernetesStatus {
         const {
@@ -87,7 +87,6 @@ export class KubernetesClusterBackendV2 {
             ...outage,
             last_error: lastConnectionError,
             last_checked: lastCheckedAt?.toISOString() ?? null,
-            namespace: this.k8s.defaultNamespace,
             server_version: serverVersion,
             client_version: k8sClientVersion,
         };
