@@ -2,7 +2,7 @@ import type { SysConfig as BaseSysconfig } from '../terafoundation.js';
 
 export type ClusterManagerType = 'native' | 'kubernetesV2';
 
-export interface ExecutionControllerTargets {
+export interface ExecutionControllerTarget {
     key: string;
     value: string;
 }
@@ -32,7 +32,7 @@ export interface Config {
     cpu_execution_controller: number;
     /** This will only be available in the context of k8s */
     ephemeral_storage: boolean;
-    execution_controller_targets?: ExecutionControllerTargets[];
+    execution_controller_targets?: ExecutionControllerTarget[];
     hostname: string;
     index_rollover_frequency: IndexRolloverFrequency;
     kubernetes_api_poll_delay: number;

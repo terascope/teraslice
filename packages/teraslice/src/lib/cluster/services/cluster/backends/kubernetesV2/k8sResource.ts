@@ -3,7 +3,7 @@ import {
     isNumber, Logger, get, set,
     has, isEmpty, merge
 } from '@terascope/core-utils';
-import type { Config, ExecutionConfig } from '@terascope/types';
+import type { Config, ExecutionConfig, ExecutionControllerTarget } from '@terascope/types';
 import { safeEncode } from '../../../../../utils/encoding-utils.js';
 import { POST_SHUTDOWN_BUFFER } from '../../../../../workers/helpers/worker-shutdown.js';
 import { setMaxOldSpaceViaEnv } from './utils.js';
@@ -369,7 +369,7 @@ export abstract class K8sResource<T extends TSService | TSDeployment | TSJob> {
         }
     }
 
-    _setTargetRequired(target: any, resource: TSJob | TSDeployment) {
+    _setTargetRequired(target: ExecutionControllerTarget, resource: TSJob | TSDeployment) {
         const targetKey = 'spec.template.spec.affinity.nodeAffinity.requiredDuringSchedulingIgnoredDuringExecution';
         if (!has(this.resource, targetKey)) {
             const nodeSelectorObj = {
@@ -387,7 +387,7 @@ export abstract class K8sResource<T extends TSService | TSDeployment | TSJob> {
             });
     }
 
-    _setTargetPreferred(target: any, resource: TSJob | TSDeployment) {
+    _setTargetPreferred(target: ExecutionControllerTarget, resource: TSJob | TSDeployment) {
         const targetKey = 'spec.template.spec.affinity.nodeAffinity.preferredDuringSchedulingIgnoredDuringExecution';
         if (!has(this.resource, targetKey)) {
             set(this.resource, targetKey, []);
@@ -406,7 +406,7 @@ export abstract class K8sResource<T extends TSService | TSDeployment | TSJob> {
             });
     }
 
-    _setTargetAccepted(target: any, resource: TSJob | TSDeployment) {
+    _setTargetAccepted(target: ExecutionControllerTarget, resource: TSJob | TSDeployment) {
         const targetKey = 'spec.template.spec.tolerations';
         if (!has(this.resource, targetKey)) {
             set(this.resource, targetKey, []);

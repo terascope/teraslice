@@ -39,10 +39,10 @@ export function getMaxOldSpace(memory: number) {
 
 export function setMaxOldSpaceViaEnv(
     envArr: k8s.V1EnvVar[],
-    jobEnv: Record<string, any>,
+    jobEnv: { [key: string]: string },
     memory: number
 ) {
-    const envObj: Record<string, any> = {};
+    const envObj: { [key: string]: string } = {};
     if (memory && memory > -1) {
         // Set NODE_OPTIONS to override max-old-space-size
         const maxOldSpace = getMaxOldSpace(memory);

@@ -272,21 +272,21 @@ export class K8s {
 
     /**
      * Patches specified k8s deployment with the provided record
-     * @param  {String} record record, like 'app=teraslice'
+     * @param  {String} patchBody A JsonPatch operation object
      * @param  {String} name   Name of the deployment to patch
      * @return {Object}        k8s V1Deployment object.
      */
     // TODO: I renamed this from patchDeployment to just patch because this is
     // the low level k8s api method, I expect to eventually change the interface
     // on this to require `objType` to support patching other things
-    async patch(record: Record<string, any>, name: string) {
+    async patch(patchBody: i.JsonPatchOp[], name: string) {
         let responseObj: k8s.V1Deployment;
         try {
             const options = k8s.setHeaderOptions('Content-Type', k8s.PatchStrategy.JsonPatch);
             responseObj = await pRetry(() => this.k8sAppsV1Api.patchNamespacedDeployment({
                 name,
                 namespace: this.defaultNamespace,
-                body: record
+                body: patchBody
             }, options), getRetryConfig());
             return responseObj;
         } catch (e) {
@@ -527,7 +527,7 @@ export class K8s {
 
         this.logger.info(`New Scale for exId=${exId}: ${newScale}`);
 
-        const scalePatch = [
+        const scalePatch: i.JsonPatchOp[] = [
             {
                 op: 'replace',
                 path: '/spec/replicas',

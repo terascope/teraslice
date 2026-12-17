@@ -32,6 +32,8 @@ export type K8sResource = k8s.V1Deployment | k8s.V1Job
 
 export type TSResource = TSDeployment | TSJob | TSPod | TSReplicaSet | TSService;
 
+// TS resources are identical to their k8s counterparts
+// but enforce that certain fields are defined
 export interface TSDeployment extends k8s.V1Deployment {
     kind: NonNullable<string>;
     metadata: NonNullable<k8s.V1ObjectMeta> & {
@@ -165,3 +167,10 @@ export type DeleteParams = [
 export type NodeType = 'worker' | 'execution_controller';
 
 export type ScaleOp = `set` | `add` | `remove`;
+
+export type JsonPatchOp = {
+    op: 'add' | 'remove' | 'replace' | 'move' | 'copy' | 'test';
+    path: string;
+    value?: unknown;
+    from?: string;
+};
