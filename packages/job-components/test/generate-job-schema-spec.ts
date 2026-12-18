@@ -98,6 +98,7 @@ describe('generateJobJSONSchema', () => {
             },
         });
         expect(items.required).not.toContain('constraint');
+        expect(items.properties.constraint.description).toContain('"required" (the default)');
     });
 
     it('only has overrides for fields that exist in the job schema', () => {

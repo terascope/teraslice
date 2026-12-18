@@ -207,7 +207,14 @@ export const JOB_SCHEMA_OVERRIDES: Record<string, JSONSchemaNode> = {
             properties: {
                 key: { type: 'string' },
                 value: { type: 'string' },
-                constraint: { type: 'string', enum: [...TARGET_CONSTRAINTS] },
+                constraint: {
+                    type: 'string',
+                    enum: [...TARGET_CONSTRAINTS],
+                    description: 'How the target is applied when scheduling pods. '
+                        + '"required" (the default): only schedule on matching nodes; '
+                        + '"preferred": favor matching nodes; '
+                        + '"accepted": tolerate matching node taints.',
+                },
             },
         },
     },
