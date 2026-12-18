@@ -152,7 +152,7 @@ export interface ValidatedJobConfig {
     /** This will only be available in the context of k8s */
     labels?: { [key: string]: string };
     /** This will only be available in the context of k8s */
-    targets?: Targets[];
+    targets?: Target[];
     /** This will only be available in the context of k8s */
     cpu?: number;
     /** This will only be available in the context of k8s */
@@ -197,11 +197,14 @@ export const TARGET_CONSTRAINTS = ['required', 'preferred', 'accepted'] as const
 
 export type TargetConstraint = typeof TARGET_CONSTRAINTS[number];
 
-export interface Targets {
+export interface Target {
     key: string;
     value: string;
     constraint?: TargetConstraint;
 }
+
+/** @deprecated use Target */
+export type Targets = Target;
 
 export interface ExternalPort {
     name: string;

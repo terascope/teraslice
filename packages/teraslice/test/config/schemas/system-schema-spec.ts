@@ -54,5 +54,16 @@ describe('system_schema', () => {
             expect(checkValidation({ execution_controller_targets: [{ key: 'zone', value: 42 }] }))
                 .toContain('needs to have a field \'value\' of type string');
         });
+
+        it('rejects a constraint, which only job targets support', () => {
+            const targets = [{ key: 'zone', value: 'west', constraint: 'preferred' }];
+            expect(checkValidation({ execution_controller_targets: targets }))
+                .toContain('has unknown field(s) constraint, allowed fields are key,value');
+        });
+
+        it('rejects a misspelled field', () => {
+            expect(checkValidation({ execution_controller_targets: [{ key: 'zone', vaule: 'west', value: 'west' }] }))
+                .toContain('has unknown field(s) vaule');
+        });
     });
 });

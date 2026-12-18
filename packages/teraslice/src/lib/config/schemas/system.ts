@@ -272,7 +272,8 @@ export const schema = {
     },
     execution_controller_targets: {
         default: null,
-        doc: 'Specify an array of {"key": ..., "value": ...} targets for execution controllers',
+        doc: 'Specify an array of {"key": ..., "value": ...} targets for execution controllers. '
+            + 'Each is applied as both a required node affinity and a toleration.',
         format(arr: any[] | undefined) {
             if (arr != null) {
                 if (!Array.isArray(arr)) {
@@ -285,6 +286,14 @@ export const schema = {
 
                     if (typeof label.value !== 'string') {
                         throw new Error(`needs to have a field 'value' of type string: ${JSON.stringify(label)}`);
+                    }
+
+                    // `constraint` is only supported on job targets, so reject it
+                    // here rather than silently ignoring it
+                    const unknownFields = Object.keys(label)
+                        .filter((field) => field !== 'key' && field !== 'value');
+                    if (unknownFields.length) {
+                        throw new Error(`has unknown field(s) ${unknownFields.join(', ')}, allowed fields are key,value: ${JSON.stringify(label)}`);
                     }
                 });
             }
