@@ -1043,6 +1043,20 @@ describe('when validating k8s v2 clustering', () => {
             expect(() => validateJobConfig(schema, makeJob({ key: 'zone', value: 'west' }), context))
                 .toThrow('must be array');
         });
+
+        it('should reject a misspelled field', () => {
+            const targets = [{ key: 'zone', value: 'west', constrant: 'preferred' }];
+            expect(() => validateJobConfig(schema, makeJob(targets), context))
+                .toThrow('has unknown field(s) constrant');
+        });
+
+        it('should list every unknown field', () => {
+            const targets = [{
+                key: 'zone', value: 'west', foo: 1, bar: 2
+            }];
+            expect(() => validateJobConfig(schema, makeJob(targets), context))
+                .toThrow('has unknown field(s) foo, bar');
+        });
     });
 
     describe('when passed a jobConfig with volumes', () => {

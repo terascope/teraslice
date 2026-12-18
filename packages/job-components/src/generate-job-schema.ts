@@ -204,6 +204,7 @@ export const JOB_SCHEMA_OVERRIDES: Record<string, JSONSchemaNode> = {
         items: {
             type: 'object',
             required: ['key', 'value'],
+            additionalProperties: false,
             properties: {
                 key: { type: 'string' },
                 value: { type: 'string' },

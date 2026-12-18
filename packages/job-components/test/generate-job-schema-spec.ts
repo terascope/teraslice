@@ -91,6 +91,7 @@ describe('generateJobJSONSchema', () => {
         expect(items).toMatchObject({
             type: 'object',
             required: ['key', 'value'],
+            additionalProperties: false,
             properties: {
                 key: { type: 'string' },
                 value: { type: 'string' },

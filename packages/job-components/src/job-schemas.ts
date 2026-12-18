@@ -9,6 +9,7 @@ import { DataEncoding, TARGET_CONSTRAINTS, Terafoundation } from '@terascope/typ
 import { Context } from './interfaces/index.js';
 
 const cpuCount = os.cpus().length;
+const TARGET_FIELDS = ['key', 'value', 'constraint'];
 const workers = cpuCount < 5 ? cpuCount : 5;
 
 /**
@@ -235,6 +236,14 @@ export function jobSchema(context: Context): Terafoundation.Schema<any> {
                         && !TARGET_CONSTRAINTS.includes(label.constraint)
                     ) {
                         throw new Error(`if defined 'constraint' must be one of ${TARGET_CONSTRAINTS.toString()}: ${JSON.stringify(label)}`);
+                    }
+
+                    // catch misspelled fields like `constrant`, which would
+                    // otherwise fall back to a `required` target unnoticed
+                    const unknownFields = Object.keys(label)
+                        .filter((field) => !TARGET_FIELDS.includes(field));
+                    if (unknownFields.length) {
+                        throw new Error(`has unknown field(s) ${unknownFields.join(', ')}, allowed fields are ${TARGET_FIELDS.toString()}: ${JSON.stringify(label)}`);
                     }
                 });
             },
