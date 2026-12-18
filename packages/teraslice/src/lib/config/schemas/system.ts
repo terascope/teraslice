@@ -277,8 +277,16 @@ export const schema = {
             if (arr != null) {
                 if (!Array.isArray(arr)) {
                     throw new Error('labels is required to be an array');
-                    // FIXME: improve input and error handling
                 }
+                arr.forEach((label) => {
+                    if (typeof label.key !== 'string') {
+                        throw new Error(`needs to have a field 'key' of type string: ${JSON.stringify(label)}`);
+                    }
+
+                    if (typeof label.value !== 'string') {
+                        throw new Error(`needs to have a field 'value' of type string: ${JSON.stringify(label)}`);
+                    }
+                });
             }
         }
     },

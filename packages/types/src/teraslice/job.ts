@@ -193,6 +193,7 @@ export interface ValidatedJobConfig {
 export interface Targets {
     key: string;
     value: string;
+    constraint?: 'required' | 'preferred' | 'accepted';
 }
 
 export interface ExternalPort {

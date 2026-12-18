@@ -351,19 +351,18 @@ export abstract class K8sResource<T extends TSService | TSDeployment | TSJob> {
 
     _setTargets(resource: TSJob | TSDeployment) {
         if (this.execution.targets && !isEmpty(this.execution.targets)) {
-            this.execution.targets?.forEach((target: any) => {
+            this.execution.targets?.forEach((target) => {
                 // `required` is the default if no `constraint` is provided for
                 // backwards compatibility and as the most likely case
                 if (target.constraint === 'required' || !has(target, 'constraint')) {
                     this._setTargetRequired(target, resource);
-                }
-
-                if (target.constraint === 'preferred') {
+                } else if (target.constraint === 'preferred') {
                     this._setTargetPreferred(target, resource);
-                }
-
-                if (target.constraint === 'accepted') {
+                } else if (target.constraint === 'accepted') {
                     this._setTargetAccepted(target, resource);
+                } else {
+                    throw new Error(`Invalid target constraint ${target.constraint} for target: ${JSON.stringify(target)}.`
+                        + 'If specified, must be one of: \'required\' | \'preferred\' | \'accepted\'');
                 }
             });
         }

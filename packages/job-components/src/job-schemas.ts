@@ -219,16 +219,20 @@ export function jobSchema(context: Context): Terafoundation.Schema<any> {
             default: [],
             doc: 'array of key/value labels used for targeting teraslice jobs to nodes',
             format(arr: any[]) {
+                const validConstraints = ['required', 'preferred', 'accepted'];
                 if (!Array.isArray(arr)) {
                     throw new Error('must be array');
                 }
                 arr.forEach((label) => {
-                    if (label.key == null) {
-                        throw new Error(`needs to have a key: ${label}`);
+                    if (typeof label.key !== 'string') {
+                        throw new Error(`needs to have a field 'key' of type string: ${JSON.stringify(label)}`);
                     }
 
-                    if (label.value == null) {
-                        throw new Error(`needs to have a value: ${label}`);
+                    if (typeof label.value !== 'string') {
+                        throw new Error(`needs to have a field 'value' of type string: ${JSON.stringify(label)}`);
+                    }
+                    if (label.constraint && !validConstraints.includes(label.constraint)) {
+                        throw new Error(`if defined 'constraint' must be one of ${validConstraints.toString()}: ${JSON.stringify(label)}`);
                     }
                 });
             },

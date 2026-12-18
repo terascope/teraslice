@@ -235,6 +235,7 @@ export function generateJobJSONSchema(context: Context): JobJSONSchema {
                 properties: {
                     key: { type: 'string' },
                     value: { type: 'string' },
+                    constraint: { type: 'string', enum: ['required', 'preferred', 'accepted'] },
                 },
             },
         },
