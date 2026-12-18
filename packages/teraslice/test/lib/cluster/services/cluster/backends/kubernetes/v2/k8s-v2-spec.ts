@@ -5,6 +5,7 @@ import {
 import nock from 'nock';
 import { debugLogger } from '@terascope/core-utils';
 import { K8s } from '../../../../../../../../src/lib/cluster/services/cluster/backends/kubernetesV2/k8s.js';
+import { JsonPatchOp } from '../../../../../../../../src/lib/cluster/services/cluster/backends/kubernetesV2/interfaces.js';
 
 const logger = debugLogger('k8s-v2-spec');
 
@@ -131,6 +132,14 @@ describe('k8s', () => {
         Body: { statusCode: 400 },
         Headers: { 'content-type': 'application/json' }
     };
+
+    const scalePatch: JsonPatchOp[] = [
+        {
+            op: 'replace',
+            path: '/spec/replicas',
+            value: 2
+        }
+    ];
 
     beforeEach(async () => {
         nock(_url)
@@ -327,9 +336,9 @@ describe('k8s', () => {
         it('can patch a deployment by name', async () => {
             nock(_url, { encodedQueryParams: true })
                 .patch('/apis/apps/v1/namespaces/default/deployments/test1')
-                .reply(200, { });
+                .reply(200, {});
 
-            const response = await k8s.patch({ name: 'testName' }, 'test1');
+            const response = await k8s.patch(scalePatch, 'test1');
             expect(response).toEqual({});
         });
 
@@ -342,7 +351,7 @@ describe('k8s', () => {
                 .patch('/apis/apps/v1/namespaces/default/deployments/bad-response')
                 .reply(400, apiException);
 
-            await expect(k8s.patch({ name: 'bad-response' }, 'bad-response'))
+            await expect(k8s.patch(scalePatch, 'bad-response'))
                 .rejects.toThrow('HTTP-Code: 400');
         });
     });
