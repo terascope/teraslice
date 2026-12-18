@@ -1,5 +1,5 @@
 import { logLevels } from '@terascope/core-utils';
-import { Terafoundation } from '@terascope/types';
+import { TARGET_CONSTRAINTS, Terafoundation } from '@terascope/types';
 import { jobSchema, opSchema, apiSchema } from './job-schemas.js';
 import { Context } from './interfaces/index.js';
 
@@ -166,6 +166,85 @@ function convictSchemaToJSONSchema(
 }
 
 /**
+ * Overrides for fields whose convict format is a validator function and so
+ * cannot be introspected into a type. Keyed by job schema field name: a key
+ * with no matching field is silently ignored, so keep these in step with
+ * job-schemas.ts.
+ *
+ * @internal exported only so tests can check it against the job schema
+ */
+export const JOB_SCHEMA_OVERRIDES: Record<string, JSONSchemaNode> = {
+    assets: {
+        type: ['array', 'null'],
+        items: { type: 'string' },
+    },
+    operations: {
+        type: 'array',
+        minItems: 2,
+        items: { $ref: '#/definitions/operation' },
+    },
+    apis: {
+        type: 'array',
+        items: { $ref: '#/definitions/api' },
+    },
+    labels: {
+        type: ['object', 'null'],
+        additionalProperties: { type: 'string' },
+    },
+    env_vars: {
+        type: 'object',
+        additionalProperties: { type: 'string' },
+    },
+    log_level: {
+        type: ['string', 'null'],
+        enum: [...Object.keys(logLevels), null],
+    },
+    targets: {
+        type: 'array',
+        items: {
+            type: 'object',
+            required: ['key', 'value'],
+            properties: {
+                key: { type: 'string' },
+                value: { type: 'string' },
+                constraint: { type: 'string', enum: [...TARGET_CONSTRAINTS] },
+            },
+        },
+    },
+    external_ports: {
+        type: 'array',
+        items: {
+            oneOf: [
+                { type: 'integer' },
+                {
+                    type: 'object',
+                    required: ['name', 'port'],
+                    additionalProperties: false,
+                    properties: {
+                        name: { type: 'string' },
+                        port: { type: 'integer' },
+                    },
+                },
+            ],
+        },
+    },
+    volumes: {
+        type: 'array',
+        items: {
+            type: 'object',
+            required: ['name', 'path'],
+            properties: {
+                name: { type: 'string' },
+                path: { type: 'string' },
+            },
+        },
+    },
+    pod_spec_override: {
+        type: 'object',
+    },
+};
+
+/**
  * Generate a draft-07 JSON Schema for a Teraslice job from the live jobSchema,
  * opSchema, and apiSchema. The schema reflects the given context, so
  * kubernetes-only fields are included only on kubernetes clusters.
@@ -199,81 +278,8 @@ export function generateJobJSONSchema(context: Context): JobJSONSchema {
     apiDefinition.description = 'A single API or Observer. Options beyond these common fields depend on _name and are provided by the asset.';
     apiDefinition.properties._connection = connectionNode;
 
-    // Overrides for fields whose convict format is a validator function and so
-    // cannot be introspected into a type.
-    const jobOverrides: Record<string, JSONSchemaNode> = {
-        assets: {
-            type: ['array', 'null'],
-            items: { type: 'string' },
-        },
-        operations: {
-            type: 'array',
-            minItems: 2,
-            items: { $ref: '#/definitions/operation' },
-        },
-        apis: {
-            type: 'array',
-            items: { $ref: '#/definitions/api' },
-        },
-        labels: {
-            type: ['object', 'null'],
-            additionalProperties: { type: 'string' },
-        },
-        env_vars: {
-            type: 'object',
-            additionalProperties: { type: 'string' },
-        },
-        log_level: {
-            type: ['string', 'null'],
-            enum: [...Object.keys(logLevels), null],
-        },
-        targets: {
-            type: 'array',
-            items: {
-                type: 'object',
-                required: ['key', 'value'],
-                properties: {
-                    key: { type: 'string' },
-                    value: { type: 'string' },
-                    constraint: { type: 'string', enum: ['required', 'preferred', 'accepted'] },
-                },
-            },
-        },
-        external_ports: {
-            type: 'array',
-            items: {
-                oneOf: [
-                    { type: 'integer' },
-                    {
-                        type: 'object',
-                        required: ['name', 'port'],
-                        additionalProperties: false,
-                        properties: {
-                            name: { type: 'string' },
-                            port: { type: 'integer' },
-                        },
-                    },
-                ],
-            },
-        },
-        volumes: {
-            type: 'array',
-            items: {
-                type: 'object',
-                required: ['name', 'path'],
-                properties: {
-                    name: { type: 'string' },
-                    path: { type: 'string' },
-                },
-            },
-        },
-        pod_spec_override: {
-            type: 'object',
-        },
-    };
-
     const root = convictSchemaToJSONSchema(job, {
-        overrides: jobOverrides,
+        overrides: JOB_SCHEMA_OVERRIDES,
         extraRequired: ['name', 'operations'],
     });
 

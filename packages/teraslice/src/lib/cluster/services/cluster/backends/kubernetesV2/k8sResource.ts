@@ -3,7 +3,9 @@ import {
     isNumber, Logger, get, set,
     has, isEmpty, merge
 } from '@terascope/core-utils';
-import type { Config, ExecutionConfig, ExecutionControllerTarget } from '@terascope/types';
+import {
+    type Config, type ExecutionConfig, type ExecutionControllerTarget, TARGET_CONSTRAINTS
+} from '@terascope/types';
 import { safeEncode } from '../../../../../utils/encoding-utils.js';
 import { POST_SHUTDOWN_BUFFER } from '../../../../../workers/helpers/worker-shutdown.js';
 import { setMaxOldSpaceViaEnv } from './utils.js';
@@ -361,8 +363,8 @@ export abstract class K8sResource<T extends TSService | TSDeployment | TSJob> {
                 } else if (target.constraint === 'accepted') {
                     this._setTargetAccepted(target, resource);
                 } else {
-                    throw new Error(`Invalid target constraint ${target.constraint} for target: ${JSON.stringify(target)}.`
-                        + 'If specified, must be one of: \'required\' | \'preferred\' | \'accepted\'');
+                    throw new Error(`Invalid target constraint ${target.constraint} for target: ${JSON.stringify(target)}. `
+                        + `If specified, must be one of: ${TARGET_CONSTRAINTS.join(', ')}`);
                 }
             });
         }

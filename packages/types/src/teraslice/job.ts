@@ -189,11 +189,18 @@ export interface ValidatedJobConfig {
     relocatable?: boolean;
 }
 
-// TODO: rename ExecutionControllerTargets???
+/**
+ * How a job target is applied when scheduling pods on kubernetesV2.
+ * `required` is the default when omitted.
+ */
+export const TARGET_CONSTRAINTS = ['required', 'preferred', 'accepted'] as const;
+
+export type TargetConstraint = typeof TARGET_CONSTRAINTS[number];
+
 export interface Targets {
     key: string;
     value: string;
-    constraint?: 'required' | 'preferred' | 'accepted';
+    constraint?: TargetConstraint;
 }
 
 export interface ExternalPort {

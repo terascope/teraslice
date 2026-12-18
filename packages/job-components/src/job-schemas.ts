@@ -5,7 +5,7 @@ import {
     isPlainObject, isString, logLevels,
     dataEncodings
 } from '@terascope/core-utils';
-import { DataEncoding, Terafoundation } from '@terascope/types';
+import { DataEncoding, TARGET_CONSTRAINTS, Terafoundation } from '@terascope/types';
 import { Context } from './interfaces/index.js';
 
 const cpuCount = os.cpus().length;
@@ -219,7 +219,6 @@ export function jobSchema(context: Context): Terafoundation.Schema<any> {
             default: [],
             doc: 'array of key/value labels used for targeting teraslice jobs to nodes',
             format(arr: any[]) {
-                const validConstraints = ['required', 'preferred', 'accepted'];
                 if (!Array.isArray(arr)) {
                     throw new Error('must be array');
                 }
@@ -231,8 +230,11 @@ export function jobSchema(context: Context): Terafoundation.Schema<any> {
                     if (typeof label.value !== 'string') {
                         throw new Error(`needs to have a field 'value' of type string: ${JSON.stringify(label)}`);
                     }
-                    if (label.constraint != null && !validConstraints.includes(label.constraint)) {
-                        throw new Error(`if defined 'constraint' must be one of ${validConstraints.toString()}: ${JSON.stringify(label)}`);
+                    if (
+                        label.constraint != null
+                        && !TARGET_CONSTRAINTS.includes(label.constraint)
+                    ) {
+                        throw new Error(`if defined 'constraint' must be one of ${TARGET_CONSTRAINTS.toString()}: ${JSON.stringify(label)}`);
                     }
                 });
             },
