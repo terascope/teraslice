@@ -982,6 +982,18 @@ describe('when validating k8s v2 clustering', () => {
             expect(config.targets).toEqual(targets);
         });
 
+        it('should accept a null constraint, which defaults to required', () => {
+            const targets = [{ key: 'zone', value: 'west', constraint: null }];
+            const { config } = validateJobConfig(schema, makeJob(targets), context);
+            expect(config.targets).toEqual(targets);
+        });
+
+        it('should reject an empty string constraint', () => {
+            const targets = [{ key: 'zone', value: 'west', constraint: '' }];
+            expect(() => validateJobConfig(schema, makeJob(targets), context))
+                .toThrow('if defined \'constraint\' must be one of');
+        });
+
         it('should reject an invalid constraint', () => {
             const targets = [{ key: 'zone', value: 'west', constraint: 'preffered' }];
             expect(() => validateJobConfig(schema, makeJob(targets), context))
