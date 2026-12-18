@@ -115,7 +115,7 @@ support k8s based Teraslice deployments.
 |:------------------------------:|:----------------------------------------------------------------------------------------------------------------------------------------------------------:|:-------:|:--------:|
 |         assets_volume          |                               Name of kubernetes volume to be shared across all pods, where Teraslice assets will be stored                                | String  | optional |
 |    cpu_execution_controller    |                                           CPU resources to use for Execution Controller request and limit values                                           | Number  | optional |
-|  execution_controller_targets  |                                       array of `{"key": "rack", "value": "alpha"}` targets for execution controllers                                       | String  | optional |
+|  execution_controller_targets  |                                       array of `{"key": "rack", "value": "alpha"}` targets for execution controllers                                       | Array   | optional |
 |   kubernetes_api_poll_delay    |                               Specify the delay between attempts to poll the kubernetes API, `1000` by default                                            | Number  |  optional  |
 |        kubernetes_image        |                                                     Name of docker image, default: `teraslice:k8sdev`                                                      | String  | optional |
 |  kubernetes_image_pull_secret  |                                                    Secret used to pull docker images from private repo                                                     | String  | optional |
@@ -131,6 +131,8 @@ Note that the `assets_volume` should also be mounted to your Teraslice master po
 Targets specified in the `execution_controller_targets` setting will result in
 required NodeAffinities and tolerations being added to the execution controller
 Jobs so that they can be targeted to specific parts of your k8s infrastructure.
+Unlike job `targets`, these take only `key` and `value`: a `constraint` or any
+other field is rejected when Teraslice starts.
 
 In order for the setting `kubernetes_priority_class_name` to be useful, you
 must create a Kubernetes `PriorityClass` with an appropriate priority for your
@@ -311,11 +313,17 @@ Teraslice job.  The available `constraint`s are:
 
 * `required` - Pods will only be scheduled to nodes that match the label.  If
 there are insufficient resources on the target nodes your job may have fewer
-workers than requested.  This is the **default** if is `constraint` is omitted.
+workers than requested.  This is the **default** if `constraint` is omitted.
 * `preferred` - Pods will be scheduled to nodes with this label, but if there
 are insufficient resources, they may be scheduled on nodes without this label.
 * `accepted` - Pods may be scheduled to nodes with the kubernetes taint
 provided by this label.  This uses a Kubernetes tolerance.
+
+Each target may only have the `key`, `value` and `constraint` fields, and `key`
+and `value` must be strings.  A job with any other `constraint` value or any
+other field on a target (for example a misspelled `constrant`) is rejected when
+it is submitted or updated.  If such a job was saved before this validation
+existed, it will fail to start instead of being scheduled without the target.
 
 #### Examples
 
