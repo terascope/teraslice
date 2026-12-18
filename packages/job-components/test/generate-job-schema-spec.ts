@@ -78,4 +78,22 @@ describe('generateJobJSONSchema', () => {
 
         expect(k8sSchema.properties.resources_requests_cpu).toMatchObject({ type: 'number' });
     });
+
+    it('describes targets items with key, value and an optional constraint enum', () => {
+        const k8sContext = new TestContext('teraslice-operations');
+        k8sContext.sysconfig.teraslice.cluster_manager_type = 'kubernetesV2';
+        const k8sSchema = generateJobJSONSchema(k8sContext);
+        const items = (k8sSchema.properties.targets as any).items;
+
+        expect(items).toMatchObject({
+            type: 'object',
+            required: ['key', 'value'],
+            properties: {
+                key: { type: 'string' },
+                value: { type: 'string' },
+                constraint: { enum: ['required', 'preferred', 'accepted'] },
+            },
+        });
+        expect(items.required).not.toContain('constraint');
+    });
 });
