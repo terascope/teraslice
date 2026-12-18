@@ -107,3 +107,5 @@ packages/scripts/docker/ceph/.env
 packages/scripts/docker/ceph/docker-compose.osds.yml
 
 teraslice-job.schema.json
+
+.claude/plans
