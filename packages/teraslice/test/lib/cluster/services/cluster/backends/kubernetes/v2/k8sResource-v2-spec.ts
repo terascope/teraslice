@@ -431,6 +431,24 @@ describe('k8sResource', () => {
                         - west`));
         });
 
+        it.each([null, undefined])('treats a %s constraint as required', (constraint) => {
+            execution.targets = [
+                { key: 'zone', value: 'west', constraint }
+            ];
+            const kr = new K8sDeploymentResource(terasliceConfig, execution, logger, 'example-job-abcd', 'UID1');
+
+            expect(kr.resource.spec.template.spec.affinity).toEqual(load(`
+                nodeAffinity:
+                  requiredDuringSchedulingIgnoredDuringExecution:
+                    nodeSelectorTerms:
+                    - matchExpressions:
+                      - key: zone
+                        operator: In
+                        values:
+                        - west`));
+            expect(kr.resource.spec.template.spec).not.toHaveProperty('tolerations');
+        });
+
         it('has valid resource object with correct affinities when execution has one target and kubernetes_worker_antiaffinity is set', () => {
             execution.targets = [
                 { key: 'zone', value: 'west' }
@@ -655,6 +673,43 @@ describe('k8sResource', () => {
                 operator: Equal
                 value: texas
                 effect: NoSchedule`));
+        });
+    });
+
+    describe('worker deployments and execution controller jobs with an invalid target constraint', () => {
+        // Jobs stored before `constraint` was validated may still carry a bad
+        // value, so the resource must fail loudly instead of dropping the target
+        it('throws when building a worker deployment', () => {
+            execution.targets = [
+                { key: 'zone', value: 'west', constraint: 'preffered' }
+            ];
+            expect(() => new K8sDeploymentResource(terasliceConfig, execution, logger, 'example-job-abcd', 'UID1'))
+                .toThrow('Invalid target constraint preffered');
+        });
+
+        it('throws when building an execution controller job', () => {
+            execution.targets = [
+                { key: 'zone', value: 'west', constraint: 'preffered' }
+            ];
+            expect(() => new K8sJobResource(terasliceConfig, execution, logger))
+                .toThrow('Invalid target constraint preffered');
+        });
+
+        it('throws for an empty string constraint', () => {
+            execution.targets = [
+                { key: 'zone', value: 'west', constraint: '' }
+            ];
+            expect(() => new K8sDeploymentResource(terasliceConfig, execution, logger, 'example-job-abcd', 'UID1'))
+                .toThrow('Invalid target constraint');
+        });
+
+        it('throws when an invalid constraint follows valid ones', () => {
+            execution.targets = [
+                { key: 'zone', value: 'west', constraint: 'required' },
+                { key: 'region', value: 'texas', constraint: 'bogus' }
+            ];
+            expect(() => new K8sDeploymentResource(terasliceConfig, execution, logger, 'example-job-abcd', 'UID1'))
+                .toThrow('Invalid target constraint bogus');
         });
     });
 

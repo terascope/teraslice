@@ -3,7 +3,7 @@ import { ProcessAssignment } from '../cluster.js';
 import {
     ExecutionStatusEnum, RecoveryCleanupType, type ExecutionStatus
 } from '../execution.js';
-import { DataEncoding } from '../job.js';
+import { DataEncoding, TARGET_CONSTRAINTS } from '../job.js';
 
 /** ############ V2 ROUTE SCHEMAS ############ */
 
@@ -459,7 +459,7 @@ const jobConfigShape = {
     targets: z.array(z.object({
         key: z.string(),
         value: z.string(),
-        constraint: z.enum(['required', 'preferred', 'accepted']).optional()
+        constraint: z.enum(TARGET_CONSTRAINTS).optional()
             .meta({
                 description: '"required" (the default): only schedule on matching nodes; '
                     + '"preferred": favor matching nodes; '

@@ -13,6 +13,7 @@ import { ResourceType } from './interfaces.js';
 import { K8sJobResource } from './k8sJobResource.js';
 import { K8sServiceResource } from './k8sServiceResource.js';
 import { K8sDeploymentResource } from './k8sDeploymentResource.js';
+import { type ClusterMaster } from '@terascope/teraslice-messaging';
 
 /*
  Execution Life Cycle for _status
@@ -31,7 +32,7 @@ export class KubernetesClusterBackendV2 {
     clusterState: ClusterState = {};
     readonly clusterNameLabel: string;
 
-    constructor(context: Context, clusterMasterServer: any) {
+    constructor(context: Context, clusterMasterServer: ClusterMaster.Server) {
         const kubernetesNamespace = get(context, 'sysconfig.teraslice.kubernetes_namespace', 'default');
         const clusterName = get(context, 'sysconfig.teraslice.name');
 
@@ -192,7 +193,7 @@ export class KubernetesClusterBackendV2 {
     // FIXME: These functions should probably do something with the response
     // NOTE: I find is strange that the expected return value here is
     //        effectively the same as the function inputs
-    async addWorkers(executionContext: any, numWorkers: number) {
+    async addWorkers(executionContext: ExecutionConfig, numWorkers: number) {
         await this.k8s.scaleExecution(executionContext.ex_id, numWorkers, 'add');
         return { action: 'add', ex_id: executionContext.ex_id, workerNum: numWorkers };
     }
@@ -204,8 +205,7 @@ export class KubernetesClusterBackendV2 {
         return { action: 'remove', ex_id: exId, workerNum: numWorkers };
     }
 
-    // TODO: fix types here
-    async setWorkers(executionContext: any, numWorkers: number) {
+    async setWorkers(executionContext: ExecutionConfig, numWorkers: number) {
         await this.k8s.scaleExecution(executionContext.ex_id, numWorkers, 'set');
         return { action: 'set', ex_id: executionContext.ex_id, workerNum: numWorkers };
     }

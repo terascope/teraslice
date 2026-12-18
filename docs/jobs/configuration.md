@@ -27,6 +27,10 @@ The first operation in the [operations](#operations) list, reads from a particul
 | `env_vars`            | environment variables to set on each the teraslice worker. Setting `NODE_OPTIONS` will override the k8s memory settings for the pod.                                                                                | `{ "EXAMPLE": "TEST" }` | optional                                                                                                                                                                                                |
 | `log_level`            | log level that will be used for all loggers associated with this job. Overwrites log_level from `terafoundation`.                                                                                | `trace` &#124; `debug` &#124; `info` &#124; `warn` &#124; `error` &#124; `fatal` | optional                                                                                                                                                                                        |
 
+Jobs on a `kubernetesV2` cluster accept additional properties, such as
+`targets`, `resources_requests_cpu` and `volumes`. See
+[Teraslice Job Properties](../configuration/clustering-k8s.md#teraslice-job-properties).
+
 ### operations
 
 | Configuration         | Description                                                                                                                                                                                                                                                                                                                                                                 | Type     | Notes    |
@@ -311,3 +315,8 @@ are provided by assets and are not part of this schema. Entries in `operations` 
 therefore allow any additional properties; only the common fields (`_op`, `_name`,
 `_encoding`, and so on) and the top-level job fields are checked. When you change clusters or
 upgrade Teraslice, re-fetch the schema so your editor stays in sync.
+
+The Kubernetes-only job fields, such as `targets`, are only in the schema when it is fetched
+from a `kubernetesV2` cluster. A schema fetched from a native cluster reports them as unknown
+fields. See [Teraslice Job Properties](../configuration/clustering-k8s.md#teraslice-job-properties)
+for what those fields do.

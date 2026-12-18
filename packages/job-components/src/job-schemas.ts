@@ -5,10 +5,11 @@ import {
     isPlainObject, isString, logLevels,
     dataEncodings
 } from '@terascope/core-utils';
-import { DataEncoding, Terafoundation } from '@terascope/types';
+import { DataEncoding, TARGET_CONSTRAINTS, Terafoundation } from '@terascope/types';
 import { Context } from './interfaces/index.js';
 
 const cpuCount = os.cpus().length;
+const TARGET_FIELDS = ['key', 'value', 'constraint'];
 const workers = cpuCount < 5 ? cpuCount : 5;
 
 /**
@@ -223,12 +224,26 @@ export function jobSchema(context: Context): Terafoundation.Schema<any> {
                     throw new Error('must be array');
                 }
                 arr.forEach((label) => {
-                    if (label.key == null) {
-                        throw new Error(`needs to have a key: ${label}`);
+                    if (typeof label.key !== 'string') {
+                        throw new Error(`needs to have a field 'key' of type string: ${JSON.stringify(label)}`);
                     }
 
-                    if (label.value == null) {
-                        throw new Error(`needs to have a value: ${label}`);
+                    if (typeof label.value !== 'string') {
+                        throw new Error(`needs to have a field 'value' of type string: ${JSON.stringify(label)}`);
+                    }
+                    if (
+                        label.constraint != null
+                        && !TARGET_CONSTRAINTS.includes(label.constraint)
+                    ) {
+                        throw new Error(`if defined 'constraint' must be one of ${TARGET_CONSTRAINTS.toString()}: ${JSON.stringify(label)}`);
+                    }
+
+                    // catch misspelled fields like `constrant`, which would
+                    // otherwise fall back to a `required` target unnoticed
+                    const unknownFields = Object.keys(label)
+                        .filter((field) => !TARGET_FIELDS.includes(field));
+                    if (unknownFields.length) {
+                        throw new Error(`has unknown field(s) ${unknownFields.join(', ')}, allowed fields are ${TARGET_FIELDS.toString()}: ${JSON.stringify(label)}`);
                     }
                 });
             },
