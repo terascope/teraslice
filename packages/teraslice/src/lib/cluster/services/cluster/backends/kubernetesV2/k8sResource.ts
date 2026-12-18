@@ -354,7 +354,7 @@ export abstract class K8sResource<T extends TSService | TSDeployment | TSJob> {
             this.execution.targets?.forEach((target) => {
                 // `required` is the default if no `constraint` is provided for
                 // backwards compatibility and as the most likely case
-                if (target.constraint === 'required' || !has(target, 'constraint')) {
+                if (target.constraint === 'required' || target.constraint == null) {
                     this._setTargetRequired(target, resource);
                 } else if (target.constraint === 'preferred') {
                     this._setTargetPreferred(target, resource);

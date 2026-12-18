@@ -231,7 +231,7 @@ export function jobSchema(context: Context): Terafoundation.Schema<any> {
                     if (typeof label.value !== 'string') {
                         throw new Error(`needs to have a field 'value' of type string: ${JSON.stringify(label)}`);
                     }
-                    if (label.constraint && !validConstraints.includes(label.constraint)) {
+                    if (label.constraint != null && !validConstraints.includes(label.constraint)) {
                         throw new Error(`if defined 'constraint' must be one of ${validConstraints.toString()}: ${JSON.stringify(label)}`);
                     }
                 });
