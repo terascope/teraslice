@@ -402,6 +402,7 @@ export class ExecutionService {
             this.logger.info(`force stopping execution ${exId}...`, withoutNil(options));
         }
 
+        // TODO: Handle a failure here better. https://github.com/terascope/teraslice/issues/4635
         await this.clusterService.stopExecution(exId, options);
         // we are kicking this off in the background, not part of the promise chain
         this.waitForExecutionStatus(exId);
