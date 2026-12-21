@@ -150,7 +150,6 @@ export class KubernetesClusterBackendV2 {
      * @return {Promise}                 [description]
      */
     async allocateSlicer(ex: ExecutionConfig) {
-        this.k8s.assertConnected();
         const execution = cloneDeep(ex);
 
         execution.slicer_port = 45680;
@@ -202,7 +201,6 @@ export class KubernetesClusterBackendV2 {
      * @return {Promise}           [description]
      */
     async allocateWorkers(execution: ExecutionConfig) {
-        this.k8s.assertConnected();
         // NOTE: I tried to set these on the execution inside allocateSlicer
         // but these properties were gone by the time this was called, perhaps
         // because they are not on the schema.  So I do this k8s API call
@@ -242,7 +240,6 @@ export class KubernetesClusterBackendV2 {
     // NOTE: I find is strange that the expected return value here is
     //        effectively the same as the function inputs
     async addWorkers(executionContext: any, numWorkers: number) {
-        this.k8s.assertConnected();
         await this.k8s.scaleExecution(executionContext.ex_id, numWorkers, 'add');
         return { action: 'add', ex_id: executionContext.ex_id, workerNum: numWorkers };
     }
@@ -250,14 +247,12 @@ export class KubernetesClusterBackendV2 {
     // NOTE: This is passed exId instead of executionContext like addWorkers and
     // removeWorkers.  I don't know why, just dealing with it.
     async removeWorkers(exId: string, numWorkers: number) {
-        this.k8s.assertConnected();
         await this.k8s.scaleExecution(exId, numWorkers, 'remove');
         return { action: 'remove', ex_id: exId, workerNum: numWorkers };
     }
 
     // TODO: fix types here
     async setWorkers(executionContext: any, numWorkers: number) {
-        this.k8s.assertConnected();
         await this.k8s.scaleExecution(executionContext.ex_id, numWorkers, 'set');
         return { action: 'set', ex_id: executionContext.ex_id, workerNum: numWorkers };
     }
@@ -271,7 +266,6 @@ export class KubernetesClusterBackendV2 {
      * @return {Promise}
      */
     async stopExecution(exId: string, options?: StopExecutionOptions) {
-        this.k8s.assertConnected();
         return this.k8s.deleteExecution(exId, options?.force);
     }
 
@@ -286,7 +280,6 @@ export class KubernetesClusterBackendV2 {
      *  | TSJob[] | TSReplicaSet[]>}
      */
     async listResourcesForJobId(jobId: string) {
-        this.k8s.assertConnected();
         const resources = [];
         const resourceTypes: ResourceType[] = ['pods', 'deployments', 'services', 'jobs', 'replicasets'];
 
