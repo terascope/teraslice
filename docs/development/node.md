@@ -45,6 +45,20 @@ jobs:
 
 Create all new releases for the assets before moving on to the next step.
 
+## Removing a node version
+
+### 1. In teraslice repo
+
+- .github/workflows/test.yml - remove the version from `NODE_VERSIONS`, `NODE_VERSIONS_OTHER`, `NODE_VERSIONS_K8S` and `NODE_VERSIONS_EXT_STORAGE`
+- .github/workflows/publish-dev.yml and .github/workflows/publish-tag.yml - remove the version from `NODE_VERSIONS`
+- package.json - raise `engines.node` to the lowest version tested in CI, then run `pnpm sync` to copy it to every package
+- packages/scripts/src/helpers/misc.ts - `engines.node` fallback defaults in `_getRootInfo`
+- docs/getting-started.md - Node.js requirement
+
+### 2. In workflows repo
+
+Remove the version from the node matrices in workflows/.github/workflows/asset-build-and-publish.yml and workflows/.github/workflows/asset-test.yml, then update the assets as described above.
+
 ## Changing the default node version
 
 Although multiple node versions are supported, there is always a "default" version.

@@ -67,7 +67,7 @@ export default class Options {
         'bundle-target': () => ({
             describe: 'Specify the ECMAScript target environment for esbuild, such as a specific Node.js version.\n'
                 + 'Defaults to the current major Node.js version in use.'
-                + 'Use the syntax accepted by esbuild, for example: "node20" or "es2020".\n'
+                + 'Use the syntax accepted by esbuild, for example: "node24" or "es2020".\n'
                 + 'See full list of valid targets at: https://esbuild.github.io/api/#target',
             default: `node${process.version.split('.', 1)[0].substring(1)}`,
             // I have disabled this because for some reason this requirement was

@@ -63,7 +63,7 @@ function _getRootInfo(pkgJSONPath: string): RootPackageInfo | undefined {
             folderName,
             displayName: getName(pkg.name),
             engines: {
-                node: '>=16.0.0',
+                node: '>=24.24.0',
                 pnpm: '>=12.3.4'
             },
             terascope: {
@@ -87,7 +87,7 @@ function _getRootInfo(pkgJSONPath: string): RootPackageInfo | undefined {
                 url: '',
             },
             engines: {
-                node: '>=16.0.0',
+                node: '>=24.24.0',
                 pnpm: '>=12.3.4'
             },
             terascope: {

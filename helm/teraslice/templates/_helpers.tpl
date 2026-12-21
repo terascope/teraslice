@@ -108,7 +108,7 @@ Return the appropriate apiVersion for PriorityClass.
 {{- end -}}
 
 {{/*
-Compose an fully qualified image. example: ghcr.io/teraslice:v0.87.0-nodev18.16.0
+Compose an fully qualified image. example: ghcr.io/terascope/teraslice:v3.25.3-nodev24.24.0
 */}}
 {{- define "teraslice.image" -}}
 {{- if .Values.image.tag -}}
