@@ -1,7 +1,7 @@
 {
     "name": "teraslice-test-harness",
     "displayName": "Teraslice Test Harness",
-    "version": "2.31.1",
+    "version": "2.32.0",
     "description": "A helpful library for testing teraslice jobs, operations, and other components.",
     "homepage": "https://github.com/terascope/teraslice/tree/master/packages/teraslice-test-harness#readme",
     "bugs": {
@@ -42,7 +42,7 @@
         "nock": "catalog:"
     },
     "engines": {
-        "node": ">=22.0.0",
+        "node": ">=24.24.0",
         "pnpm": ">=12.3.4"
     },
     "publishConfig": {

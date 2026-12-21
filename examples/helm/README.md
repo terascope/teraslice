@@ -43,8 +43,8 @@ kind create cluster --config kindConfig.yaml
 docker build -t terascope/teraslice:dev ../../.
 docker build -t teraslice-utility:0.0.1 ../../packages/scripts/helm/utility/.
 # If instead you'd rather pull a teraslice image you can pull it and retag it like below
-# docker pull ghcr.io/terascope/teraslice:v2.16.4-nodev22.16.0
-# docker tag ghcr.io/terascope/teraslice:v2.16.4-nodev22.16.0 terascope/teraslice:dev
+# docker pull ghcr.io/terascope/teraslice:v3.25.3-nodev24.24.0
+# docker tag ghcr.io/terascope/teraslice:v3.25.3-nodev24.24.0 terascope/teraslice:dev
 kind load docker-image --name k8s-env terascope/teraslice:dev teraslice-utility:0.0.1
 helmfile sync
 ```

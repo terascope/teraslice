@@ -1,7 +1,7 @@
 {
     "name": "teraslice-cli",
     "displayName": "Teraslice CLI",
-    "version": "3.9.0",
+    "version": "3.10.0",
     "description": "Command line manager for teraslice jobs, assets, and cluster references.",
     "keywords": [
         "teraslice"
@@ -73,7 +73,7 @@
         "yargs": "catalog:"
     },
     "engines": {
-        "node": ">=22.0.0",
+        "node": ">=24.24.0",
         "pnpm": ">=12.3.4"
     },
     "publishConfig": {

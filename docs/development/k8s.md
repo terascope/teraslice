@@ -61,7 +61,7 @@ cd e2e
 # use the default version of nodejs
 pnpm test:k8sV2
 # test against a specific version of nodejs
-NODE_VERSION=18.18.2 pnpm test:k8sV2
+NODE_VERSION=26 pnpm test:k8sV2
 # run the tests using an existing dev Teraslice image (handy for working on
 # ts-scripts)
 pnpm test:k8sV2NoBuild
@@ -98,10 +98,10 @@ If you want to run a specific teraslice docker image, instead of building from y
 
 ```bash
 # from the teraslice root directory:
-pnpm k8s --teraslice-image=terascope/teraslice:v0.91.0-nodev18.18.2
+pnpm k8s --teraslice-image=ghcr.io/terascope/teraslice:v3.25.3-nodev24.24.0
 
 # from any other directory:
-TEST_OPENSEARCH=\'true\' OPENSEARCH_PORT=\'9200\' $0 k8s-env --teraslice-image=terascope/teraslice:v0.91.0-nodev18.18.2
+TEST_OPENSEARCH=\'true\' OPENSEARCH_PORT=\'9200\' $0 k8s-env --teraslice-image=ghcr.io/terascope/teraslice:v3.25.3-nodev24.24.0
 ```
 
 If you want to run additional services you must set the appropriate environmental variables. Currently only minio, opensearch and kafka are supported (see issue [#3530](https://github.com/terascope/teraslice/issues/3530)).

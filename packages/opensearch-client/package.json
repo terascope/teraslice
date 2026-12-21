@@ -1,7 +1,7 @@
 {
     "name": "@terascope/opensearch-client",
     "displayName": "Opensearch Client",
-    "version": "2.28.1",
+    "version": "2.29.0",
     "description": "A Node.js facade client for opensearch & elasticsearch.",
     "homepage": "https://github.com/terascope/teraslice/tree/master/packages/opensearch-client#readme",
     "bugs": {
@@ -41,7 +41,7 @@
         "jest-extended": "catalog:"
     },
     "engines": {
-        "node": ">=22.0.0",
+        "node": ">=24.24.0",
         "pnpm": ">=12.3.4"
     },
     "publishConfig": {
