@@ -9,12 +9,13 @@ Updating node is a multi-step process that requires changes across multiple Tera
 
 ### 1. Updating node in teraslice
 
-Add the new node version to all the spots needed inside each file in `.github/workflows` in teraslice.
+Add the new node version to the node version arrays in `.github/workflows` in teraslice.
 
-- publish-master.yml
-- publish-tag.yml
-- publish-dev.yml
-- test.yml
+- publish-tag.yml - `NODE_VERSIONS`
+- publish-dev.yml - `NODE_VERSIONS`
+- test.yml - `NODE_VERSIONS`, `NODE_VERSIONS_OTHER` and `NODE_VERSIONS_K8S`
+
+publish-master.yml only builds the default node version, see [Changing the default node version](#changing-the-default-node-version).
 
 Once the node version has been added to the arrays of all the workflow .yml files, pushing the branch and making a new PR should trigger CI to run new tests with the added node version. Once all tests are passing, then a new node version has been successfully introduced to teraslice.
 
@@ -74,8 +75,9 @@ To set a new default version make changes to the following:
 
 - Update all .github/workflows that use the workflows repo with the new commit hash from step 1
 - Dockerfile and Dockerfile.dev - `NODE_VERSION` variable
-- .github/workflows/publish-master.yml, .github/workflows/publish-dev.yml and .github/workflows/publish-tag.yml - `node-version` variable
-- .github/workflows/test.yml - set `NODE_VERSION_MAIN` and `NODE_VERSION_EXT_STORAGE` variables (used by verify-build, lint-and-sync , and e2e-external-storage-tests jobs)
+- .github/workflows/publish-master.yml - `NODE_VERSION` env variable
+- .github/workflows/publish-dev.yml and .github/workflows/publish-tag.yml - `node-version` in the `Setup Node` steps
+- .github/workflows/test.yml - set `NODE_VERSION_MAIN` (used by verify-build, lint-and-sync, e2e-tests, e2e-v2-api-tests and the opensearch matrix) and `NODE_VERSIONS_EXT_STORAGE` (used by the encrypted and external asset storage e2e jobs)
 - packages/scripts/src/helpers/config.ts - `__DEFAULT_NODE_VERSION` variable
 - packages/teraslice-cli/src/helpers/asset-src.ts - `bundleTarget` default in the constructor
-- packages/scripts/helm/values.yaml - `teraslice.image.nodeVersion` property is updated automatically by the `ts-scripts bump` command based on the Dockerfile default `NODE_VERSION` and base image.
+- helm/teraslice/values.yaml and helm/teraslice/README.md - `image.nodeVersion` is updated automatically by the `ts-scripts bump` command based on the Dockerfile default `NODE_VERSION` and base image.

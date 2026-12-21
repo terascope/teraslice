@@ -5,7 +5,13 @@ sidebar_label: pnpm
 
 ## Installing pnpm
 
-pnpm is managed via [Corepack](https://nodejs.org/api/corepack.html), which ships with Node.js >= 16.13.0. Corepack reads the `packageManager` field in the root `package.json` and automatically uses the correct pnpm version — no manual pnpm installation required.
+pnpm is managed via [Corepack](https://nodejs.org/api/corepack.html). Corepack reads the `packageManager` field in the root `package.json` and automatically uses the correct pnpm version — no manual pnpm installation required.
+
+Corepack ships with Node.js 24 but is no longer bundled starting with Node.js 25. On Node.js 26, install it first:
+
+```bash
+npm install -g corepack
+```
 
 To enable Corepack, run:
 

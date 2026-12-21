@@ -17,7 +17,7 @@ The quickest way to launch Teraslice locally is with the `k8s` command, which us
 - [helm-diff](https://github.com/databus23/helm-diff) - Helm plugin required by helmfile (`helm plugin install https://github.com/databus23/helm-diff`)
 - [helmfile](https://helmfile.readthedocs.io/en/latest/#installation) v1.2.2 - Deploy Kubernetes Helm Charts
 - [Node.js](https://nodejs.org/) >= 24.24.0
-- [pnpm](https://pnpm.io/) >= 10.31.0 — install via [Corepack](./development/pnpm.md#installing-pnpm) (`corepack enable`)
+- [pnpm](https://pnpm.io/) >= 12.3.4 — install via [Corepack](./development/pnpm.md#installing-pnpm) (`corepack enable`, Node.js 26 requires `npm install -g corepack` first)
 - [curl](https://curl.se/download.html) - Command-line tool for making HTTP requests
 - [teraslice-cli](https://www.npmjs.com/package/teraslice-cli) - A CLI tool for managing Teraslice (`npm i -g teraslice-cli`)
 
@@ -32,7 +32,7 @@ Theres an issue when updating from helm v3 to helm v4 where the diff plugin get 
 ```sh
 git clone https://github.com/terascope/teraslice.git
 cd teraslice
-# You only need to enable corepack once
+# You only need to enable corepack once (on Node.js 26 run `npm install -g corepack` first)
 corepack enable
 pnpm run setup
 ```
@@ -76,7 +76,7 @@ curl localhost:5678
     "name": "teraslice",
     "node_version": "v24.24.0",
     "platform": "linux",
-    "teraslice_version": "v2.14.1"
+    "teraslice_version": "v3.25.3"
 }
 ```
 

@@ -61,7 +61,7 @@ cd e2e
 # use the default version of nodejs
 pnpm test:k8sV2
 # test against a specific version of nodejs
-NODE_VERSION=18.18.2 pnpm test:k8sV2
+NODE_VERSION=26 pnpm test:k8sV2
 # run the tests using an existing dev Teraslice image (handy for working on
 # ts-scripts)
 pnpm test:k8sV2NoBuild
