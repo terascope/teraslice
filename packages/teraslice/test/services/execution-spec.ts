@@ -1,6 +1,5 @@
 import 'jest-extended';
 import { jest } from '@jest/globals';
-import { TSError } from '@terascope/core-utils';
 import { TestContext } from '@terascope/job-components';
 import { ExecutionService } from '../../src/lib/cluster/services/execution.js';
 
