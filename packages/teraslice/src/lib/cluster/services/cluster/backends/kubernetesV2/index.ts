@@ -127,17 +127,13 @@ export class KubernetesClusterBackendV2 {
      * Return value indicates whether the cluster has enough workers to start
      * an execution.  It must be able to allocate a slicer and at least one
      * worker.
-     *
-     * While the k8s API is unreachable this returns false, so pending
-     * executions stay queued instead of failing in allocateSlicer. The
-     * allocator retries every second and picks them up once a poll succeeds.
      * @return {boolean} Ok to create job?
      */
     readyForAllocation() {
         // return _availableWorkers() >= 2;
-        // TODO: Worker capacity will be addressed in the future, see:
+        // TODO: This will be addressed in the future, see:
         //   https://github.com/terascope/teraslice/issues/744
-        return this.k8s.connected;
+        return true;
     }
 
     /**
