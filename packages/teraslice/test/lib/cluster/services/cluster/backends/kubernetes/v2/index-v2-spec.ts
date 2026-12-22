@@ -314,4 +314,35 @@ describe('KubernetesClusterBackendV2', () => {
             expect(backend.getConnectionStatus().disconnected_seconds).toBe(90);
         });
     });
+
+    describe('->listExIdsForJobId', () => {
+        /** a k8s resource labeled with the execution that owns it */
+        function k8sResource(exId?: string) {
+            return { metadata: { labels: exId ? { 'teraslice.terascope.io/exId': exId } : {} } };
+        }
+
+        it('returns the unique exIds across every resource type for the job', async () => {
+            const itemsByType: Record<string, any[]> = {
+                pods: [k8sResource('ex-0'), k8sResource('ex-0')],
+                deployments: [k8sResource('ex-9'), k8sResource()],
+                services: [{ metadata: {} }],
+                jobs: [k8sResource('ex-0')],
+                replicasets: [],
+            };
+            const listSpy = jest.spyOn(backend.k8s, 'list')
+                .mockImplementation(
+                    async (_selector, type) => ({ items: itemsByType[type] }) as any
+                );
+
+            await expect(backend.listExIdsForJobId('job1')).resolves.toEqual(['ex-0', 'ex-9']);
+            expect(listSpy).toHaveBeenCalledTimes(5);
+            expect(listSpy).toHaveBeenCalledWith('teraslice.terascope.io/jobId=job1', 'pods');
+        });
+
+        it('returns an empty array when the job has no resources', async () => {
+            jest.spyOn(backend.k8s, 'list').mockResolvedValue({ items: [] } as any);
+
+            await expect(backend.listExIdsForJobId('job1')).resolves.toEqual([]);
+        });
+    });
 });

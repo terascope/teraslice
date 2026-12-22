@@ -6,7 +6,9 @@ import {
     Queue, isNumber
 } from '@terascope/core-utils';
 import type { EventEmitter } from 'node:events';
-import { ClusterState, ExecutionConfig, NodeState } from '@terascope/types';
+import {
+    ClusterState, ExecutionConfig, NodeState, isExecutionProcess
+} from '@terascope/types';
 import { Dispatch } from './dispatch.js';
 import type { ClusterMasterContext } from '../../../../../../interfaces.js';
 import { makeLogger } from '../../../../../workers/helpers/terafoundation.js';
@@ -645,7 +647,23 @@ export class NativeClustering {
         }
     }
 
-    async listResourcesForJobId() {
-        return [];
+    /**
+     * Returns the unique execution IDs of all processes the node masters
+     * report as still running for a job ID
+     * @param {string}         jobId   The job ID of the job to list processes for
+     * @returns {string[]}     The exIds of those processes
+     */
+    async listExIdsForJobId(jobId: string): Promise<string[]> {
+        const exIds = new Set<string>();
+
+        for (const node of Object.values(this.clusterState)) {
+            for (const proc of node.active) {
+                if (isExecutionProcess(proc) && proc.job_id === jobId && proc.ex_id) {
+                    exIds.add(proc.ex_id);
+                }
+            }
+        }
+
+        return Array.from(exIds);
     }
 }

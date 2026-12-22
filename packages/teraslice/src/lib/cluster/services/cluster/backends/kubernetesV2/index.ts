@@ -274,23 +274,23 @@ export class KubernetesClusterBackendV2 {
     }
 
     /**
-     * Returns a list of all k8s resources associated with a job ID
+     * Returns the unique execution IDs of all k8s resources associated with a job ID
      * @param {string}         jobId   The job ID of the job to list associated resources
-     * @returns {Array<TSPod[] | TSDeployment[] | TSService[]
-     *  | TSJob[] | TSReplicaSet[]>}
+     * @returns {string[]}     The exIds labeled on those resources
      */
-    async listResourcesForJobId(jobId: string) {
-        const resources = [];
+    async listExIdsForJobId(jobId: string): Promise<string[]> {
+        const exIds = new Set<string>();
         const resourceTypes: ResourceType[] = ['pods', 'deployments', 'services', 'jobs', 'replicasets'];
 
         for (const type of resourceTypes) {
             const list = await this.k8s.list(`teraslice.terascope.io/jobId=${jobId}`, type);
-            if (list.items.length > 0) {
-                resources.push(list.items);
+            for (const resource of list.items) {
+                const exId = resource.metadata.labels?.['teraslice.terascope.io/exId'];
+                if (exId) exIds.add(exId);
             }
         }
 
-        return resources;
+        return Array.from(exIds);
     }
 
     async initialize() {
