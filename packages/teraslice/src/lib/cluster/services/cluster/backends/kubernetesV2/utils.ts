@@ -1,6 +1,5 @@
 import fs from 'node:fs';
 import path from 'node:path';
-// @ts-expect-error
 import barbe from 'barbe';
 import * as k8s from '@kubernetes/client-node';
 import { isTest } from '@terascope/core-utils';
@@ -16,7 +15,7 @@ export function makeTemplate<T = k8s.V1Deployment | k8s.V1Job | k8s.V1Service>(
 ): (config: i.K8sConfig) => T {
     const filePath = path.join(resourcePath, folder, `${fileName}.hbs`);
     const templateData = fs.readFileSync(filePath, 'utf-8');
-    const templateKeys = ['{{', '}}'];
+    const templateKeys: [string, string] = ['{{', '}}'];
 
     return (config: i.K8sConfig) => {
         if (folder !== 'jobs' && (config.exName === undefined || config.exUid === undefined)) {
@@ -39,10 +38,10 @@ export function getMaxOldSpace(memory: number) {
 
 export function setMaxOldSpaceViaEnv(
     envArr: k8s.V1EnvVar[],
-    jobEnv: Record<string, any>,
+    jobEnv: { [key: string]: string },
     memory: number
 ) {
-    const envObj: Record<string, any> = {};
+    const envObj: { [key: string]: string } = {};
     if (memory && memory > -1) {
         // Set NODE_OPTIONS to override max-old-space-size
         const maxOldSpace = getMaxOldSpace(memory);

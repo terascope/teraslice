@@ -1,11 +1,17 @@
 import type { SysConfig as BaseSysconfig } from '../terafoundation.js';
+import type { Target } from './job.js';
 
 export type ClusterManagerType = 'native' | 'kubernetesV2';
 
-export interface ExecutionControllerTargets {
-    key: string;
-    value: string;
-}
+/**
+ * A target for execution controller pods. These are always applied as both a
+ * required node affinity and a toleration, so unlike a job `Target` they take
+ * no `constraint`.
+ */
+export type ExecutionControllerTarget = Omit<Target, 'constraint'>;
+
+/** @deprecated use ExecutionControllerTarget */
+export type ExecutionControllerTargets = ExecutionControllerTarget;
 
 export type RolloverFrequency = 'daily' | 'monthly' | 'yearly';
 
@@ -32,7 +38,7 @@ export interface Config {
     cpu_execution_controller: number;
     /** This will only be available in the context of k8s */
     ephemeral_storage: boolean;
-    execution_controller_targets?: ExecutionControllerTargets[];
+    execution_controller_targets?: ExecutionControllerTarget[];
     hostname: string;
     index_rollover_frequency: IndexRolloverFrequency;
     kubernetes_api_poll_delay: number;

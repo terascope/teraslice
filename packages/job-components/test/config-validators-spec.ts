@@ -908,8 +908,16 @@ describe('when validating k8s v2 clustering', () => {
     });
 
     describe('when passed a jobConfig with targets', () => {
+        const schema = jobSchema(context);
+
+        function makeJob(targets: unknown) {
+            return {
+                targets,
+                operations: [{ _op: 'noop' }, { _op: 'noop' }],
+            };
+        }
+
         it('should return a completed and valid jobConfig', () => {
-            const schema = jobSchema(context);
             const job = {
                 targets: [
                     {
@@ -949,6 +957,117 @@ describe('when validating k8s v2 clustering', () => {
             const { config: jobConfig } = validateJobConfig(schema, job, context);
             delete (jobConfig as any).workers;
             expect(jobConfig).toMatchObject(validJob);
+        });
+
+        it('should accept a target with no constraint', () => {
+            const targets = [{ key: 'zone', value: 'west' }];
+            const { config } = validateJobConfig(schema, makeJob(targets), context);
+            expect(config.targets).toEqual(targets);
+        });
+
+        it.each(['required', 'preferred', 'accepted'])('should accept a "%s" constraint', (constraint) => {
+            const targets = [{ key: 'zone', value: 'west', constraint }];
+            const { config } = validateJobConfig(schema, makeJob(targets), context);
+            expect(config.targets).toEqual(targets);
+        });
+
+        it('should accept a mix of constraints', () => {
+            const targets = [
+                { key: 'zone', value: 'west' },
+                { key: 'zone', value: 'west', constraint: 'required' },
+                { key: 'region', value: 'texas', constraint: 'preferred' },
+                { key: 'gpu', value: 'true', constraint: 'accepted' },
+            ];
+            const { config } = validateJobConfig(schema, makeJob(targets), context);
+            expect(config.targets).toEqual(targets);
+        });
+
+        it('should accept a null constraint, which defaults to required', () => {
+            const targets = [{ key: 'zone', value: 'west', constraint: null }];
+            const { config } = validateJobConfig(schema, makeJob(targets), context);
+            expect(config.targets).toEqual(targets);
+        });
+
+        it('should reject an empty string constraint', () => {
+            const targets = [{ key: 'zone', value: 'west', constraint: '' }];
+            expect(() => validateJobConfig(schema, makeJob(targets), context))
+                .toThrow('if defined \'constraint\' must be one of');
+        });
+
+        it('should reject an invalid constraint', () => {
+            const targets = [{ key: 'zone', value: 'west', constraint: 'preffered' }];
+            expect(() => validateJobConfig(schema, makeJob(targets), context))
+                .toThrow('if defined \'constraint\' must be one of required,preferred,accepted');
+        });
+
+        it('should reject an invalid constraint even when other targets are valid', () => {
+            const targets = [
+                { key: 'zone', value: 'west', constraint: 'required' },
+                { key: 'region', value: 'texas', constraint: 'Required' },
+            ];
+            expect(() => validateJobConfig(schema, makeJob(targets), context))
+                .toThrow('if defined \'constraint\' must be one of');
+        });
+
+        it('should reject a non-string constraint', () => {
+            const targets = [{ key: 'zone', value: 'west', constraint: 1 }];
+            expect(() => validateJobConfig(schema, makeJob(targets), context))
+                .toThrow('if defined \'constraint\' must be one of');
+        });
+
+        it('should reject a missing key', () => {
+            const targets = [{ value: 'west' }];
+            expect(() => validateJobConfig(schema, makeJob(targets), context))
+                .toThrow('needs to have a field \'key\' of type string');
+        });
+
+        it('should reject a non-string key', () => {
+            const targets = [{ key: 1, value: 'west' }];
+            expect(() => validateJobConfig(schema, makeJob(targets), context))
+                .toThrow('needs to have a field \'key\' of type string');
+        });
+
+        it('should reject a missing value', () => {
+            const targets = [{ key: 'zone' }];
+            expect(() => validateJobConfig(schema, makeJob(targets), context))
+                .toThrow('needs to have a field \'value\' of type string');
+        });
+
+        it('should reject a non-string value', () => {
+            const targets = [{ key: 'zone', value: 42 }];
+            expect(() => validateJobConfig(schema, makeJob(targets), context))
+                .toThrow('needs to have a field \'value\' of type string');
+        });
+
+        it('should include the offending target in the error, not [object Object]', () => {
+            const targets = [{ key: 'zone', value: 42 }];
+            let message = '';
+            try {
+                validateJobConfig(schema, makeJob(targets), context);
+            } catch (err) {
+                message = (err as Error).message;
+            }
+            expect(message).not.toContain('[object Object]');
+            expect(message).toContain('zone');
+        });
+
+        it('should reject a non-array', () => {
+            expect(() => validateJobConfig(schema, makeJob({ key: 'zone', value: 'west' }), context))
+                .toThrow('must be array');
+        });
+
+        it('should reject a misspelled field', () => {
+            const targets = [{ key: 'zone', value: 'west', constrant: 'preferred' }];
+            expect(() => validateJobConfig(schema, makeJob(targets), context))
+                .toThrow('has unknown field(s) constrant');
+        });
+
+        it('should list every unknown field', () => {
+            const targets = [{
+                key: 'zone', value: 'west', foo: 1, bar: 2
+            }];
+            expect(() => validateJobConfig(schema, makeJob(targets), context))
+                .toThrow('has unknown field(s) foo, bar');
         });
     });
 
