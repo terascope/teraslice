@@ -120,18 +120,6 @@ export class K8s {
         this.disconnectedSince ??= this.lastCheckedAt;
     }
 
-    /**
-     * Throws a 503 if the last k8s API check failed, so callers fail at
-     * once instead of waiting for their own retries to run out.
-     */
-    assertConnected(): void {
-        if (this.connected) return;
-        const cause = this.lastConnectionError ?? 'connection not checked yet';
-        throw new TSError(`k8s API unavailable: ${cause}`, {
-            statusCode: 503
-        });
-    }
-
     private _describeConnectionFailure(err: unknown, rootCause: string): string {
         const server = this.kc.getCurrentCluster()?.server;
         const namespace = this.defaultNamespace;

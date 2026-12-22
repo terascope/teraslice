@@ -503,30 +503,6 @@ describe('k8s', () => {
             expect(k8s.disconnectedSince).not.toBe(firstOutage);
             expect(k8s.disconnectedSince).toBeInstanceOf(Date);
         });
-
-        describe('->assertConnected', () => {
-            it('does not throw while connected', () => {
-                k8s.markConnected();
-
-                expect(() => k8s.assertConnected()).not.toThrow();
-            });
-
-            it('throws a 503 naming the last root cause while disconnected', () => {
-                k8s.markDisconnected(networkError);
-
-                expect(() => k8s.assertConnected()).toThrow(expect.objectContaining({
-                    statusCode: 503,
-                    message: 'k8s API unavailable: connect ECONNREFUSED 10.96.0.1:443'
-                }));
-            });
-
-            it('throws a 503 before the first check', () => {
-                expect(() => k8s.assertConnected()).toThrow(expect.objectContaining({
-                    statusCode: 503,
-                    message: 'k8s API unavailable: connection not checked yet'
-                }));
-            });
-        });
     });
 
     describe('->list', () => {
