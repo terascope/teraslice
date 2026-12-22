@@ -464,7 +464,7 @@ describe('HTTP API v2 job execution actions', () => {
 
         it('should pass through a 409 from recoverJob', async () => {
             recoverJob.mockRejectedValue(new TSError(
-                'There are orphaned resources for job: job-1, exId: ex-0. Please wait for Kubernetes to clean up orphaned resources.',
+                'There are orphaned resources for job: job-1, exId: ex-0. Please wait for them to shut down.',
                 { statusCode: 409 }
             ));
 

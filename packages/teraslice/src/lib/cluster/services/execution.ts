@@ -681,7 +681,7 @@ export class ExecutionService {
         }
     }
 
-    async listResourcesForJobId(jobId: string) {
-        return this.clusterService.listResourcesForJobId(jobId);
+    async listExIdsForJobId(jobId: string) {
+        return this.clusterService.listExIdsForJobId(jobId);
     }
 }
