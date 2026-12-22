@@ -6,6 +6,10 @@ import {
 import Delay from '../../src/builtin/delay/processor.js';
 import Schema from '../../src/builtin/delay/schema.js';
 
+// setTimeout and Date.now() use different clocks with millisecond rounding,
+// so a delay can be measured as slightly shorter than requested
+const TIMER_TOLERANCE_MS = 1;
+
 describe('Delay Processor', () => {
     const context = new TestContext('delay');
     const opConfig = { _op: 'delay', ms: 100 };
@@ -29,10 +33,10 @@ describe('Delay Processor', () => {
         expect(config).toHaveProperty('ms', 100);
     });
 
-    it('should delay at least 100ms', async () => {
+    it('should delay about 100ms', async () => {
         const startTime = Date.now();
         await delay.handle([new DataEntity({ hi: true })]);
-        expect(Date.now() - startTime).toBeGreaterThanOrEqual(100);
+        expect(Date.now() - startTime).toBeGreaterThanOrEqual(100 - TIMER_TOLERANCE_MS);
     });
 
     it('should use a custom delay', async () => {
@@ -43,6 +47,6 @@ describe('Delay Processor', () => {
 
         await delay.handle([]);
 
-        expect(Date.now() - startTime).toBeGreaterThanOrEqual(150);
+        expect(Date.now() - startTime).toBeGreaterThanOrEqual(150 - TIMER_TOLERANCE_MS);
     });
 });
