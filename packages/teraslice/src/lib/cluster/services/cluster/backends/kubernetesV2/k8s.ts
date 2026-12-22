@@ -609,9 +609,7 @@ export class K8s {
         try {
             objList = await this.list(`app.kubernetes.io/component=${nodeType},teraslice.terascope.io/exId=${exId}`, objType);
         } catch (e) {
-            const err = new Error(`Request ${objType} list in _deleteObjByExId with app.kubernetes.io/component: ${nodeType} and exId: ${exId} failed with: ${e}`);
-            this.logger.error(err);
-            return Promise.reject(err);
+            return Promise.reject(new Error(`Request ${objType} list in _deleteObjByExId with app.kubernetes.io/component: ${nodeType} and exId: ${exId} failed with: ${e}`));
         }
 
         if (isEmpty(objList.items)) {
@@ -634,9 +632,8 @@ export class K8s {
             try {
                 deleteResponses.push(await this.delete(name, objType, force));
             } catch (e) {
-                const err = new Error(`Request k8s.delete in _deleteObjByExId with name: ${name} failed with: ${e}`);
-                this.logger.error(err);
-                return Promise.reject(err);
+                // already logged by the k8s request that failed
+                return Promise.reject(new Error(`Request k8s.delete in _deleteObjByExId with name: ${name} failed with: ${e}`));
             }
         }
 
