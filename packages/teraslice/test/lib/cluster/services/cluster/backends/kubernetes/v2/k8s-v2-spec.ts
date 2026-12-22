@@ -855,6 +855,110 @@ describe('k8s', () => {
         });
     });
 
+    describe('request failure messages', () => {
+        const rootCause = 'connect ECONNREFUSED 10.96.0.1:443';
+        const networkError = new TypeError('fetch failed', {
+            cause: Object.assign(new Error(rootCause), { code: 'ECONNREFUSED' })
+        });
+        const badRequest = Object.assign(new Error('HTTP-Code: 400'), { code: 400 });
+        const likelyCause = 'which is the likely cause';
+
+        const requests: [string, (err: Error) => Promise<unknown>][] = [
+            ['list',
+                (err) => {
+                    jest.spyOn(k8s.k8sCoreV1Api, 'listNamespacedPod').mockRejectedValue(err);
+                    return k8s.list('app=teraslice', 'pods');
+                }],
+            ['post',
+                (err) => {
+                    jest.spyOn(k8s.k8sBatchV1Api, 'createNamespacedJob').mockRejectedValue(err);
+                    return k8s.post(job);
+                }],
+            ['patch',
+                (err) => {
+                    jest.spyOn(k8s.k8sAppsV1Api, 'patchNamespacedDeployment').mockRejectedValue(err);
+                    return k8s.patch({}, 'test1');
+                }],
+            ['delete',
+                (err) => {
+                    jest.spyOn(k8s.k8sCoreV1Api, 'deleteNamespacedPod').mockRejectedValue(err);
+                    return k8s.delete('test1', 'pods');
+                }],
+        ];
+
+        async function getError(promise: Promise<unknown>): Promise<Error> {
+            return promise.then(
+                () => {
+                    throw new Error('expected the request to fail');
+                },
+                (err) => err
+            );
+        }
+
+        afterEach(() => {
+            jest.restoreAllMocks();
+        });
+
+        describe.each(requests)('->%s', (_name, request) => {
+            it('names the lost connection as the likely cause while disconnected', async () => {
+                k8s.markDisconnected(networkError);
+
+                const { message } = await getError(request(networkError));
+
+                expect(message).toContain(
+                    `${rootCause}. The k8s API has been unavailable since `
+                    + `${k8s.disconnectedSince?.toISOString()}, ${likelyCause}. `
+                    + 'See meta.kubernetes in GET /v2 for its current status'
+                );
+            });
+
+            it('does not blame the connection when k8s rejected the request', async () => {
+                k8s.markDisconnected(networkError);
+
+                const { message } = await getError(request(badRequest));
+
+                expect(message).toContain('HTTP-Code: 400');
+                expect(message).not.toContain(likelyCause);
+            });
+
+            it('gives only the root cause while connected', async () => {
+                k8s.markConnected();
+
+                const { message } = await getError(request(networkError));
+
+                expect(message).toContain(rootCause);
+                expect(message).not.toContain(likelyCause);
+            });
+        });
+
+        it('keeps the likely cause when a TSError truncates a large manifest', async () => {
+            k8s.markDisconnected(networkError);
+            jest.spyOn(k8s.k8sBatchV1Api, 'createNamespacedJob').mockRejectedValue(networkError);
+            const largeJob = Object.assign(new V1Job(), job, {
+                metadata: { ...job.metadata, annotations: { large: 'x'.repeat(5000) } }
+            });
+
+            const err = await getError(k8s.post(largeJob));
+            const { message } = new TSError(err, { reason: 'Failed to provision execution' });
+
+            expect(message.length).toBeLessThan(err.message.length);
+            expect(message).toContain(likelyCause);
+        });
+
+        it('does not blame the connection when there is no deployment to scale', async () => {
+            k8s.markDisconnected(networkError);
+            nock(_url)
+                .get('/apis/apps/v1/namespaces/default/deployments')
+                .query(true)
+                .reply(200, { kind: 'DeploymentList', items: [] });
+
+            const { message } = await getError(k8s.scaleExecution('abcde1234', 2, 'set'));
+
+            expect(message).toContain('was not found');
+            expect(message).not.toContain(likelyCause);
+        });
+    });
+
     // nock >= 15 patches the shared http module, so undo it before the next test file in the worker
     afterAll(() => {
         nock.restore();

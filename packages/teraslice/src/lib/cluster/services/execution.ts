@@ -403,7 +403,16 @@ export class ExecutionService {
         }
 
         // TODO: Handle a failure here better. https://github.com/terascope/teraslice/issues/4635
-        await this.clusterService.stopExecution(exId, options);
+        try {
+            await this.clusterService.stopExecution(exId, options);
+        } catch (err) {
+            if (this.isNative || options.force) throw err;
+            // another stop without force returns early on the "stopping" status
+            throw new TSError(err, {
+                reason: `Execution ${exId} was left in "stopping" and its k8s resources may still be running, `
+                    + 'stop it again with force=true'
+            });
+        }
         // we are kicking this off in the background, not part of the promise chain
         this.waitForExecutionStatus(exId);
     }

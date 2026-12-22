@@ -5,7 +5,7 @@ import {
 import * as k8s from '@kubernetes/client-node';
 import {
     convertToTSResource, convertToTSResourceList, describeRootCause, getRetryConfig,
-    isDeployment, isJob, isPod,
+    isConnectionFailure, isDeployment, isJob, isPod,
     isReplicaSet, isService, isTSPod
 } from './utils.js';
 import * as i from './interfaces.js';
@@ -136,6 +136,21 @@ export class K8s {
                 + `Check the Role and RoleBinding for the service account. ${noRestart}`;
         }
         return `Unable to reach k8s API at ${server} in namespace ${namespace}: ${rootCause}`;
+    }
+
+    /**
+     * Describes why a k8s request failed. If the last connection check also
+     * failed, and k8s didn't answer the request with an unrelated error, says
+     * that the lost connection is the likely cause. The check runs
+     * periodically, so early in an outage this gives only the root cause.
+     */
+    private _describeRequestFailure(err: unknown): string {
+        const cause = describeRootCause(err);
+        if (this.connected || !isConnectionFailure(err)) return cause;
+
+        const since = this.disconnectedSince?.toISOString() ?? 'startup';
+        return `${cause}. The k8s API has been unavailable since ${since}, `
+            + 'which is the likely cause. See meta.kubernetes in GET /v2 for its current status';
     }
 
     /**
@@ -350,7 +365,7 @@ export class K8s {
             }
             return convertToTSResourceList(resourceListObj);
         } catch (e) {
-            const err = new Error(`Request k8s.list of ${objType} with selector ${selector} failed: ${e}`);
+            const err = new Error(`Request k8s.list of ${objType} with selector ${selector} failed: ${this._describeRequestFailure(e)}`);
             this.logger.error(err);
             return Promise.reject(err);
         }
@@ -408,7 +423,10 @@ export class K8s {
 
             return convertToTSResource(resourceObj);
         } catch (e) {
-            const err = new Error(`Request k8s.post of ${manifest.kind} with body ${JSON.stringify(manifest)} failed: ${e}`);
+            const err = new Error(
+                `Request k8s.post of ${manifest.kind} failed: ${this._describeRequestFailure(e)}. `
+                + `Request body: ${JSON.stringify(manifest)}`
+            );
             return Promise.reject(err);
         }
     }
@@ -433,7 +451,7 @@ export class K8s {
             }, options), getRetryConfig());
             return responseObj;
         } catch (e) {
-            const err = new Error(`Request k8s.patch with name: ${name} failed with: ${e}`);
+            const err = new Error(`Request k8s.patch with name: ${name} failed with: ${this._describeRequestFailure(e)}`);
             this.logger.error(err);
             return Promise.reject(err);
         }
@@ -529,7 +547,7 @@ export class K8s {
 
             return responseObj;
         } catch (e) {
-            const err = new Error(`Request k8s.delete with name: ${name} failed with: ${e}`);
+            const err = new Error(`Request k8s.delete with name: ${name} failed with: ${this._describeRequestFailure(e)}`);
             this.logger.error(err);
             return Promise.reject(err);
         }

@@ -4,6 +4,50 @@ import { TestContext } from '@terascope/job-components';
 import { ExecutionService } from '../../src/lib/cluster/services/execution.js';
 
 describe('ExecutionService', () => {
+    describe('stopExecution', () => {
+        const k8sError = new Error('Request k8s.list of jobs failed: connect ECONNREFUSED');
+
+        function setup(clusterType: string) {
+            const context = new TestContext('execution-service') as any;
+            context.sysconfig.teraslice.cluster_manager_type = clusterType;
+
+            const service = new ExecutionService(context, { clusterMasterServer: {} as any });
+            const setStatus = jest.fn<(...args: any[]) => Promise<any>>();
+            service.executionStorage = {
+                get: async (exId: string) => ({ ex_id: exId, _status: 'running' }),
+                getTerminalStatuses: () => ['completed', 'stopped'],
+                setStatus
+            } as any;
+            service.clusterService = {
+                stopExecution: async () => {
+                    throw k8sError;
+                }
+            } as any;
+
+            return { service, setStatus };
+        }
+
+        it('should say to force stop when a kubernetesV2 stop fails', async () => {
+            const { service, setStatus } = setup('kubernetesV2');
+
+            const promise = service.stopExecution('ex-1', {});
+
+            await expect(promise).rejects.toThrow('stop it again with force=true');
+            await expect(promise).rejects.toThrow(k8sError.message);
+            await expect(promise).rejects.toMatchObject({ statusCode: 500 });
+            expect(setStatus).toHaveBeenCalledWith('ex-1', 'stopping');
+        });
+
+        it.each([
+            ['a forced kubernetesV2 stop', 'kubernetesV2', { force: true }],
+            ['a native stop', 'native', {}],
+        ])('should not change the error of %s', async (_name, clusterType, options) => {
+            const { service } = setup(clusterType);
+
+            await expect(service.stopExecution('ex-1', options)).rejects.toBe(k8sError);
+        });
+    });
+
     describe('getSliceTap', () => {
         const tapResults = {
             workerId: 'some-worker',
