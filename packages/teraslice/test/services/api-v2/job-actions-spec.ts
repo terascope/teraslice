@@ -132,6 +132,18 @@ describe('HTTP API v2 job execution actions', () => {
                 expect(stopExecution).toHaveBeenCalledWith(exId, { timeout: 1000, force: false });
             });
 
+            // TODO: Teraslice v4 deletes /v1, test only /v2
+            it.each(['/v1', '/v2'])('should return the k8s failure message as a 500 on %s', async (version) => {
+                const message = 'Request k8s.list of jobs failed: connect ECONNREFUSED. The k8s API has '
+                    + 'been unavailable since startup, which is the likely cause';
+                stopExecution.mockRejectedValue(new Error(message));
+
+                const response = await request('POST', `${version}/jobs/job-1/_stop`);
+
+                expect(response.statusCode).toEqual(500);
+                expect(response.body.message).toContain(message);
+            });
+
             it('should not force stop when force=false', async () => {
                 await request('POST', '/v2/jobs/job-1/_stop', {
                     searchParams: { force: 'false' }
@@ -384,7 +396,7 @@ describe('HTTP API v2 job execution actions', () => {
 
         it('should pass through a 409 from recoverJob', async () => {
             recoverJob.mockRejectedValue(new TSError(
-                'There are orphaned resources for job: job-1, exId: ex-0. Please wait for Kubernetes to clean up orphaned resources.',
+                'There are orphaned resources for job: job-1, exId: ex-0. Please wait for them to shut down.',
                 { statusCode: 409 }
             ));
 

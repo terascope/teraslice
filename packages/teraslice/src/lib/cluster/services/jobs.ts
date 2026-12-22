@@ -88,18 +88,12 @@ export class JobsService {
             );
         }
 
-        // always empty on native clustering
-        const currentResources = await this.executionService.listResourcesForJobId(jobId);
+        const orphanedExIds = await this.executionService.listExIdsForJobId(jobId);
 
-        if (currentResources.length > 0) {
-            const exIds = new Set<string>();
-            for (const resource of currentResources.flat()) {
-                const exId = resource.metadata.labels?.['teraslice.terascope.io/exId'];
-                if (exId) exIds.add(exId);
-            }
+        if (orphanedExIds.length > 0) {
             throw new TSError(
-                `There are orphaned resources for job: ${jobId}, exId: ${Array.from(exIds).join(', ')}. `
-                + 'Please wait for Kubernetes to clean up orphaned resources.',
+                `There are orphaned resources for job: ${jobId}, exId: ${orphanedExIds.join(', ')}. `
+                + 'Please wait for them to shut down.',
                 { statusCode: 409 }
             );
         }
@@ -300,23 +294,15 @@ export class JobsService {
             });
         }
 
-        // This will return any orphaned resources in k8s clustering
-        // or an empty array in native clustering
-        const currentResources = await this.executionService.listResourcesForJobId(jobId);
+        // exIds of any k8s resources or native processes left over from earlier executions
+        const orphanedExIds = await this.executionService.listExIdsForJobId(jobId);
 
-        if (currentResources.length > 0) {
-            const flattenedResources = currentResources.flat();
-            const exIdsSet = new Set<string>();
-            for (const resource of flattenedResources) {
-                if (resource.metadata.labels) {
-                    exIdsSet.add(resource.metadata.labels['teraslice.terascope.io/exId']);
-                }
-            }
-            const exIdsArr = Array.from(exIdsSet);
-            const exIdsString = exIdsArr.join(', ');
-            this.logger.info(`There are orphaned resources for job: ${jobId}, exId: ${exIdsString}.\n`
-                + 'Removing resources before job deletion.');
-            await Promise.all(exIdsArr
+        if (orphanedExIds.length > 0) {
+            this.logger.info(
+                `There are orphaned resources for job: ${jobId}, exId: ${orphanedExIds.join(', ')}.\n`
+                + 'Removing resources before job deletion.'
+            );
+            await Promise.all(orphanedExIds
                 .map((exId) => this.executionService.stopExecution(exId, { force: true }))
             );
         }

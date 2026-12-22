@@ -1,18 +1,23 @@
+import { createRequire } from 'node:module';
 import {
     TSError, logError, get,
     cloneDeep, pRetry, Logger
 } from '@terascope/core-utils';
 import type { Context, ExecutionConfig } from '@terascope/job-components';
-import { ClusterState } from '@terascope/types';
+import { ClusterState, Teraslice } from '@terascope/types';
 import { makeLogger } from '../../../../../workers/helpers/terafoundation.js';
 import { gen } from './k8sState.js';
 import { K8s } from './k8s.js';
-import { getRetryConfig } from './utils.js';
+import { convertToTSResourceList, getRetryConfig } from './utils.js';
 import { StopExecutionOptions } from '../../../interfaces.js';
 import { ResourceType } from './interfaces.js';
 import { K8sJobResource } from './k8sJobResource.js';
 import { K8sServiceResource } from './k8sServiceResource.js';
 import { K8sDeploymentResource } from './k8sDeploymentResource.js';
+
+const k8sClientVersion: string = 'v' + createRequire(import.meta.url)(
+    '@kubernetes/client-node/package.json'
+).version;
 
 /*
  Execution Life Cycle for _status
@@ -62,22 +67,52 @@ export class KubernetesClusterBackendV2 {
     }
 
     /**
-     * Creates clusterState by iterating over all k8s pods matching both labels
+     * The result of the last k8s API check, and the k8s server and client
+     * versions. disconnected_since, disconnected_seconds and last_error are
+     * null while connected.
+     */
+    getConnectionStatus(): Teraslice.Api.V2.KubernetesStatus {
+        const {
+            connected, disconnectedSince, lastConnectionError, lastCheckedAt, serverVersion
+        } = this.k8s;
+        const outage = connected || !disconnectedSince
+            ? { disconnected_since: null, disconnected_seconds: null }
+            : {
+                disconnected_since: disconnectedSince.toISOString(),
+                disconnected_seconds: Math.floor((Date.now() - disconnectedSince.getTime()) / 1000),
+            };
+
+        return {
+            connected,
+            ...outage,
+            last_error: lastConnectionError,
+            last_checked: lastCheckedAt?.toISOString() ?? null,
+            server_version: serverVersion,
+            client_version: k8sClientVersion,
+        };
+    }
+
+    /**
+     * Updates clusterState from the k8s pods matching both labels
      *   app.kubernetes.io/name=teraslice
      *   app.kubernetes.io/instance=${clusterNameLabel}
-     * @constructor
-     * @return      {Promise} void
+     * Also sets k8s.connected. If the request fails, the last known cluster
+     * state is kept; k8s logs the failure only when the connection drops or
+     * its root cause changes. Never rejects.
+     * @return {Promise<void>}
      */
     private async _getClusterState() {
-        return this.k8s.list(`app.kubernetes.io/name=teraslice,app.kubernetes.io/instance=${this.clusterNameLabel}`, 'pods')
-            .then((tsPodList) => gen(tsPodList, this.clusterState))
-            .catch((err) => {
-                // TODO: We might need to do more here.  I think it's OK to just
-                // log though.  This only gets used to show slicer info through
-                // the API.  We wouldn't want to disrupt the cluster master
-                // for rare failures to reach the k8s API.
-                logError(this.logger, err, 'Error listing teraslice pods in k8s');
-            });
+        const podList = await this.k8s.tryListPods(
+            `app.kubernetes.io/name=teraslice,app.kubernetes.io/instance=${this.clusterNameLabel}`
+        );
+
+        if (podList === null) return;
+
+        try {
+            gen(convertToTSResourceList(podList), this.clusterState);
+        } catch (err) {
+            logError(this.logger, err, 'Error building the cluster state from k8s pods');
+        }
     }
 
     /**
@@ -227,34 +262,39 @@ export class KubernetesClusterBackendV2 {
     }
 
     /**
-     * Returns a list of all k8s resources associated with a job ID
+     * Returns the unique execution IDs of all k8s resources associated with a job ID
      * @param {string}         jobId   The job ID of the job to list associated resources
-     * @returns {Array<TSPod[] | TSDeployment[] | TSService[]
-     *  | TSJob[] | TSReplicaSet[]>}
+     * @returns {string[]}     The exIds labeled on those resources
      */
-    async listResourcesForJobId(jobId: string) {
-        const resources = [];
+    async listExIdsForJobId(jobId: string): Promise<string[]> {
+        const exIds = new Set<string>();
         const resourceTypes: ResourceType[] = ['pods', 'deployments', 'services', 'jobs', 'replicasets'];
 
         for (const type of resourceTypes) {
             const list = await this.k8s.list(`teraslice.terascope.io/jobId=${jobId}`, type);
-            if (list.items.length > 0) {
-                resources.push(list.items);
+            for (const resource of list.items) {
+                const exId = resource.metadata.labels?.['teraslice.terascope.io/exId'];
+                if (exId) exIds.add(exId);
             }
         }
 
-        return resources;
+        return Array.from(exIds);
     }
 
     async initialize() {
-        this._getClusterState();
         this.logger.info('kubernetesV2 clustering initializing');
+        const { node_state_interval } = this.context.sysconfig.teraslice;
+
+        await this._getClusterState();
+        if (!this.k8s.connected) {
+            this.logger.warn(`continuing startup without the k8s API, checking again every ${node_state_interval}ms`);
+        }
 
         // Periodically update cluster state, update period controlled by:
         //  context.sysconfig.teraslice.node_state_interval
         this.clusterStateInterval = setInterval(() => {
             this.logger.trace('cluster_master requesting cluster state update.');
             this._getClusterState();
-        }, this.context.sysconfig.teraslice.node_state_interval);
+        }, node_state_interval);
     }
 }

@@ -8,7 +8,8 @@ import type { AnyRouteDef } from '../../../../utils/v2-routes.js';
  */
 export function generateV2Root(
     routes: readonly AnyRouteDef[],
-    cluster: Teraslice.Api.V2.ClusterInfo
+    cluster: Teraslice.Api.V2.ClusterInfo,
+    kubernetes: Teraslice.Api.V2.KubernetesStatus | null
 ): Teraslice.Api.V2.RootDocument {
     const links: Teraslice.Api.V2.RootDocument['links'] = {
         self: '/v2',
@@ -34,6 +35,7 @@ export function generateV2Root(
         meta: {
             description: 'Teraslice V2 API. links lists the available routes. Request and response details are in the OpenAPI spec.',
             cluster,
+            kubernetes,
         },
         links,
     };

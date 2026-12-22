@@ -301,7 +301,7 @@ export function createV2Registry(
         node_version: process.version,
         platform: api.context.platform,
         teraslice_version: `v${terasliceVersion}`
-    }));
+    }, api.clusterService.getConnectionStatus()));
 
     registry.get('/cluster/state', {
         operationId: 'getClusterState',

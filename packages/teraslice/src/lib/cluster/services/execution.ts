@@ -402,7 +402,17 @@ export class ExecutionService {
             this.logger.info(`force stopping execution ${exId}...`, withoutNil(options));
         }
 
-        await this.clusterService.stopExecution(exId, options);
+        // TODO: Handle a failure here better. https://github.com/terascope/teraslice/issues/4635
+        try {
+            await this.clusterService.stopExecution(exId, options);
+        } catch (err) {
+            if (this.isNative || options.force) throw err;
+            // another stop without force returns early on the "stopping" status
+            throw new TSError(err, {
+                reason: `Execution ${exId} was left in "stopping" and its k8s resources may still be running, `
+                    + 'stop it again with force=true'
+            });
+        }
         // we are kicking this off in the background, not part of the promise chain
         this.waitForExecutionStatus(exId);
     }
@@ -620,7 +630,7 @@ export class ExecutionService {
                 const error = new TSError(err, {
                     reason: msg
                 });
-                this.logger.warn(msg);
+                this.logger.warn(error, msg);
 
                 try {
                     await this.executionStorage.setStatus(
@@ -629,8 +639,8 @@ export class ExecutionService {
                         this.executionStorage.executionMetaData(null, getFullErrorStack(error))
                     );
                 } catch (failedErr) {
-                    this.logger.error(new TSError(err, {
-                        reason: 'Failure to set execution status to failed after provision failed'
+                    logError(this.logger, new TSError(failedErr, {
+                        reason: `Failure to set execution ${execution.ex_id} status to failed after provision failed`
                     }));
                 }
 
@@ -644,7 +654,15 @@ export class ExecutionService {
                     // Calling delete on the worker deployment that doesn't
                     // exist is OK.
                     this.logger.warn(`Calling stopExecution on execution: ${execution.ex_id} to clean up k8s resources.`);
-                    await this.clusterService.stopExecution(execution.ex_id);
+                    try {
+                        await this.clusterService.stopExecution(execution.ex_id);
+                    } catch (stopErr) {
+                        // nothing awaits the allocator, so an error thrown here
+                        // would be an unhandled rejection and exit the process
+                        logError(this.logger, new TSError(stopErr, {
+                            reason: `Failed to clean up k8s resources for execution ${execution.ex_id}, some may still exist`
+                        }));
+                    }
                 }
             } finally {
                 allocatingExecution = false;
@@ -681,7 +699,7 @@ export class ExecutionService {
         }
     }
 
-    async listResourcesForJobId(jobId: string) {
-        return this.clusterService.listResourcesForJobId(jobId);
+    async listExIdsForJobId(jobId: string) {
+        return this.clusterService.listExIdsForJobId(jobId);
     }
 }

@@ -2,8 +2,9 @@ import {
     V1Deployment, V1Job, V1Pod,
     V1ReplicaSet, V1Service, V1Status
 } from '@kubernetes/client-node';
+import { jest } from '@jest/globals';
 import nock from 'nock';
-import { debugLogger } from '@terascope/core-utils';
+import { debugLogger, TSError } from '@terascope/core-utils';
 import { K8s } from '../../../../../../../../src/lib/cluster/services/cluster/backends/kubernetesV2/k8s.js';
 
 const logger = debugLogger('k8s-v2-spec');
@@ -179,6 +180,329 @@ describe('k8s', () => {
     it('can get the "default" namespace', async () => {
         const namespaces = await k8s.getNamespaces();
         expect(namespaces.items[0].metadata?.name).toEqual('default');
+    });
+
+    describe('->tryListPods', () => {
+        const podsPath = '/api/v1/namespaces/default/pods';
+        const podList = { kind: 'PodList', items: [] };
+        const selector = 'app=teraslice';
+        const list = () => k8s.tryListPods(selector);
+
+        let warnSpy: jest.SpiedFunction<typeof logger.warn>;
+        let versionScope: nock.Scope;
+
+        beforeEach(() => {
+            warnSpy = jest.spyOn(logger, 'warn');
+            versionScope = nock(_url)
+                .get('/version')
+                .reply(200, { major: '1', minor: '31', gitVersion: 'v1.31.2' })
+                .persist();
+        });
+
+        afterEach(() => {
+            jest.restoreAllMocks();
+        });
+
+        it('returns the pods and sets connected when the request succeeds', async () => {
+            const scope = nock(_url)
+                .get(podsPath)
+                .query({ labelSelector: selector })
+                .reply(200, { kind: 'PodList', items: [testPod1] });
+
+            const result = await list();
+
+            expect(result?.items[0].metadata?.name).toBe('testPod1');
+            expect(scope.isDone()).toBe(true);
+            expect(k8s.connected).toBe(true);
+            expect(k8s.lastConnectionError).toBeNull();
+        });
+
+        it('retries on a server error and then sets connected', async () => {
+            const scope = nock(_url)
+                .get(podsPath)
+                .query({ labelSelector: selector })
+                .reply(503, { kind: 'Status', code: 503 })
+                .get(podsPath)
+                .query({ labelSelector: selector })
+                .reply(200, podList);
+
+            await expect(list()).resolves.toEqual(podList);
+            expect(scope.isDone()).toBe(true);
+            expect(k8s.connected).toBe(true);
+        });
+
+        it('returns null and sets disconnected after exhausting retries', async () => {
+            nock(_url)
+                .get(podsPath)
+                .query({ labelSelector: selector })
+                .times(2)
+                .reply(503, { kind: 'Status', code: 503 });
+            const spy = jest.spyOn(k8s.k8sCoreV1Api, 'listNamespacedPod');
+
+            await expect(list()).resolves.toBeNull();
+            expect(spy).toHaveBeenCalledTimes(2);
+            expect(k8s.connected).toBe(false);
+            expect(k8s.lastConnectionError).toMatch(/^HTTP-Code: 503/);
+            expect(k8s.disconnectedSince).toBeInstanceOf(Date);
+            expect(warnSpy).toHaveBeenCalledTimes(1);
+        });
+
+        it('warns with the network error cause', async () => {
+            // the shape undici's fetch rejects with when a connection times out
+            const timeout = Object.assign(
+                new Error('Connect Timeout Error (attempted address: 10.96.0.1:443, timeout: 10000ms)'),
+                { code: 'UND_ERR_CONNECT_TIMEOUT' }
+            );
+            jest.spyOn(k8s.k8sCoreV1Api, 'listNamespacedPod')
+                .mockRejectedValue(new TypeError('fetch failed', { cause: timeout }));
+
+            await expect(list()).resolves.toBeNull();
+            expect(warnSpy).toHaveBeenCalledWith(
+                'Unable to reach k8s API at http://mock.kube.api in namespace default: '
+                + 'UND_ERR_CONNECT_TIMEOUT: Connect Timeout Error '
+                + '(attempted address: 10.96.0.1:443, timeout: 10000ms)'
+            );
+        });
+
+        it('warns with the response status on a 403', async () => {
+            nock(_url)
+                .get(podsPath)
+                .query({ labelSelector: selector })
+                .reply(403, { kind: 'Status', code: 403 });
+
+            await expect(list()).resolves.toBeNull();
+            const [msg] = warnSpy.mock.calls[0];
+            expect(msg).toMatch(
+                /^k8s API at http:\/\/mock\.kube\.api denied access to namespace default \(403\): HTTP-Code: 403/
+            );
+        });
+
+        it('warns about the credentials on a 401', async () => {
+            nock(_url)
+                .get(podsPath)
+                .query({ labelSelector: selector })
+                .reply(401, { kind: 'Status', code: 401 });
+
+            await expect(list()).resolves.toBeNull();
+            const [msg] = warnSpy.mock.calls[0];
+            expect(msg).toMatch(/^k8s API at http:\/\/mock\.kube\.api rejected the credentials \(401\)/);
+        });
+
+        it.each([401, 403])('does not retry on a %i response', async (code) => {
+            nock(_url)
+                .get(podsPath)
+                .query({ labelSelector: selector })
+                .times(2)
+                .reply(code, { kind: 'Status', code });
+            const spy = jest.spyOn(k8s.k8sCoreV1Api, 'listNamespacedPod');
+
+            await expect(list()).resolves.toBeNull();
+            expect(spy).toHaveBeenCalledTimes(1);
+            expect(k8s.connected).toBe(false);
+        });
+
+        it('goes back to connected on the next successful request', async () => {
+            nock(_url)
+                .get(podsPath)
+                .query({ labelSelector: selector })
+                .reply(403, { kind: 'Status', code: 403 })
+                .get(podsPath)
+                .query({ labelSelector: selector })
+                .reply(200, podList);
+
+            await expect(list()).resolves.toBeNull();
+            await expect(list()).resolves.toEqual(podList);
+            expect(k8s.connected).toBe(true);
+            expect(k8s.lastConnectionError).toBeNull();
+        });
+
+        it('fetches the server version on the first success only', async () => {
+            nock(_url)
+                .get(podsPath)
+                .query({ labelSelector: selector })
+                .times(2)
+                .reply(200, podList);
+            const spy = jest.spyOn(k8s.k8sVersionApi, 'getCode');
+
+            expect(k8s.serverVersion).toBeNull();
+            await list();
+            await list();
+
+            expect(versionScope.isDone()).toBe(true);
+            expect(spy).toHaveBeenCalledTimes(1);
+            expect(k8s.serverVersion).toBe('v1.31.2');
+        });
+
+        it('does not fetch the server version when the pod list fails', async () => {
+            nock(_url)
+                .get(podsPath)
+                .query({ labelSelector: selector })
+                .reply(403, { kind: 'Status', code: 403 });
+            const spy = jest.spyOn(k8s.k8sVersionApi, 'getCode');
+
+            await list();
+
+            expect(spy).not.toHaveBeenCalled();
+            expect(k8s.serverVersion).toBeNull();
+        });
+
+        it('stays connected when the server version request fails', async () => {
+            nock(_url)
+                .get(podsPath)
+                .query({ labelSelector: selector })
+                .reply(200, podList);
+            jest.spyOn(k8s.k8sVersionApi, 'getCode').mockRejectedValue(new Error('HTTP-Code: 403'));
+
+            await expect(list()).resolves.toEqual(podList);
+
+            expect(k8s.connected).toBe(true);
+            expect(k8s.serverVersion).toBeNull();
+            expect(warnSpy).not.toHaveBeenCalled();
+        });
+    });
+
+    describe('connection state', () => {
+        const networkError = new TypeError('fetch failed', {
+            cause: Object.assign(new Error('connect ECONNREFUSED 10.96.0.1:443'), { code: 'ECONNREFUSED' })
+        });
+        const apiError = (code: number) => Object.assign(
+            new Error(`HTTP-Code: ${code}`), { code }
+        );
+
+        let infoSpy: jest.SpiedFunction<typeof logger.info>;
+        let warnSpy: jest.SpiedFunction<typeof logger.warn>;
+
+        beforeEach(() => {
+            infoSpy = jest.spyOn(logger, 'info');
+            warnSpy = jest.spyOn(logger, 'warn');
+        });
+
+        afterEach(() => {
+            jest.restoreAllMocks();
+        });
+
+        it('starts disconnected with no error', () => {
+            expect(k8s.connected).toBe(false);
+            expect(k8s.lastConnectionError).toBeNull();
+        });
+
+        it('logs once when connected and not again while connected', () => {
+            k8s.markConnected();
+            k8s.markConnected();
+
+            expect(k8s.connected).toBe(true);
+            expect(infoSpy).toHaveBeenCalledTimes(1);
+            expect(infoSpy).toHaveBeenCalledWith(
+                'connected to k8s API at http://mock.kube.api in namespace default'
+            );
+        });
+
+        it('warns when the first check fails', () => {
+            k8s.markDisconnected(networkError);
+
+            expect(k8s.connected).toBe(false);
+            expect(k8s.lastConnectionError).toBe('connect ECONNREFUSED 10.96.0.1:443');
+            expect(warnSpy).toHaveBeenCalledTimes(1);
+            expect(warnSpy).toHaveBeenCalledWith(
+                'Unable to reach k8s API at http://mock.kube.api in namespace default: '
+                + 'connect ECONNREFUSED 10.96.0.1:443'
+            );
+        });
+
+        it('logs only when the flag changes', () => {
+            k8s.markConnected();
+            k8s.markDisconnected(networkError);
+            k8s.markDisconnected(networkError);
+            k8s.markConnected();
+            k8s.markConnected();
+
+            expect(warnSpy).toHaveBeenCalledTimes(1);
+            expect(infoSpy).toHaveBeenCalledTimes(2);
+            expect(infoSpy).toHaveBeenLastCalledWith(
+                'reconnected to k8s API at http://mock.kube.api in namespace default'
+            );
+            expect(k8s.connected).toBe(true);
+            expect(k8s.lastConnectionError).toBeNull();
+        });
+
+        it('warns again when the root cause changes while disconnected', () => {
+            k8s.markDisconnected(networkError);
+            k8s.markDisconnected(apiError(403));
+            k8s.markDisconnected(apiError(403));
+
+            expect(warnSpy).toHaveBeenCalledTimes(2);
+            expect(warnSpy.mock.calls[1][0]).toContain('(403)');
+            expect(k8s.lastConnectionError).toBe('HTTP-Code: 403');
+        });
+
+        it('names bad credentials on a 401', () => {
+            k8s.markDisconnected(apiError(401));
+
+            const [msg] = warnSpy.mock.calls[0];
+            expect(msg).toMatch(/^k8s API at http:\/\/mock\.kube\.api rejected the credentials \(401\)/);
+            expect(msg).toContain('without a restart');
+        });
+
+        it('names missing permissions on a 403', () => {
+            k8s.markDisconnected(apiError(403));
+
+            const [msg] = warnSpy.mock.calls[0];
+            expect(msg).toMatch(/^k8s API at http:\/\/mock\.kube\.api denied access to namespace default \(403\)/);
+            expect(msg).toContain('Role and RoleBinding');
+            expect(msg).toContain('without a restart');
+        });
+
+        it('reads the status code from a wrapping TSError', () => {
+            k8s.markDisconnected(new TSError(apiError(401), { statusCode: 401 }));
+
+            const [msg] = warnSpy.mock.calls[0];
+            expect(msg).toContain('rejected the credentials (401)');
+        });
+
+        it('goes back to connected after a 401 or 403', () => {
+            k8s.markConnected();
+            k8s.markDisconnected(apiError(403));
+            expect(k8s.connected).toBe(false);
+
+            k8s.markConnected();
+            expect(k8s.connected).toBe(true);
+            expect(k8s.lastConnectionError).toBeNull();
+        });
+
+        it('starts with no disconnectedSince', () => {
+            expect(k8s.disconnectedSince).toBeNull();
+        });
+
+        it('sets disconnectedSince when the first check fails', () => {
+            const before = Date.now();
+            k8s.markDisconnected(networkError);
+
+            expect(k8s.disconnectedSince).toBeInstanceOf(Date);
+            expect(k8s.disconnectedSince!.getTime()).toBeGreaterThanOrEqual(before);
+        });
+
+        it('keeps disconnectedSince from the first failure of an outage', () => {
+            k8s.markConnected();
+            k8s.markDisconnected(networkError);
+            const since = k8s.disconnectedSince;
+
+            k8s.markDisconnected(networkError);
+            k8s.markDisconnected(apiError(403));
+
+            expect(k8s.disconnectedSince).toBe(since);
+        });
+
+        it('clears disconnectedSince on reconnect and resets it on the next outage', () => {
+            k8s.markDisconnected(networkError);
+            const firstOutage = k8s.disconnectedSince;
+
+            k8s.markConnected();
+            expect(k8s.disconnectedSince).toBeNull();
+
+            k8s.markDisconnected(networkError);
+            expect(k8s.disconnectedSince).not.toBe(firstOutage);
+            expect(k8s.disconnectedSince).toBeInstanceOf(Date);
+        });
     });
 
     describe('->list', () => {
@@ -528,6 +852,110 @@ describe('k8s', () => {
 
             const response = await k8s.scaleExecution('abcde1234', 2, 'remove');
             expect(response.spec?.replicas).toEqual(3);
+        });
+    });
+
+    describe('request failure messages', () => {
+        const rootCause = 'connect ECONNREFUSED 10.96.0.1:443';
+        const networkError = new TypeError('fetch failed', {
+            cause: Object.assign(new Error(rootCause), { code: 'ECONNREFUSED' })
+        });
+        const badRequest = Object.assign(new Error('HTTP-Code: 400'), { code: 400 });
+        const likelyCause = 'which is the likely cause';
+
+        const requests: [string, (err: Error) => Promise<unknown>][] = [
+            ['list',
+                (err) => {
+                    jest.spyOn(k8s.k8sCoreV1Api, 'listNamespacedPod').mockRejectedValue(err);
+                    return k8s.list('app=teraslice', 'pods');
+                }],
+            ['post',
+                (err) => {
+                    jest.spyOn(k8s.k8sBatchV1Api, 'createNamespacedJob').mockRejectedValue(err);
+                    return k8s.post(job);
+                }],
+            ['patch',
+                (err) => {
+                    jest.spyOn(k8s.k8sAppsV1Api, 'patchNamespacedDeployment').mockRejectedValue(err);
+                    return k8s.patch({}, 'test1');
+                }],
+            ['delete',
+                (err) => {
+                    jest.spyOn(k8s.k8sCoreV1Api, 'deleteNamespacedPod').mockRejectedValue(err);
+                    return k8s.delete('test1', 'pods');
+                }],
+        ];
+
+        async function getError(promise: Promise<unknown>): Promise<Error> {
+            return promise.then(
+                () => {
+                    throw new Error('expected the request to fail');
+                },
+                (err) => err
+            );
+        }
+
+        afterEach(() => {
+            jest.restoreAllMocks();
+        });
+
+        describe.each(requests)('->%s', (_name, request) => {
+            it('names the lost connection as the likely cause while disconnected', async () => {
+                k8s.markDisconnected(networkError);
+
+                const { message } = await getError(request(networkError));
+
+                expect(message).toContain(
+                    `${rootCause}. The k8s API has been unavailable since `
+                    + `${k8s.disconnectedSince?.toISOString()}, ${likelyCause}. `
+                    + 'See meta.kubernetes in GET /v2 for its current status'
+                );
+            });
+
+            it('does not blame the connection when k8s rejected the request', async () => {
+                k8s.markDisconnected(networkError);
+
+                const { message } = await getError(request(badRequest));
+
+                expect(message).toContain('HTTP-Code: 400');
+                expect(message).not.toContain(likelyCause);
+            });
+
+            it('gives only the root cause while connected', async () => {
+                k8s.markConnected();
+
+                const { message } = await getError(request(networkError));
+
+                expect(message).toContain(rootCause);
+                expect(message).not.toContain(likelyCause);
+            });
+        });
+
+        it('keeps the likely cause when a TSError truncates a large manifest', async () => {
+            k8s.markDisconnected(networkError);
+            jest.spyOn(k8s.k8sBatchV1Api, 'createNamespacedJob').mockRejectedValue(networkError);
+            const largeJob = Object.assign(new V1Job(), job, {
+                metadata: { ...job.metadata, annotations: { large: 'x'.repeat(5000) } }
+            });
+
+            const err = await getError(k8s.post(largeJob));
+            const { message } = new TSError(err, { reason: 'Failed to provision execution' });
+
+            expect(message.length).toBeLessThan(err.message.length);
+            expect(message).toContain(likelyCause);
+        });
+
+        it('does not blame the connection when there is no deployment to scale', async () => {
+            k8s.markDisconnected(networkError);
+            nock(_url)
+                .get('/apis/apps/v1/namespaces/default/deployments')
+                .query(true)
+                .reply(200, { kind: 'DeploymentList', items: [] });
+
+            const { message } = await getError(k8s.scaleExecution('abcde1234', 2, 'set'));
+
+            expect(message).toContain('was not found');
+            expect(message).not.toContain(likelyCause);
         });
     });
 

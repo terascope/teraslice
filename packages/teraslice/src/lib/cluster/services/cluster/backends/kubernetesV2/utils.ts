@@ -3,7 +3,7 @@ import path from 'node:path';
 // @ts-expect-error
 import barbe from 'barbe';
 import * as k8s from '@kubernetes/client-node';
-import { isTest } from '@terascope/core-utils';
+import { isTest, isTSError } from '@terascope/core-utils';
 import * as i from './interfaces.js';
 
 const MAX_RETRIES = isTest ? 2 : 3;
@@ -64,6 +64,44 @@ export function getRetryConfig() {
         retries: MAX_RETRIES,
         delay: RETRY_DELAY
     };
+}
+
+/**
+ * Returns the innermost error. Node's fetch (undici) rejects with a generic
+ * `TypeError: fetch failed` and puts the real reason, such as
+ * `UND_ERR_CONNECT_TIMEOUT` or `ECONNREFUSED`, in `cause`. A TSError, which
+ * pRetry wraps errors in, keeps the original in `getCause()` instead.
+ */
+export function getRootCause(err: unknown): unknown {
+    let root = err;
+    while (root instanceof Error) {
+        const cause = root.cause ?? (isTSError(root) ? root.getCause?.() : undefined);
+        if (!(cause instanceof Error)) break;
+        root = cause;
+    }
+    return root;
+}
+
+/**
+ * Whether a failed k8s request could be due to a lost connection. False if
+ * k8s sent an HTTP response, except for 401, 403 and 5xx, which also count
+ * as disconnected in the periodic connection check.
+ */
+export function isConnectionFailure(err: unknown): boolean {
+    const code = (getRootCause(err) as { code?: unknown } | null | undefined)?.code;
+    if (typeof code !== 'number') return true;
+    return code === 401 || code === 403 || code >= 500;
+}
+
+/** Describes the root cause of an error, with its code if it has one. */
+export function describeRootCause(err: unknown): string {
+    const root = getRootCause(err);
+    if (!(root instanceof Error)) return String(root);
+
+    const code = (root as Error & { code?: unknown }).code;
+    const { message } = root;
+    if (code == null || message.includes(String(code))) return message;
+    return `${code}: ${message}`;
 }
 
 export function isDeployment(resource: i.K8sResource): resource is k8s.V1Deployment {
