@@ -66,6 +66,24 @@ export function getRetryConfig() {
     };
 }
 
+/**
+ * Describes the innermost error in a `.cause` chain. Node's fetch (undici)
+ * rejects with a generic `TypeError: fetch failed` and puts the real reason,
+ * such as `UND_ERR_CONNECT_TIMEOUT` or `ECONNREFUSED`, in `cause`.
+ */
+export function describeRootCause(err: unknown): string {
+    let root = err;
+    while (root instanceof Error && root.cause instanceof Error) {
+        root = root.cause;
+    }
+    if (!(root instanceof Error)) return String(root);
+
+    const code = (root as Error & { code?: unknown }).code;
+    const { message } = root;
+    if (code == null || message.includes(String(code))) return message;
+    return `${code}: ${message}`;
+}
+
 export function isDeployment(resource: i.K8sResource): resource is k8s.V1Deployment {
     return resource instanceof k8s.V1Deployment;
 }

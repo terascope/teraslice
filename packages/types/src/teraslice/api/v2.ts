@@ -100,6 +100,35 @@ export const ClusterInfoSchema = z.object({
 }).meta({ id: 'ClusterInfo' });
 export type ClusterInfo = z.output<typeof ClusterInfoSchema>;
 
+/**
+ * The result of the last k8s API check and the k8s versions, the
+ * `meta.kubernetes` of the root document
+ */
+export const KubernetesStatusSchema = z.object({
+    connected: z.boolean()
+        .meta({ description: 'Whether the last k8s API check, run every node_state_interval, succeeded' }),
+    disconnected_since: z.string().nullable()
+        .meta({ description: 'ISO 8601 time of the first failed check in the current outage; null while connected' }),
+    disconnected_seconds: z.number().int()
+        .nullable()
+        .meta({ description: 'Seconds since disconnected_since; null while connected' }),
+    last_error: z.string().nullable()
+        .meta({
+            description: 'The root cause of the last failed check, e.g. "connect ECONNREFUSED 10.96.0.1:443"; '
+                + 'null while connected'
+        }),
+    last_checked: z.string().nullable()
+        .meta({ description: 'ISO 8601 time of the last check, whatever its result; null before the first' }),
+    server_version: z.string().nullable()
+        .meta({
+            description: 'The k8s server version, e.g. "v1.31.2", fetched each time the connection comes up; '
+                + 'the last known value while disconnected, null until the first successful fetch'
+        }),
+    client_version: z.string()
+        .meta({ description: 'The @kubernetes/client-node version Teraslice uses, e.g. "v2.0.2"' }),
+}).meta({ id: 'KubernetesStatus' });
+export type KubernetesStatus = z.output<typeof KubernetesStatusSchema>;
+
 /** A JSON:API link object, `title` and `type` are optional hints for humans and clients */
 export const LinkObjectSchema = z.object({
     href: z.string(),
@@ -117,6 +146,8 @@ export const RootDocumentSchema = z.object({
     meta: z.object({
         description: z.string(),
         cluster: ClusterInfoSchema,
+        kubernetes: KubernetesStatusSchema.nullable()
+            .meta({ description: 'kubernetesV2 only; null on native' }),
     }),
     links: z.object({
         self: z.string(),

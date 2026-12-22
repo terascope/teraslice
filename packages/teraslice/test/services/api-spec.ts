@@ -185,6 +185,22 @@ describe('HTTP API', () => {
         });
     });
 
+    describe('GET /v1/cluster/state', () => {
+        beforeAll(() => {
+            context.services.clusterService.getClusterState = () => ({ node1: { active: [] } });
+        });
+
+        it('should return the cluster state', async () => {
+            const response = await got(`${baseUrl}/v1/cluster/state`, {
+                responseType: 'json',
+                throwHttpErrors: false
+            });
+
+            expect(response.statusCode).toEqual(200);
+            expect(response.body).toEqual({ node1: { active: [] } });
+        });
+    });
+
     describe('GET /jobs/:jobId/tap and /ex/:exId/tap', () => {
         const exId = 'some-ex-id';
         const tapResults = {

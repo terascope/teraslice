@@ -10,18 +10,13 @@ describe('JobsService', () => {
     const newExecution = { job_id: jobId, ex_id: 'ex-1' };
     const terminalStatuses = ['stopped', 'failed', 'completed', 'rejected', 'terminated'];
 
-    /** a k8s resource labeled with the execution that owns it */
-    function k8sResource(exId?: string) {
-        return { metadata: { labels: exId ? { 'teraslice.terascope.io/exId': exId } : {} } };
-    }
-
     function setup({
         activeExecution,
-        resources = [],
+        orphanedExIds = [],
         deleted = false,
     }: {
         activeExecution?: Record<string, any>;
-        resources?: any[][];
+        orphanedExIds?: string[];
         deleted?: boolean;
     } = {}) {
         const context = new TestContext('jobs-service') as any;
@@ -44,7 +39,7 @@ describe('JobsService', () => {
         } as any;
 
         const executionService = {
-            listResourcesForJobId: jest.fn(async () => resources),
+            listExIdsForJobId: jest.fn(async () => orphanedExIds),
             createExecutionContext: jest.fn(async () => newExecution),
             recoverExecution: jest.fn(async () => newExecution),
         };
@@ -84,21 +79,16 @@ describe('JobsService', () => {
                 message: `Job ${jobId} has an active execution ex-0 (status: "running"), `
                     + 'cannot have the same job concurrently running'
             });
-            expect(executionService.listResourcesForJobId).not.toHaveBeenCalled();
+            expect(executionService.listExIdsForJobId).not.toHaveBeenCalled();
         });
 
         it('should throw a 409 listing each execution that has leftover k8s resources', async () => {
-            const { service } = setup({
-                resources: [
-                    [k8sResource('ex-0'), k8sResource('ex-0')],
-                    [k8sResource('ex-9'), k8sResource()],
-                ]
-            });
+            const { service } = setup({ orphanedExIds: ['ex-0', 'ex-9'] });
 
             await expect(service.assertJobCanRun(jobId)).rejects.toMatchObject({
                 statusCode: 409,
                 message: `There are orphaned resources for job: ${jobId}, exId: ex-0, ex-9. `
-                    + 'Please wait for Kubernetes to clean up orphaned resources.'
+                    + 'Please wait for them to shut down.'
             });
         });
     });
@@ -113,7 +103,7 @@ describe('JobsService', () => {
 
         it.each([
             ['an active execution', { activeExecution: { ex_id: 'ex-0', _status: 'running' } }],
-            ['leftover k8s resources', { resources: [[k8sResource('ex-0')]] }],
+            ['leftover k8s resources', { orphanedExIds: ['ex-0'] }],
         ])('should throw a 409 and not create an execution when the job has %s', async (_, options) => {
             const { service, executionService } = setup(options);
 
@@ -136,7 +126,7 @@ describe('JobsService', () => {
 
         it.each([
             ['an active execution', { activeExecution: { ex_id: 'ex-0', _status: 'running' } }],
-            ['leftover k8s resources', { resources: [[k8sResource('ex-0')]] }],
+            ['leftover k8s resources', { orphanedExIds: ['ex-0'] }],
         ])('should throw a 409 and not store an execution when the job has %s', async (_, options) => {
             const { service, executionService } = setup(options);
 

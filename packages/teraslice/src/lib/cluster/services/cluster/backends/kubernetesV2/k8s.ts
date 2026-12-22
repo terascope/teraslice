@@ -1,10 +1,10 @@
 import {
-    TSError, get, isEmpty,
+    TSError, get, getErrorStatusCode, isEmpty,
     pDelay, pRetry, Logger
 } from '@terascope/core-utils';
 import * as k8s from '@kubernetes/client-node';
 import {
-    convertToTSResource, convertToTSResourceList, getRetryConfig,
+    convertToTSResource, convertToTSResourceList, describeRootCause, getRetryConfig,
     isDeployment, isJob, isPod,
     isReplicaSet, isService, isTSPod
 } from './utils.js';
@@ -18,6 +18,23 @@ export class K8s {
     k8sAppsV1Api: k8s.AppsV1Api;
     k8sBatchV1Api: k8s.BatchV1Api;
     k8sCoreV1Api: k8s.CoreV1Api;
+    k8sVersionApi: k8s.VersionApi;
+    /**
+     * The k8s server's gitVersion, e.g. "v1.31.2". Fetched each time the
+     * connection comes up, kept while disconnected, null until the first
+     * successful fetch.
+     */
+    serverVersion: string | null = null;
+    /** Whether the last check of the k8s API succeeded. */
+    connected = false;
+    /** Root cause of the last failed check, null while connected. */
+    lastConnectionError: string | null = null;
+    /** Time of the first failed check in the current outage, null while connected. */
+    disconnectedSince: Date | null = null;
+    /** Time of the last check, whatever its result, null before the first. */
+    lastCheckedAt: Date | null = null;
+    /** False until the first markConnected or markDisconnected call. */
+    private connectionChecked = false;
 
     constructor(
         logger: Logger,
@@ -42,6 +59,7 @@ export class K8s {
         this.k8sAppsV1Api = this.kc.makeApiClient(k8s.AppsV1Api);
         this.k8sBatchV1Api = this.kc.makeApiClient(k8s.BatchV1Api);
         this.k8sCoreV1Api = this.kc.makeApiClient(k8s.CoreV1Api);
+        this.k8sVersionApi = this.kc.makeApiClient(k8s.VersionApi);
     }
 
     /**
@@ -59,6 +77,143 @@ export class K8s {
             throw error;
         }
         return namespaces;
+    }
+
+    /**
+     * Records a successful k8s API check. Logs only when the connection
+     * is first made or comes back after a failure.
+     */
+    markConnected(): void {
+        if (!this.connected) {
+            const server = this.kc.getCurrentCluster()?.server;
+            const verb = this.connectionChecked ? 'reconnected' : 'connected';
+            this.logger.info(`${verb} to k8s API at ${server} in namespace ${this.defaultNamespace}`);
+        }
+        this.connected = true;
+        this.connectionChecked = true;
+        this.lastConnectionError = null;
+        this.disconnectedSince = null;
+        this.lastCheckedAt = new Date();
+    }
+
+    /**
+     * Records a failed k8s API check. Logs a warning only when the
+     * connection drops, when the first check fails, or when the root
+     * cause differs from the last failure's.
+     * A 401 or 403 counts as disconnected, the same as a network error:
+     * RBAC is checked on every request and the in-cluster token is
+     * re-read periodically, so the next successful check clears it.
+     */
+    markDisconnected(err: unknown): void {
+        const rootCause = describeRootCause(err);
+        if (
+            this.connected
+            || !this.connectionChecked
+            || rootCause !== this.lastConnectionError
+        ) {
+            this.logger.warn(this._describeConnectionFailure(err, rootCause));
+        }
+        this.connected = false;
+        this.connectionChecked = true;
+        this.lastConnectionError = rootCause;
+        this.lastCheckedAt = new Date();
+        this.disconnectedSince ??= this.lastCheckedAt;
+    }
+
+    /**
+     * Throws a 503 if the last k8s API check failed, so callers fail at
+     * once instead of waiting for their own retries to run out.
+     */
+    assertConnected(): void {
+        if (this.connected) return;
+        const cause = this.lastConnectionError ?? 'connection not checked yet';
+        throw new TSError(`k8s API unavailable: ${cause}`, {
+            statusCode: 503
+        });
+    }
+
+    private _describeConnectionFailure(err: unknown, rootCause: string): string {
+        const server = this.kc.getCurrentCluster()?.server;
+        const namespace = this.defaultNamespace;
+        const noRestart = 'The fix usually takes effect without a restart. A restart is needed '
+            + 'only if the service account was recreated or the namespace config is wrong.';
+        const code = getErrorStatusCode(err);
+
+        if (code === 401) {
+            return `k8s API at ${server} rejected the credentials (401): ${rootCause}. `
+                + `Check the service account token. ${noRestart}`;
+        }
+        if (code === 403) {
+            return `k8s API at ${server} denied access to namespace ${namespace} (403): ${rootCause}. `
+                + `Check the Role and RoleBinding for the service account. ${noRestart}`;
+        }
+        return `Unable to reach k8s API at ${server} in namespace ${namespace}: ${rootCause}`;
+    }
+
+    /**
+     * Lists the pods matching the selector in the default namespace and
+     * records whether the k8s API was reachable, the credentials were
+     * accepted, and the service account can list pods there.
+     * Network and server errors are retried; 401 and 403 fail immediately
+     * because retrying will not fix them. The fast-fail covers retries
+     * within this one call only: the next cluster state poll is the retry
+     * after that. Used at startup and by the periodic cluster state poll,
+     * so a failure is logged only when the connection drops or its root
+     * cause changes, not on every poll.
+     * When the connection comes up, at the first success or after a
+     * failure, this also fetches the server version: a cluster can be
+     * upgraded during an outage.
+     * Never rejects. The caller converts the response with
+     * convertToTSResourceList, which can throw on a malformed pod.
+     * @param  {String} selector   kubernetes selector, like 'app=teraslice'
+     * @return {Promise<k8s.V1PodList | null>} the pods, or null if the request failed
+     */
+    async tryListPods(selector: string): Promise<k8s.V1PodList | null> {
+        let lastError: unknown;
+        let result: k8s.V1PodList;
+
+        try {
+            result = await pRetry(async () => {
+                try {
+                    return await this.k8sCoreV1Api.listNamespacedPod({
+                        namespace: this.defaultNamespace,
+                        labelSelector: selector
+                    });
+                } catch (err) {
+                    lastError = err;
+                    if (err?.code === 401 || err?.code === 403) {
+                        throw new TSError(err, {
+                            statusCode: err.code,
+                            retryable: false
+                        });
+                    }
+                    throw err;
+                }
+            }, getRetryConfig());
+        } catch (err) {
+            // lastError is the raw client error: pRetry's wrapper only has
+            // undici's generic "fetch failed" as its root cause
+            this.markDisconnected(lastError ?? err);
+            return null;
+        }
+
+        const wasConnected = this.connected;
+        this.markConnected();
+        if (!wasConnected) await this._fetchServerVersion();
+        return result;
+    }
+
+    /**
+     * Sets serverVersion from GET /version. A failure keeps the last known
+     * value and doesn't affect connected: the pod list decides that.
+     */
+    private async _fetchServerVersion(): Promise<void> {
+        try {
+            const info = await this.k8sVersionApi.getCode();
+            this.serverVersion = info.gitVersion;
+        } catch (err) {
+            this.logger.debug(`unable to get the k8s server version: ${describeRootCause(err)}`);
+        }
     }
 
     /**

@@ -4,6 +4,136 @@ import { TestContext } from '@terascope/job-components';
 import { ExecutionService } from '../../src/lib/cluster/services/execution.js';
 
 describe('ExecutionService', () => {
+    describe('stopExecution', () => {
+        const k8sError = new Error('Request k8s.list of jobs failed: connect ECONNREFUSED');
+
+        function setup(clusterType: string) {
+            const context = new TestContext('execution-service') as any;
+            context.sysconfig.teraslice.cluster_manager_type = clusterType;
+
+            const service = new ExecutionService(context, { clusterMasterServer: {} as any });
+            const setStatus = jest.fn<(...args: any[]) => Promise<any>>();
+            service.executionStorage = {
+                get: async (exId: string) => ({ ex_id: exId, _status: 'running' }),
+                getTerminalStatuses: () => ['completed', 'stopped'],
+                setStatus
+            } as any;
+            service.clusterService = {
+                stopExecution: async () => {
+                    throw k8sError;
+                }
+            } as any;
+
+            return { service, setStatus };
+        }
+
+        it('should say to force stop when a kubernetesV2 stop fails', async () => {
+            const { service, setStatus } = setup('kubernetesV2');
+
+            const promise = service.stopExecution('ex-1', {});
+
+            await expect(promise).rejects.toThrow('stop it again with force=true');
+            await expect(promise).rejects.toThrow(k8sError.message);
+            await expect(promise).rejects.toMatchObject({ statusCode: 500 });
+            expect(setStatus).toHaveBeenCalledWith('ex-1', 'stopping');
+        });
+
+        it.each([
+            ['a forced kubernetesV2 stop', 'kubernetesV2', { force: true }],
+            ['a native stop', 'native', {}],
+        ])('should not change the error of %s', async (_name, clusterType, options) => {
+            const { service } = setup(clusterType);
+
+            await expect(service.stopExecution('ex-1', options)).rejects.toBe(k8sError);
+        });
+
+        it.each(['kubernetesV2', 'native'])('should stop a %s execution once', async (clusterType) => {
+            const { service } = setup(clusterType);
+            const stopExecution = jest.fn<(...args: any[]) => Promise<any>>()
+                .mockResolvedValue(undefined);
+            service.clusterService = { stopExecution } as any;
+            const waitSpy = jest.spyOn(service, 'waitForExecutionStatus').mockResolvedValue(true);
+
+            await service.stopExecution('ex-1', {});
+
+            expect(stopExecution).toHaveBeenCalledTimes(1);
+            expect(waitSpy).toHaveBeenCalledWith('ex-1');
+        });
+    });
+
+    describe('execution allocator', () => {
+        it('should log both errors when a failed allocation can not be saved', async () => {
+            const context = new TestContext('execution-service') as any;
+            const service = new ExecutionService(context, { clusterMasterServer: {} as any });
+            service.executionStorage = {
+                setStatus: async (exId: string, status: string) => {
+                    if (status === 'failed') throw new Error('storage failed');
+                    return { ex_id: exId };
+                },
+                executionMetaData: () => ({})
+            } as any;
+            service.clusterService = {
+                readyForAllocation: () => true,
+                allocateSlicer: async () => {
+                    throw new Error('allocate failed');
+                },
+                stopExecution: async () => {}
+            } as any;
+            const warnSpy = jest.spyOn(service.logger, 'warn').mockImplementation(() => {});
+            const errorSpy = jest.spyOn(service.logger, 'error').mockImplementation(() => {});
+            service.enqueue({ ex_id: 'ex-1' } as any);
+
+            await (service as any)._executionAllocator()();
+
+            expect(warnSpy).toHaveBeenCalledWith(
+                expect.objectContaining({ message: expect.stringContaining('allocate failed') }),
+                'Failed to provision execution ex-1'
+            );
+            expect(errorSpy).toHaveBeenCalledWith(expect.objectContaining({
+                message: expect.stringContaining('storage failed')
+            }));
+        });
+
+        it('should not reject when cleaning up a failed allocation also fails', async () => {
+            const context = new TestContext('execution-service') as any;
+            context.sysconfig.teraslice.cluster_manager_type = 'kubernetesV2';
+
+            const service = new ExecutionService(context, { clusterMasterServer: {} as any });
+            const setStatus = jest.fn<(...args: any[]) => Promise<any>>()
+                .mockImplementation(async (exId) => ({ ex_id: exId }));
+            const allocateSlicer = jest.fn<(...args: any[]) => Promise<any>>()
+                .mockRejectedValue(new Error('allocate failed'));
+            const stopExecution = jest.fn<(...args: any[]) => Promise<any>>()
+                .mockRejectedValue(new Error('cleanup failed'));
+            service.executionStorage = {
+                setStatus,
+                executionMetaData: (_stats: any, errMsg: string) => ({ _failureReason: errMsg })
+            } as any;
+            service.clusterService = {
+                readyForAllocation: () => true, allocateSlicer, stopExecution
+            } as any;
+            const errorSpy = jest.spyOn(service.logger, 'error').mockImplementation(() => {});
+            service.enqueue({ ex_id: 'ex-1' } as any);
+
+            // an unhandled rejection here would exit the cluster master
+            const allocator = (service as any)._executionAllocator();
+            await expect(allocator()).resolves.toBeUndefined();
+
+            expect(stopExecution).toHaveBeenCalledWith('ex-1');
+            expect(setStatus).toHaveBeenCalledWith('ex-1', 'failed', {
+                _failureReason: expect.stringContaining('allocate failed')
+            });
+            expect(errorSpy).toHaveBeenCalledWith(expect.objectContaining({
+                message: expect.stringContaining('cleanup failed')
+            }));
+
+            // the allocator can still process the next execution
+            service.enqueue({ ex_id: 'ex-2' } as any);
+            await allocator();
+            expect(allocateSlicer).toHaveBeenCalledTimes(2);
+        });
+    });
+
     describe('getSliceTap', () => {
         const tapResults = {
             workerId: 'some-worker',

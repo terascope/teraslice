@@ -244,6 +244,11 @@ export class ClusterMaster {
                     ['arch', 'clustering_type', 'name', 'node_version', 'platform', 'teraslice_version']
                 ),
                 this.context.apis.foundation.promMetrics.addGauge(
+                    'k8s_api_connected',
+                    'Whether the last k8s API request from the cluster master succeeded (1) or failed (0).',
+                    [],
+                ),
+                this.context.apis.foundation.promMetrics.addGauge(
                     'slices_processed',
                     'Total slices processed across the cluster',
                     []
